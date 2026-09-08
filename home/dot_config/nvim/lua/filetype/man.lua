@@ -9,7 +9,7 @@
 --
 --
 
--- 
+--
 -- Filetype-specific configuration for manpages
 --
 
@@ -19,24 +19,8 @@ local options = {
     number = true,
 }
 
-M.autocmd = function()
-    vim.api.nvim_create_autocmd("FileType", {
-        pattern = "man",
-        desc  = "Filetype specialised module: manpages",
-        group = vim.api.nvim_create_augroup("cgxx.filetype_manpages", { clear = true }),
-        callback = function(opts)
-            M.setup(opts.file, opts.buf)
-        end,
-    })
-end
-
-M.setup = function(file, buf) -- Argument 'file' is a placeholder for now
-    file = file or vim.fn.expand("%")
-    buf  = buf  or 0
-
-    for opt, value in pairs(options) do
-        vim.o[opt] = value
-    end
+M.setup = function()
+    _G.require_guard("util.option").apply(options, { scope = "local" })
 end
 
 return M
