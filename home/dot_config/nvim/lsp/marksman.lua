@@ -1,22 +1,18 @@
-#!/bin/false
--- vim: expandtab:shiftwidth=4:filetype=lua:
--- luacheck: globals vim
+#!/usr/bin/env lua
+-- vim:set expandtab shiftwidth=4 filetype=lua:
+-- SPDX-License-Identifier: GPL-3.0-only
 
--- 
--- 
+--
+--
 -- ~chewygumxx/dotfiles.git
 -- ::: :/home/dot_config/nvim/lsp/marksman.lua
--- 
--- 
+--
+--
 
--- 
--- 
--- 
-
-
+---@type vim.lsp.Config
 local M = {
-    cmd          = { "marksman", "server" },
-    filetypes    = { "markdown" },
+    cmd = { "marksman", "server" },
+    filetypes = { "markdown" },
     root_markers = { ".marksman.toml", ".git" },
 }
 
