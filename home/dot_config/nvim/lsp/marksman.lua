@@ -9,11 +9,32 @@
 --
 --
 
+local cgxx = _G.require_guard("cgxx").lsp or {}
+if cgxx.markdown ~= "marksman" then
+    return {}
+end
+
 ---@type vim.lsp.Config
 local M = {
     cmd = { "marksman", "server" },
     filetypes = { "markdown" },
     root_markers = { ".marksman.toml", ".git" },
 }
+
+-- Placeholder for the inevitable overwrites later
+local hlgroup_defs = {
+    ["@lsp.sample.highlight.group"] = { link = "Sample" },
+}
+
+---@return nil
+local highlights = function()
+    for hlgroup, defmap in pairs(hlgroup_defs) do
+        vim.api.nvim_set_hl(0, hlgroup, defmap)
+    end
+end
+
+M.on_attach = function()
+    highlights()
+end
 
 return M
