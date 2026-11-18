@@ -4,7 +4,7 @@
 //
 //
 // ~chewygumxx/agentic-library.git
-// ::: :/tests/agent-stewardship/with-claude.test.mts
+// ::: :/tests/coordinating-agents/with-claude.test.mts
 //
 //
 
@@ -22,13 +22,13 @@ describe("with-claude.sh", () => {
     const printChoice = [
         "sh",
         "-c",
-        'printf "%s %s" "$AGENT_STEWARDSHIP_CLAUDE_ACCOUNT" "$CLAUDE_CONFIG_DIR"',
+        'printf "%s %s" "$COORDINATING_AGENTS_CLAUDE_ACCOUNT" "$CLAUDE_CONFIG_DIR"',
     ];
     const primary = () => join(root, "accounts", "work");
     const reserve = () => join(root, "accounts", "spare");
     const accounts = () => ({
-        AGENT_STEWARDSHIP_CLAUDE_PRIMARY: primary(),
-        AGENT_STEWARDSHIP_CLAUDE_RESERVE: reserve(),
+        COORDINATING_AGENTS_CLAUDE_PRIMARY: primary(),
+        COORDINATING_AGENTS_CLAUDE_RESERVE: reserve(),
     });
     const usagePath = (account: string) =>
         join(root, "run", `claude-usage-${account}.json`);
@@ -124,7 +124,7 @@ describe("with-claude.sh", () => {
     it("stays on a spent primary with no reserve named", async () => {
         await reading(99, 99);
         const { out } = await choose({
-            AGENT_STEWARDSHIP_CLAUDE_PRIMARY: primary(),
+            COORDINATING_AGENTS_CLAUDE_PRIMARY: primary(),
         });
         expect(out).toBe(`primary ${primary()}`);
     });
@@ -137,7 +137,7 @@ describe("with-claude.sh", () => {
         await reading(99, 99);
         const limited = await choose({
             CLAUDE_CONFIG_DIR: primary(),
-            AGENT_STEWARDSHIP_CLAUDE_RESERVE: reserve(),
+            COORDINATING_AGENTS_CLAUDE_RESERVE: reserve(),
         });
         expect(limited.out).toBe(`reserve ${reserve()}`);
     });

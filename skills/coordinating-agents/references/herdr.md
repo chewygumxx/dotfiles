@@ -9,14 +9,14 @@ description: >-
 <!--
    -
    - ~chewygumxx/agentic-library.git
-   - ::: :/skills/agent-stewardship/references/herdr.md
+   - ::: :/skills/coordinating-agents/references/herdr.md
    -
    -->
 
 # Herdr
 
 The `herdr` skill covers herdr itself, as does `herdr --skill` where it
-is not installed; this is how stewardship uses it.
+is not installed; this is how this skill uses it.
 
 ## Agents and panes
 
@@ -44,7 +44,7 @@ Codex submits it; Claude Code swallows an Enter that arrives with the
 paste, leaving the text unsent. So messages go as text, then Enter,
 apart, which `send-prompt.sh` does, pausing a second between (Codex
 reads an Enter sent at once as part of the paste and does not submit;
-`AGENT_STEWARDSHIP_SEND_PAUSE` sets the seconds). Neither form sends a
+`COORDINATING_AGENTS_SEND_PAUSE` sets the seconds). Neither form sends a
 slash command: that is typed, as `compact-self.sh` types `/compact`.
 
 ## Sending a message
@@ -75,7 +75,7 @@ them, their retries and their record.
 ## The pane lock
 
 One writer at a time per pane:
-`$XDG_RUNTIME_DIR/agent-stewardship/<pane>.lock`, held by `send-prompt.sh`
+`$XDG_RUNTIME_DIR/coordinating-agents/<pane>.lock`, held by `send-prompt.sh`
 and `compact-self.sh` across every write of a sequence, so a wake-up
 never lands inside a half-typed `/compact`. A sender waits behind
 another. A bare `herdr pane send-text` takes no lock: use it only on an

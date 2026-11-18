@@ -4,11 +4,11 @@
 //
 //
 // ~chewygumxx/agentic-library.git
-// ::: :/tests/agent-stewardship/harness.mts
+// ::: :/tests/coordinating-agents/harness.mts
 //
 //
 
-// What the agent-stewardship tests share: the skill's scripts, run against
+// What the coordinating-agents tests share: the skill's scripts, run against
 // the stand-ins in `bin/` for herdr and systemd-run, from a temporary root
 // that each test gets afresh. The tests stay out of the skill's directory,
 // as `skills add` copies all of that to whoever installs it.
@@ -30,7 +30,7 @@ export const scripts = join(
     "..",
     "..",
     "skills",
-    "agent-stewardship",
+    "coordinating-agents",
     "scripts",
 );
 export const send = join(scripts, "send-prompt.sh");
@@ -53,7 +53,7 @@ let env: Record<string, string>;
 // registered here at load would reach only the first.
 export function sandbox() {
     beforeEach(async () => {
-        root = await mkdtemp(join(tmpdir(), "agent-stewardship-"));
+        root = await mkdtemp(join(tmpdir(), "coordinating-agents-"));
         await mkdir(join(root, "bin"));
         await mkdir(join(root, "run"));
         await writeFile(join(root, "status"), "idle");
@@ -69,7 +69,7 @@ export function sandbox() {
             STUB: root,
             TZ: "UTC",
             // The pause before Enter, not waited out but for its own test.
-            AGENT_STEWARDSHIP_SEND_PAUSE: "0",
+            COORDINATING_AGENTS_SEND_PAUSE: "0",
         };
     });
 
@@ -78,9 +78,10 @@ export function sandbox() {
     });
 }
 
-export const sendsDir = () => join(root, "state", "agent-stewardship", "sends");
+export const sendsDir = () =>
+    join(root, "state", "coordinating-agents", "sends");
 export const lockFile = () =>
-    join(root, "run", "agent-stewardship", "w1_p2.lock");
+    join(root, "run", "coordinating-agents", "w1_p2.lock");
 export const setStatus = (status: string) =>
     writeFile(join(root, "status"), status);
 export const touch = (name: string) => writeFile(join(root, name), "");

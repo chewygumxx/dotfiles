@@ -8,7 +8,7 @@ description: >-
 <!--
    -
    - ~chewygumxx/agentic-library.git
-   - ::: :/skills/agent-stewardship/references/claude-code.md
+   - ::: :/skills/coordinating-agents/references/claude-code.md
    -
    -->
 
@@ -31,7 +31,7 @@ absolute path:
 ```
 
 To keep a status line of your own, put its command in the environment as
-`AGENT_STEWARDSHIP_STATUSLINE`: it receives the same input and draws the
+`COORDINATING_AGENTS_STATUSLINE`: it receives the same input and draws the
 line. The script writes at each render to
 `$XDG_RUNTIME_DIR/claude-usage-<account>.json`, the account being the
 last part of `CLAUDE_CONFIG_DIR`, `.claude` when that is unset:
@@ -64,7 +64,7 @@ roster:
    tasks, decisions and state, pointing at the resume note
    ([recovery](./recovery.md)) for the rest. Save the text after
    `/compact` to a file outside the repository, such as
-   `$XDG_STATE_HOME/agent-stewardship/compact.md`.
+   `$XDG_STATE_HOME/coordinating-agents/compact.md`.
 2. Run `compact-self.sh <file>` detached, as Claude Code's background
    Bash does: it waits for your turn to end, then for your pane,
    `$HERDR_PANE_ID`, to read idle, or done: herdr says done of a
@@ -74,7 +74,7 @@ roster:
 The script then takes the pane's lock, checks the agent is still so
 (exit 5 if not), and types `/compact` and a space, the instructions,
 then Enter, each apart and three seconds between
-(`AGENT_STEWARDSHIP_COMPACT_PAUSE`). The pane shows
+(`COORDINATING_AGENTS_COMPACT_PAUSE`). The pane shows
 `/compact [Pasted text #1]` before Enter. One paste of the whole line
 did nothing visible, and `herdr agent prompt` delivers a plain message,
 never a slash command. Outside herdr, with no `$HERDR_PANE_ID`, it

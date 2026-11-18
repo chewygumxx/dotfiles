@@ -4,7 +4,7 @@
 //
 //
 // ~chewygumxx/agentic-library.git
-// ::: :/tests/agent-stewardship/send-prompt.test.mts
+// ::: :/tests/coordinating-agents/send-prompt.test.mts
 //
 //
 
@@ -42,10 +42,10 @@ describe("send-prompt.sh, now", () => {
         ]);
     });
 
-    it("pauses AGENT_STEWARDSHIP_SEND_PAUSE seconds between the text and Enter", async () => {
+    it("pauses COORDINATING_AGENTS_SEND_PAUSE seconds between the text and Enter", async () => {
         await logOnly("sleep");
         const { code } = await run(send, ["--from", "alice", "bob"], "hi", {
-            AGENT_STEWARDSHIP_SEND_PAUSE: "7",
+            COORDINATING_AGENTS_SEND_PAUSE: "7",
         });
         expect(code).toBe(0);
         expect(
@@ -125,7 +125,7 @@ describe("send-prompt.sh, now", () => {
     });
 
     it("reads the status after taking the pane's lock", async () => {
-        await mkdir(join(root, "run", "agent-stewardship"));
+        await mkdir(join(root, "run", "coordinating-agents"));
         const holder = Bun.spawn(
             ["flock", lockFile(), "sh", "-c", "read -r _"],
             { stdin: "pipe", stdout: "ignore", stderr: "ignore" },
@@ -190,8 +190,8 @@ describe("send-prompt.sh, scheduled", () => {
         const [call] = await calls();
         expect(call?.[0]).toBe("systemd-run");
         const unit = call?.find((arg) => arg.startsWith("--unit=")) ?? "";
-        expect(unit).toMatch(/^--unit=agent-stewardship-send-bob-\d+$/);
-        const id = unit.slice("--unit=agent-stewardship-send-".length);
+        expect(unit).toMatch(/^--unit=coordinating-agents-send-bob-\d+$/);
+        const id = unit.slice("--unit=coordinating-agents-send-".length);
         expect(call).toEqual(
             expect.arrayContaining([
                 "--user",
@@ -205,7 +205,7 @@ describe("send-prompt.sh, scheduled", () => {
         );
         expect(call?.slice(-4)).toEqual(["--", send, "--deliver", id]);
         expect(call?.join(" ")).not.toContain("secret");
-        expect(out).toContain(`agent-stewardship-send-${id}`);
+        expect(out).toContain(`coordinating-agents-send-${id}`);
         expect(out).toContain("2099-01-01 00:00:00 UTC");
 
         const file = join(sendsDir(), `${id}.msg`);
@@ -288,10 +288,10 @@ describe("send-prompt.sh --deliver", () => {
         expect(await readdir(sendsDir())).not.toContain(`${id}.msg`);
     });
 
-    it("pauses AGENT_STEWARDSHIP_SEND_PAUSE seconds between text and Enter", async () => {
+    it("pauses COORDINATING_AGENTS_SEND_PAUSE seconds between text and Enter", async () => {
         await logOnly("sleep");
         const { code } = await run(send, ["--deliver", id], "", {
-            AGENT_STEWARDSHIP_SEND_PAUSE: "7",
+            COORDINATING_AGENTS_SEND_PAUSE: "7",
         });
         expect(code).toBe(0);
         expect(

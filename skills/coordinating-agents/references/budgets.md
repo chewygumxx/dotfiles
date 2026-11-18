@@ -9,7 +9,7 @@ description: >-
 <!--
    -
    - ~chewygumxx/agentic-library.git
-   - ::: :/skills/agent-stewardship/references/budgets.md
+   - ::: :/skills/coordinating-agents/references/budgets.md
    -
    -->
 
@@ -32,9 +32,9 @@ will not fit before it starts.
 An account is a `CLAUDE_CONFIG_DIR`. Two are named in the environment,
 as absolute paths, where the agent is started:
 
-- `AGENT_STEWARDSHIP_CLAUDE_PRIMARY`: the account spent first, by
+- `COORDINATING_AGENTS_CLAUDE_PRIMARY`: the account spent first, by
   default `CLAUDE_CONFIG_DIR`, else `~/.claude`.
-- `AGENT_STEWARDSHIP_CLAUDE_RESERVE`: the account for when the primary
+- `COORDINATING_AGENTS_CLAUDE_RESERVE`: the account for when the primary
   is spent. With none named, there is only the primary.
 
 `with-claude.sh <command> [args]` runs a command on the account to
@@ -46,7 +46,7 @@ primary, whose limit then stops the job for a retry. It prints the
 account chosen to stderr.
 
 A command that holds its own credentials, and so ignores
-`CLAUDE_CONFIG_DIR`, reads `AGENT_STEWARDSHIP_CLAUDE_ACCOUNT` instead,
+`CLAUDE_CONFIG_DIR`, reads `COORDINATING_AGENTS_CLAUDE_ACCOUNT` instead,
 which is `primary` or `reserve`.
 
 ## Waiting at a limit

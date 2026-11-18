@@ -1,5 +1,5 @@
 ---
-name: agent-stewardship
+name: coordinating-agents
 description: >-
   Use when dispatching work to Codex or a Claude subagent, routing a job
   by usage budget, running a job that may outlast a usage window, arming
@@ -15,11 +15,11 @@ license: GPL-3.0-only
 <!--
    -
    - ~chewygumxx/agentic-library.git
-   - ::: :/skills/agent-stewardship/SKILL.md
+   - ::: :/skills/coordinating-agents/SKILL.md
    -
    -->
 
-# Agent stewardship
+# Coordinating agents
 
 Running agents within their context and budgets, and recovering when
 either runs out. The rules speak of roles: the coordinating agent, which
@@ -33,7 +33,7 @@ who fills each role and what the user has allowed, in a block like this,
 each line optional:
 
 ```markdown
-## Agent stewardship
+## Coordinating agents
 
 - Coordinator: `web-claude`
 - Reserve: `web-claude-spare`
@@ -66,7 +66,7 @@ name, no other agent is yours to use, and neither permission is given.
    yourself at the window's `resets_at` plus five minutes; for Codex, at
    its reset once its limit is met. A missing or past `resets_at` arms
    nothing: say so.
-4. **Keep the resume note.** `$XDG_STATE_HOME/agent-stewardship/<agent>.md`
+4. **Keep the resume note.** `$XDG_STATE_HOME/coordinating-agents/<agent>.md`
    holds the work in flight, the jobs running, their logs and the next
    step, with the time it was written; rewrite it as they change. A
    wake-up and a compaction both resume from it.

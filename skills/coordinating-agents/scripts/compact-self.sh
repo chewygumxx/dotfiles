@@ -5,7 +5,7 @@
 #
 #
 # ~chewygumxx/agentic-library.git
-# ::: :/skills/agent-stewardship/scripts/compact-self.sh
+# ::: :/skills/coordinating-agents/scripts/compact-self.sh
 #
 #
 
@@ -18,7 +18,7 @@
 # Needs $HERDR_PANE_ID, which names the agent; its pane, as herdr now
 # reports it, is the one locked and written. Writes `/compact`, a space
 # and the file's contents (after a space if they begin with `-`), then
-# Enter, apart and pausing between (AGENT_STEWARDSHIP_COMPACT_PAUSE seconds, 3 by
+# Enter, apart and pausing between (COORDINATING_AGENTS_COMPACT_PAUSE seconds, 3 by
 # default), holding the pane's lock so no message falls in between.
 #
 # Exit: 2 usage, 4 no agent on the pane, 5 the agent was not idle once
@@ -42,7 +42,7 @@ instructions=$(cat "$1")
 # locks the pane herdr reports, so this does too.
 own=$(own_pane) || die 4 "no pane $HERDR_PANE_ID"
 pane=$(agent_pane "$own") || die 4 "no agent on $own"
-pause=${AGENT_STEWARDSHIP_COMPACT_PAUSE:-3}
+pause=${COORDINATING_AGENTS_COMPACT_PAUSE:-3}
 # herdr takes no `--`, so text beginning with `-` could pass for an option.
 case $instructions in
 -*) instructions=" $instructions" ;;

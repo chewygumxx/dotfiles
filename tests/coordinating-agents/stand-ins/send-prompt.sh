@@ -5,7 +5,7 @@
 #
 #
 # ~chewygumxx/agentic-library.git
-# ::: :/tests/agent-stewardship/stand-ins/send-prompt.sh
+# ::: :/tests/coordinating-agents/stand-ins/send-prompt.sh
 #
 #
 

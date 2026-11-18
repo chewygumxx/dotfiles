@@ -9,7 +9,7 @@ description: >-
 <!--
    -
    - ~chewygumxx/agentic-library.git
-   - ::: :/skills/agent-stewardship/references/recovery.md
+   - ::: :/skills/coordinating-agents/references/recovery.md
    -
    -->
 
@@ -29,7 +29,7 @@ The message is a pointer to the resume note, never its content:
 me=$("$S/agent-name.sh")
 account=$(basename -- "${CLAUDE_CONFIG_DIR:-$HOME/.claude}")
 f=$XDG_RUNTIME_DIR/claude-usage-$account.json
-note=${XDG_STATE_HOME:-$HOME/.local/state}/agent-stewardship/$me.md
+note=${XDG_STATE_HOME:-$HOME/.local/state}/coordinating-agents/$me.md
 t=$(jq -er '.rate_limits.five_hour.resets_at | numbers | . + 300' \
     "$f") &&
     printf 'Woken at the reset: read %s\n' "$note" |
@@ -51,7 +51,7 @@ send is its own transient timer, collected once it has run.
 
 ## The resume note
 
-`$XDG_STATE_HOME/agent-stewardship/<agent>.md`, outside any repository,
+`$XDG_STATE_HOME/coordinating-agents/<agent>.md`, outside any repository,
 rewritten whenever what it says changes:
 
 ```markdown
@@ -73,12 +73,12 @@ job.sh <name> [--notify <agent>] [--env NAME]... -- <command> [args]
 ```
 
 The command runs as the user unit
-`agent-stewardship-job-<name>-<epoch ns>`, in the current directory, its
+`coordinating-agents-job-<name>-<epoch ns>`, in the current directory, its
 argv as written, nothing expanded. Its output goes to `jobs/<unit>.log`
-under `$XDG_STATE_HOME/agent-stewardship/`. A unit has none of your
+under `$XDG_STATE_HOME/coordinating-agents/`. A unit has none of your
 environment: only `PATH`, `HOME`, the `XDG_*` roots,
 `HERDR_SOCKET_PATH`, `CLAUDE_CONFIG_DIR`, the
-`AGENT_STEWARDSHIP_CLAUDE_*` names and those given by `--env` cross, by
+`COORDINATING_AGENTS_CLAUDE_*` names and those given by `--env` cross, by
 name, never a value in an argument. A secret is loaded inside the job,
 by the command itself. It prints the unit and the log.
 
@@ -93,7 +93,7 @@ changes the result. `systemctl --user stop <unit>` stops a job.
 
 A scheduled send keeps its message in `sends/<id>.msg` under the state
 directory, the id being `<agent>-<epoch ns>`, and arms the unit
-`agent-stewardship-send-<id>`, whose timer runs `send-prompt.sh --deliver <id>`.
+`coordinating-agents-send-<id>`, whose timer runs `send-prompt.sh --deliver <id>`.
 No message is in a unit or its arguments.
 
 - A delivery that finds its agent blocked or absent, before writing,
@@ -104,7 +104,7 @@ No message is in a unit or its arguments.
 - `<id>.log` records each try: `delivered`, `refused blocked, re-armed`,
   `gave up`, `partial: ...`. A delivered message's file is removed.
 
-`systemctl --user list-timers 'agent-stewardship-send-*'` lists what is
+`systemctl --user list-timers 'coordinating-agents-send-*'` lists what is
 armed; stopping a send's `.timer` unit and removing its `.msg` cancels
 it.
 
