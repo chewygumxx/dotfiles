@@ -5,7 +5,7 @@
 #
 #
 # ~chewygumxx/agentic-library.git
-# ::: :/skills/agent-stewardship/scripts/at-limit.sh
+# ::: :/skills/coordinating-agents/scripts/at-limit.sh
 #
 #
 

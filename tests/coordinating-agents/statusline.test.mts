@@ -4,7 +4,7 @@
 //
 //
 // ~chewygumxx/agentic-library.git
-// ::: :/tests/agent-stewardship/statusline.test.mts
+// ::: :/tests/coordinating-agents/statusline.test.mts
 //
 //
 
@@ -49,7 +49,7 @@ describe("statusline.sh", () => {
 
     it("hands the input to the line named by the user", async () => {
         const { out } = await run(statusline, [], input, {
-            AGENT_STEWARDSHIP_STATUSLINE:
+            COORDINATING_AGENTS_STATUSLINE:
                 "jq -r .model.display_name; echo drawn",
         });
         expect(out).toBe("Opus\ndrawn\n");

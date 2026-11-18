@@ -4,7 +4,7 @@
 //
 //
 // ~chewygumxx/agentic-library.git
-// ::: :/tests/agent-stewardship/job-stopped.test.mts
+// ::: :/tests/coordinating-agents/job-stopped.test.mts
 //
 //
 
@@ -28,8 +28,8 @@ import {
 sandbox();
 
 describe("job-stopped.sh", () => {
-    const unit = "agent-stewardship-job-eval-run-1761900000000000000";
-    const jobs = () => join(root, "state", "agent-stewardship", "jobs");
+    const unit = "coordinating-agents-job-eval-run-1761900000000000000";
+    const jobs = () => join(root, "state", "coordinating-agents", "jobs");
     const result = () => readFile(join(jobs(), `${unit}.result`), "utf8");
     const at = "at=\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ\n$";
 
@@ -136,7 +136,7 @@ describe("job-stopped.sh", () => {
         const [call] = await calls();
         expect(call).toContain("--on-active=1s");
         const id = (call?.find((arg) => arg.startsWith("--unit=")) ?? "").slice(
-            "--unit=agent-stewardship-send-".length,
+            "--unit=coordinating-agents-send-".length,
         );
         expect(await readFile(join(sendsDir(), `${id}.msg`), "utf8")).toBe(
             `[from job:eval-run, scheduled] job ${unit} stopped: success (exited 0); log ${join(jobs(), `${unit}.log`)}`,

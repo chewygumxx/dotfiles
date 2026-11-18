@@ -4,7 +4,7 @@
 //
 //
 // ~chewygumxx/agentic-library.git
-// ::: :/tests/agent-stewardship/compact-self.test.mts
+// ::: :/tests/coordinating-agents/compact-self.test.mts
 //
 //
 
@@ -33,7 +33,10 @@ sandbox();
 
 describe("compact-self.sh", () => {
     const pane = "w7:p3";
-    const quick = { HERDR_PANE_ID: pane, AGENT_STEWARDSHIP_COMPACT_PAUSE: "0" };
+    const quick = {
+        HERDR_PANE_ID: pane,
+        COORDINATING_AGENTS_COMPACT_PAUSE: "0",
+    };
 
     beforeEach(() => writeFile(join(root, `pane.${pane}`), pane));
 
@@ -175,7 +178,7 @@ describe("compact-self.sh", () => {
         const file = await instructions("go on");
         const compacting = start(compact, [file], "", {
             HERDR_PANE_ID: "w1:p2",
-            AGENT_STEWARDSHIP_COMPACT_PAUSE: "1",
+            COORDINATING_AGENTS_COMPACT_PAUSE: "1",
         });
         await until(async () => (await writes()).length > 0);
         const sending = start(send, ["--from", "a", "bob"], "ping");

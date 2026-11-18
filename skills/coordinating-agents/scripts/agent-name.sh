@@ -5,7 +5,7 @@
 #
 #
 # ~chewygumxx/agentic-library.git
-# ::: :/skills/agent-stewardship/scripts/agent-name.sh
+# ::: :/skills/coordinating-agents/scripts/agent-name.sh
 #
 #
 

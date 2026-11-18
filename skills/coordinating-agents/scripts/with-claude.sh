@@ -5,7 +5,7 @@
 #
 #
 # ~chewygumxx/agentic-library.git
-# ::: :/skills/agent-stewardship/scripts/with-claude.sh
+# ::: :/skills/coordinating-agents/scripts/with-claude.sh
 #
 #
 
@@ -22,10 +22,10 @@
 #
 #   with-claude.sh <command> [args]
 #
-# AGENT_STEWARDSHIP_CLAUDE_PRIMARY names the primary's directory, by
+# COORDINATING_AGENTS_CLAUDE_PRIMARY names the primary's directory, by
 # default CLAUDE_CONFIG_DIR, else ~/.claude, and
-# AGENT_STEWARDSHIP_CLAUDE_RESERVE the reserve's, by default none. The
-# choice also goes out as AGENT_STEWARDSHIP_CLAUDE_ACCOUNT, primary or
+# COORDINATING_AGENTS_CLAUDE_RESERVE the reserve's, by default none. The
+# choice also goes out as COORDINATING_AGENTS_CLAUDE_ACCOUNT, primary or
 # reserve, for a command that keeps its own credentials.
 
 set -eu
@@ -36,8 +36,8 @@ set -eu
 }
 
 default=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
-primary=${AGENT_STEWARDSHIP_CLAUDE_PRIMARY:-$default}
-reserve=${AGENT_STEWARDSHIP_CLAUDE_RESERVE:-}
+primary=${COORDINATING_AGENTS_CLAUDE_PRIMARY:-$default}
+reserve=${COORDINATING_AGENTS_CLAUDE_RESERVE:-}
 usage_file=${XDG_RUNTIME_DIR:-/nonexistent}/claude-usage-$(basename -- "$primary").json
 
 # Prints "limited" for a fresh reading past a threshold; nothing otherwise.
@@ -64,7 +64,7 @@ if [ "$account" = primary ]; then
 else
     CLAUDE_CONFIG_DIR=$reserve
 fi
-AGENT_STEWARDSHIP_CLAUDE_ACCOUNT=$account
-export CLAUDE_CONFIG_DIR AGENT_STEWARDSHIP_CLAUDE_ACCOUNT
+COORDINATING_AGENTS_CLAUDE_ACCOUNT=$account
+export CLAUDE_CONFIG_DIR COORDINATING_AGENTS_CLAUDE_ACCOUNT
 printf '%s claude account: %s\n' "$(date +%H:%M || true)" "$account" >&2
 exec "$@"

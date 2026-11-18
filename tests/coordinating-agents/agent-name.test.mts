@@ -4,7 +4,7 @@
 //
 //
 // ~chewygumxx/agentic-library.git
-// ::: :/tests/agent-stewardship/agent-name.test.mts
+// ::: :/tests/coordinating-agents/agent-name.test.mts
 //
 //
 

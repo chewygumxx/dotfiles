@@ -8,7 +8,7 @@ description: >-
 <!--
    -
    - ~chewygumxx/agentic-library.git
-   - ::: :/skills/agent-stewardship/references/codex.md
+   - ::: :/skills/coordinating-agents/references/codex.md
    -
    -->
 

@@ -4,7 +4,7 @@
 //
 //
 // ~chewygumxx/agentic-library.git
-// ::: :/tests/agent-stewardship/job.test.mts
+// ::: :/tests/coordinating-agents/job.test.mts
 //
 //
 
@@ -50,12 +50,12 @@ describe("job.sh", () => {
         expect(code).toBe(0);
         const call = await submitted();
         const unit = call.find((arg) => arg.startsWith("--unit=")) ?? "";
-        expect(unit).toMatch(/^--unit=agent-stewardship-job-eval-run-\d+$/);
+        expect(unit).toMatch(/^--unit=coordinating-agents-job-eval-run-\d+$/);
         const name = unit.slice("--unit=".length);
         const log = join(
             root,
             "state",
-            "agent-stewardship",
+            "coordinating-agents",
             "jobs",
             `${name}.log`,
         );
@@ -85,7 +85,7 @@ describe("job.sh", () => {
         const call = await submitted();
         expect(call).toContain(`--working-directory=${await realpath(dir)}`);
         const post = call.find((arg) => arg.startsWith("ExecStopPost=")) ?? "";
-        expect(post).toMatch(/ agent-stewardship-job-x-\d+ -$/);
+        expect(post).toMatch(/ coordinating-agents-job-x-\d+ -$/);
     });
 
     it("sets by name only the allowlist that is set, and --env names", async () => {
@@ -105,9 +105,9 @@ describe("job.sh", () => {
             dir,
             {
                 FOO: "foo-value-1",
-                AGENT_STEWARDSHIP_CLAUDE_PRIMARY: "claude-9",
-                AGENT_STEWARDSHIP_CLAUDE_RESERVE: "claude-8",
-                AGENT_STEWARDSHIP_OTHER: "no",
+                COORDINATING_AGENTS_CLAUDE_PRIMARY: "claude-9",
+                COORDINATING_AGENTS_CLAUDE_RESERVE: "claude-8",
+                COORDINATING_AGENTS_OTHER: "no",
                 SECRET_TOKEN: "hunter2",
                 HERDR_SOCKET_PATH: "/tmp/herdr.sock",
             },
@@ -116,8 +116,8 @@ describe("job.sh", () => {
         expect(code).toBe(0);
         const call = await submitted();
         expect(setenvs(call)).toEqual([
-            "AGENT_STEWARDSHIP_CLAUDE_PRIMARY",
-            "AGENT_STEWARDSHIP_CLAUDE_RESERVE",
+            "COORDINATING_AGENTS_CLAUDE_PRIMARY",
+            "COORDINATING_AGENTS_CLAUDE_RESERVE",
             "FOO",
             "HERDR_SOCKET_PATH",
             "HOME",
@@ -181,7 +181,7 @@ describe("job.sh", () => {
         });
         expect(code).toBe(0);
         expect(out.split("\n")).toHaveLength(3);
-        expect(out).toMatch(/^unit: agent-stewardship-job-x-\d+\nlog: /);
+        expect(out).toMatch(/^unit: coordinating-agents-job-x-\d+\nlog: /);
     });
 
     it("fails, printing no unit, when systemd-run refuses", async () => {

@@ -5,7 +5,7 @@
 #
 #
 # ~chewygumxx/agentic-library.git
-# ::: :/skills/agent-stewardship/scripts/statusline.sh
+# ::: :/skills/coordinating-agents/scripts/statusline.sh
 #
 #
 
@@ -15,7 +15,7 @@
 # context_window, with the time, in
 # $XDG_RUNTIME_DIR/claude-usage-<account>.json, the account being
 # CLAUDE_CONFIG_DIR's last part. Then it draws the line: the same input
-# goes to the shell command in AGENT_STEWARDSHIP_STATUSLINE, if set, the
+# goes to the shell command in COORDINATING_AGENTS_STATUSLINE, if set, the
 # user's own status line; otherwise a minimal line of the model's name and
 # the 5-hour use. A missing jq or runtime directory skips the file; the
 # status line is drawn regardless.
@@ -38,8 +38,8 @@ if [ -n "$runtime" ] && [ -d "$runtime" ] && command -v jq >/dev/null 2>&1; then
     rm -f "$temporary"
 fi
 
-if [ -n "${AGENT_STEWARDSHIP_STATUSLINE:-}" ]; then
-    printf '%s' "$input" | sh -c "$AGENT_STEWARDSHIP_STATUSLINE"
+if [ -n "${COORDINATING_AGENTS_STATUSLINE:-}" ]; then
+    printf '%s' "$input" | sh -c "$COORDINATING_AGENTS_STATUSLINE"
 else
     line=$(
         printf '%s' "$input" |
