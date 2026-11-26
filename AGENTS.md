@@ -57,8 +57,8 @@ Some config dirs under `home/` hold what looks like a duplicate pair, e.g.
 They are one file: the `.*` name is a tracked git symlink to its `dot_*`
 sibling (`.luacheckrc -> dot_luacheckrc`). Each name has its own job:
 
-- `dot_*` is the file chezmoi deploys (`dot_luacheckrc` becomes
-  `~/.config/hypr/.luacheckrc`), so the tools also work when editing
+- `dot_*` is the real file, and the copy chezmoi deploys (`dot_luacheckrc`
+  becomes `~/.config/hypr/.luacheckrc`), so the tools also work when editing
   the deployed config.
 - `.*` exists only for working in the repo. chezmoi ignores source entries
   that start with `.` (other than `.chezmoi*`), so it is never deployed. The
