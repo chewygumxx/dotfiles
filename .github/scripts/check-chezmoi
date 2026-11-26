@@ -26,12 +26,16 @@ touch "$sandbox/chezmoi.toml"
 # Use the checkout's current source files. Omit the real config template
 # and external declarations. Chezmoi reads declarations before filtering
 # targets, and some of them fetch releases or run curl while rendering.
-git -C "$root" ls-files -z --cached --others --exclude-standard --deduplicate -- \
-    home/ ':!home/.chezmoi.toml.tmpl' ':!**/.chezmoiexternals/**' ':!**/.chezmoiexternal.*' |
+git -C "$root" ls-files -z --cached --others --exclude-standard --deduplicate -- home/ |
     while IFS= read -r -d '' path; do
-        if [[ -f $root/$path || -L $root/$path ]]; then
-            printf '%s\0' "$path"
-        fi
+        case $path in
+        home/.chezmoi.toml.tmpl | */.chezmoiexternals | */.chezmoiexternals/* | */.chezmoiexternal.*) ;;
+        *)
+            if [[ -f $root/$path || -L $root/$path ]]; then
+                printf '%s\0' "$path"
+            fi
+            ;;
+        esac
     done |
     tar -C "$root" --null --no-recursion -T - -cf - |
     tar -C "$sandbox" -xf -
