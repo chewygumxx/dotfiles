@@ -45,9 +45,10 @@ bun run check
 `mise run lint` checks changed files. Add `--staged` for the index,
 `--all` for the whole checkout or `-S lua` for a single hk step.
 `mise run format` uses the same selectors and leaves edits unstaged.
-`mise run test` verifies the environment registry. `mise run commit`
-opens the commit prompt. To run CI locally with Docker, use `mise run act`
-from a regular clone. The shared task copies the clone's Git directory into
-the runner.
+`mise run test` checks the environment registry and exercises chezmoi
+host selection and Zsh upgrades in a temporary destination.
+`mise run commit` opens the commit prompt. To run CI locally with Docker,
+use `mise run act` from a regular clone. The shared task copies the clone's
+Git directory into the runner.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

@@ -224,6 +224,10 @@ commitlint and syncs header and repository metadata.
   the registry resolver and compares the rendered environment.d, Zsh and
   SSH outputs for Linux and Android. For a single section, run
   `mise exec -- .github/scripts/check-environment zsh`.
+- The same task runs `.github/scripts/check-chezmoi` to check host-specific
+  managed paths and verify that a Zsh upgrade prunes stale files while
+  preserving local overrides. The test uses a temporary source and
+  destination and omits external declarations.
 - `bun run typecheck` checks `.commitlintrc.mts` using the shared
   TypeScript configuration.
 
