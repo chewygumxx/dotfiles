@@ -1,10 +1,16 @@
 {
     "import": ["@chewygumxx/cspell-config"],
     "words": [
+        "boltdb",
         "btop",
         "ccstatusline",
         "CDPATH",
+        "chewyfox",
+        "chewytele",
+        "chewytop",
         "chezmoidata",
+        "chezmoiexternal",
+        "chezmoiexternals",
         "chezmoiremove",
         "chezmoiroot",
         "chezmoiversion",

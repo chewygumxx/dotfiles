@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# vim:set expandtab shiftwidth=4 filetype=bash:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/.github/scripts/check-chezmoi
+#
+#
+
+set -euo pipefail
+
+fail() {
+    printf 'check-chezmoi: %s\n' "$*" >&2
+    exit 1
+}
+
+script_dir=$(dirname -- "${BASH_SOURCE[0]}")
+root=$(cd -- "$script_dir/../.." && pwd)
+chezmoi_bin=$(command -v chezmoi)
+sandbox=$(mktemp -d "${TMPDIR:-/tmp}/check-chezmoi.XXXXXX")
+trap 'rm -rf -- "$sandbox"' EXIT
+touch "$sandbox/chezmoi.toml"
+
+# Use the checkout's current source files. Omit the real config template
+# and external declarations. Chezmoi reads declarations before filtering
+# targets, and some of them fetch releases or run curl while rendering.
+git -C "$root" ls-files -z --cached --others --exclude-standard --deduplicate -- \
+    home/ ':!home/.chezmoi.toml.tmpl' ':!**/.chezmoiexternals/**' ':!**/.chezmoiexternal.*' |
+    while IFS= read -r -d '' path; do
+        if [[ -f $root/$path || -L $root/$path ]]; then
+            printf '%s\0' "$path"
+        fi
+    done |
+    tar -C "$root" --null --no-recursion -T - -cf - |
+    tar -C "$sandbox" -xf -
+
+make_fixture() {
+    local fixture=$1 tool
+    shift
+    mkdir -p -- "$fixture/bin" "$fixture/cache" "$fixture/dest"
+    # These are only looked up by the ignore templates.
+    for tool; do
+        ln -s -- /bin/true "$fixture/bin/$tool"
+    done
+}
+
+run_chezmoi() {
+    local fixture=$1
+    shift
+    env -i HOME="$fixture/dest" PATH="$fixture/bin" "$chezmoi_bin" \
+        --config "$sandbox/chezmoi.toml" \
+        --source "$sandbox/home" \
+        --destination "$fixture/dest" \
+        --persistent-state "$fixture/state.boltdb" \
+        --cache "$fixture/cache" \
+        --skip-secrets --no-tty --exclude=scripts,externals "$@"
+}
+
+expect_managed() {
+    local listing=$1 path
+    shift
+    for path; do
+        grep -Fxq -- "$path" "$listing/managed" ||
+            fail "${listing##*/}: missing managed path $path"
+    done
+}
+
+expect_ignored() {
+    local listing=$1 path
+    shift
+    for path; do
+        if grep -Fxq -- "$path" "$listing/managed"; then
+            fail "${listing##*/}: unexpectedly manages $path"
+        fi
+    done
+}
+
+desktop="$sandbox/chewytop"
+termux="$sandbox/chewytele"
+without_zsh="$sandbox/without-zsh"
+desktop_data='{"chezmoi":{"os":"linux","hostname":"chewytop"}}'
+# Only the template data uses the real Termux path. The command's actual
+# destination stays inside the fixture directory.
+termux_data='{"chezmoi":{"os":"android","hostname":"chewytele","destDir":"/data/data/com.termux/files/home"}}'
+
+make_fixture "$desktop" zsh systemctl chromium firefox
+run_chezmoi "$desktop" --override-data "$desktop_data" managed >"$desktop/managed"
+expect_managed "$desktop" \
+    .zshenv .config/zsh/.zshenv .config/environment.d/zz-user-environment.conf \
+    .local/bin/chromium .local/bin/crx-unpack .local/share/chromium/extensions \
+    .config/systemd/user/ungoogled-chromium.service .local/share/mozilla/firefox/chewyfox/user.js
+expect_ignored "$desktop" .config/termux/termux.properties
+
+# Give this fixture the browser commands to exercise the destination gate
+# independently of tool availability.
+make_fixture "$termux" zsh chromium firefox
+run_chezmoi "$termux" --override-data "$termux_data" managed >"$termux/managed"
+expect_managed "$termux" .zshenv .config/zsh/.zshenv .config/termux/termux.properties
+expect_ignored "$termux" \
+    .config/environment.d/zz-user-environment.conf \
+    .local/bin/chromium .local/bin/crx-unpack .local/share/chromium \
+    .config/systemd/user/ungoogled-chromium.service .local/share/mozilla/firefox/chewyfox/user.js
+
+make_fixture "$without_zsh"
+run_chezmoi "$without_zsh" --override-data "$desktop_data" managed >"$without_zsh/managed"
+expect_ignored "$without_zsh" .zshenv .config/zsh/.zshenv
+printf '%s\n' 'chezmoi managed paths passed'
+
+zsh_config="$desktop/dest/.config/zsh"
+zsh_env="$zsh_config/env"
+mkdir -p -- "$zsh_env"
+printf '%s\n' '# generated on this host' >"$desktop/chezmoi.env.zsh"
+printf '%s\n' '# local override' >"$desktop/override.local.zsh"
+cp -- "$desktop/chezmoi.env.zsh" "$desktop/override.local.zsh" "$zsh_env/"
+touch "$zsh_env/obsolete.env.zsh"
+
+run_chezmoi "$desktop" --override-data "$desktop_data" apply "$zsh_config"
+[[ -f $zsh_env/00-environment.env.zsh ]] || fail 'upgrade did not install the environment template'
+[[ ! -e $zsh_env/obsolete.env.zsh ]] || fail 'upgrade kept the obsolete Zsh fragment'
+cmp -s -- "$desktop/chezmoi.env.zsh" "$zsh_env/chezmoi.env.zsh" ||
+    fail 'upgrade changed or removed the host-generated Zsh fragment'
+cmp -s -- "$desktop/override.local.zsh" "$zsh_env/override.local.zsh" ||
+    fail 'upgrade changed or removed the local Zsh override'
+# A successful verify means a second apply has no changes to make.
+run_chezmoi "$desktop" --override-data "$desktop_data" verify "$zsh_config"
+printf '%s\n' 'chezmoi Zsh upgrade passed'
