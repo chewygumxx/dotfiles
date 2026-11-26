@@ -118,11 +118,11 @@ mkdir -p -- "$zsh_env"
 printf '%s\n' '# generated on this host' >"$desktop/chezmoi.env.zsh"
 printf '%s\n' '# local override' >"$desktop/override.local.zsh"
 cp -- "$desktop/chezmoi.env.zsh" "$desktop/override.local.zsh" "$zsh_env/"
-touch "$zsh_env/obsolete.env.zsh"
+touch "$zsh_env/base.env.zsh"
 
 run_chezmoi "$desktop" --override-data "$desktop_data" apply "$zsh_config"
 [[ -f $zsh_env/00-environment.env.zsh ]] || fail 'upgrade did not install the environment template'
-[[ ! -e $zsh_env/obsolete.env.zsh ]] || fail 'upgrade kept the obsolete Zsh fragment'
+[[ ! -e $zsh_env/base.env.zsh ]] || fail 'upgrade kept the obsolete base.env.zsh fragment'
 cmp -s -- "$desktop/chezmoi.env.zsh" "$zsh_env/chezmoi.env.zsh" ||
     fail 'upgrade changed or removed the host-generated Zsh fragment'
 cmp -s -- "$desktop/override.local.zsh" "$zsh_env/override.local.zsh" ||
