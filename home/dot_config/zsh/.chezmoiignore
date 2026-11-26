@@ -9,10 +9,7 @@
 #
 
 #
-# Patterns are target paths relative to ~/.config/zsh. The subdirectories are
-# exact_, so anything in them that chezmoi does not manage is deleted on
-# apply; ignored entries are left alone instead, which is what keeps the
-# files below alive.
+# Patterns are target paths relative to ~/.config/zsh.
 #
 
 # Written by ~/.local/bin/chezmoi-environment with this host's paths.

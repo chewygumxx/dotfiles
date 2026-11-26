@@ -46,7 +46,7 @@ where it differs from the code, the code wins), and
 
 | Output | Reaches | Source |
 | --- | --- | --- |
-| zsh | Every zsh: terminals, scripts, ssh logins, TTYs, Termux. On chewytop also Hyprland and everything it execs, because ly's setup runs the login through zsh (observed: Hyprland's environment carries the zsh values). | `home/dot_config/zsh/exact_env/00-environment.env.zsh.tmpl` |
+| zsh | Every zsh: terminals, scripts, ssh logins, TTYs, Termux. On chewytop also Hyprland and everything it execs, because ly's setup runs the login through zsh (observed: Hyprland's environment carries the zsh values). | `home/dot_config/zsh/env/00-environment.env.zsh.tmpl` |
 | systemd | The systemd user manager and the units it starts: waybar, portals, D-Bus-activated apps, `systemd-run`. Deployed only where chezmoi finds `systemctl`. | `home/dot_config/environment.d/zz-user-environment.conf.tmpl` |
 | ssh | The `IdentityAgent` line of `~/.ssh/config`, rendered from `SSH_AUTH_SOCK`. | `home/private_dot_ssh/config.tmpl` |
 
@@ -66,8 +66,8 @@ be relied on to carry it. That is why `GRADLE_USER_HOME`, `GH_TELEMETRY` and
 `DO_NOT_TRACK` are here although one program reads each.
 
 Leave it local when one launch context is enough: an interactive-zsh option
-(`FZF_DEFAULT_OPTS` in `exact_env/fzf.env.zsh`, zoxide in
-`exact_util/zoxide.rc.zsh`), one unit's `Environment=`, WezTerm's `TERMINFO`,
+(`FZF_DEFAULT_OPTS` in `env/fzf.env.zsh`, zoxide in
+`util/zoxide.rc.zsh`), one unit's `Environment=`, WezTerm's `TERMINFO`,
 a wrapper's `CLAUDE_CODE_*`. Runtime values (`CHEZMOI_SOURCE_DIR`) stay with
 `~/.local/bin/chezmoi-environment`. A tool default that the tool's own config
 holds for every launch (`go env -w`) can live there instead; when the user
@@ -190,10 +190,10 @@ rename yet, so check that line yourself before committing.
 - **`IdentityAgent` overrides `SSH_AUTH_SOCK`.** zsh keeps a forwarded
   `ssh -A` agent in the environment, but an `ssh` using the generated config
   still asks the registry's socket.
-- **environment.d is not `exact_`.** A renamed or deleted file there stays
-  deployed, still assigning, unless `home/.chezmoiremove` lists it. The
-  verifier also expects exactly one file there, so a single unit's variable
-  goes in that unit's `Environment=`.
+- **List retired and renamed targets in `home/.chezmoiremove`.** This
+  removes stale `environment.d` and Zsh files that could still set values.
+  The verifier expects exactly one `environment.d` source file, so a single
+  unit's variable goes in that unit's `Environment=`.
 - **The zsh output runs for every zsh**, including those scp, rsync and
   git-over-ssh start, which read stdout as protocol data: parameter
   expansion and builtins only, nothing on stdout.
