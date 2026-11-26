@@ -1,0 +1,115 @@
+// vim:set expandtab shiftwidth=4 filetype=pkl:
+// SPDX-License-Identifier: GPL-3.0-only
+
+//
+//
+// ~chewygumxx/dotfiles.git
+// ::: :/.config/hk.pkl
+//
+//
+
+//
+// https://hk.jdx.dev/configuration
+//
+// The git hooks, and the check and fix hooks that `mise run lint` and
+// `mise run format` run. The steps come from @chewygumxx/hk-config.
+// `mise install` installs the hooks; see [hooks] in
+// .config/mise/config.toml.
+//
+
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+
+import "../node_modules/@chewygumxx/hk-config/steps.pkl" as shared
+import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+
+// Chezmoi's symlink sources contain target paths, regardless of extension.
+exclude = List("**/symlink_*", "**/.luarc.json")
+
+local cgxx = (shared) {
+    extraInputs = List(".config/hk.pkl")
+}
+
+local payload = List("home", "root")
+local proseArchives = List("docs", "home", "root")
+local repositoryTools = payload + List("docs", "skills")
+
+local repositoryBiome = (cgxx.biome) {
+    glob = List(
+        "**/*.js", "**/*.mjs", "**/*.cjs",
+        "**/*.ts", "**/*.mts", "**/*.cts",
+        "**/*.json", "**/*.jsonc",
+    )
+    exclude = payload
+}
+
+// Application configs already use Prettier. Some use application-specific
+// syntax, such as Firefox preferences and GTK CSS.
+local dotfilesPrettier = (cgxx.prettier) {
+    glob = List("**/*.yml", "**/*.yaml", "home/**/*.json", "home/**/*.jsonc", "root/**/*.json", "root/**/*.jsonc")
+    cache_inputs = super.cache_inputs + List("home/**/*.json", "home/**/*.jsonc", "root/**/*.json", "root/**/*.jsonc")
+}
+
+local lua: Config.Step = new {
+    glob = "**/*.lua"
+    check = "scripts/check-lua {{files}}"
+    fix = "luafmt --write {{files}}"
+}
+
+local zsh: Config.Step = new {
+    glob = "home/dot_config/zsh/**"
+    exclude = List("**/.chezmoiignore", "**/.shuck.toml", "**/*.tmpl")
+    check = """
+        status=0
+        for file in {{files}}; do
+            zsh -n -- "$file" || status=1
+        done
+        shuck check -- {{files}} || status=1
+        exit "$status"
+        """
+}
+
+hooks {
+    ["check"] {
+        // Scope the new repository checks to tooling and active docs.
+        steps = (cgxx.lint.toMap().remove("packages").toMapping()) {
+            ["biome"] = repositoryBiome
+            ["cspell"] = (cgxx.cspell) { exclude = repositoryTools + List("bun.lock", "skills-lock.json", "AGENTS.md") }
+            ["editorconfig"] = (cgxx.editorconfig) { exclude = repositoryTools }
+            ["emdash"] = (cgxx.emdash) { exclude = proseArchives }
+            ["lua"] = lua
+            ["markdownlint"] = (cgxx.markdownlint) { exclude = proseArchives }
+            ["prettier"] = dotfilesPrettier
+            ["remark"] = (cgxx.remark) { exclude = proseArchives }
+            ["shellcheck"] = (cgxx.shellcheck) { exclude = repositoryTools }
+            ["shfmt"] = (cgxx.shfmt) { exclude = repositoryTools }
+            ["zsh"] = zsh
+        }
+    }
+    ["fix"] {
+        stage = false
+        steps = (cgxx.format) {
+            ["biome"] = repositoryBiome
+            ["lua"] = lua
+            ["markdownlint"] = (cgxx.markdownlint) { exclude = proseArchives }
+            ["prettier"] = dotfilesPrettier
+            ["shfmt"] = (cgxx.shfmt) { exclude = repositoryTools }
+        }
+    }
+    ["pre-commit"] {
+        stash = "git"
+        fix = false
+        stage = false
+        steps {
+            ["check"] {
+                check = "git diff --cached --check && mise run check --staged"
+            }
+        }
+    }
+    ["commit-msg"] {
+        steps {
+            ["commitlint"] {
+                check = "mise run commit:lint \"{{ commit_msg_file }}\""
+            }
+        }
+    }
+}

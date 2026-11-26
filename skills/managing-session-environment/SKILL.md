@@ -129,10 +129,16 @@ dead convention. To pre-create the directory, add
 gnupg). Moving the user's existing data is manual: say so, don't do it.
 
 **A process doesn't see a registered variable.**
+
 1. Compare what this checkout would deploy with what is deployed. The
    configured chezmoi source may be another checkout, and a directory target
    shows nothing without `--recursive`, so from the repo root run
-   `chezmoi --source . --use-builtin-diff --no-pager diff --recursive ~/.config/environment.d ~/.config/zsh/env ~/.ssh/config`.
+
+   ```sh
+   chezmoi --source . --use-builtin-diff --no-pager diff --recursive \
+     ~/.config/environment.d ~/.config/zsh/env ~/.ssh/config
+   ```
+
 2. Read the variable from the process's own startup environment
    (`tr '\0' '\n' </proc/<pid>/environ | grep NAME`) and trace its launcher
    against the table above. Compare with a fresh zsh and
@@ -168,10 +174,9 @@ the login shell (TTY, ssh, Termux). Write one in
 `includeTemplate "environment/resolve" . | fromJson`. nu does not expand
 `${NAME}`, so translate references (to `$"($env.NAME)/x"`), treat `PATH` as
 a list and empty as unset for `inherit = true`. Then a target file including
-it, a `check_<consumer>` section in the verifier, the target in
-`.husky/pre-commit`'s `env_files`, any tool in the CI job, and the consumer
-list in the registry header. Reuse the schema; if it cannot express what nu
-needs, change it and say why.
+it, a `check_<consumer>` section in the verifier that `mise run test` calls,
+any tool that section needs in CI, and the consumer list in the registry
+header. If the schema cannot express what nu needs, change it and say why.
 
 **The verifier says a system file sorts after the systemd output.**
 environment.d reads every directory's files by name and later assignments to

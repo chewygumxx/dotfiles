@@ -15,12 +15,9 @@
 # https://worktrunk.dev/config/
 #
 
-# core.hooksPath is the relative .husky/_, which is gitignored, so a fresh
-# worktree runs no commit-msg or pre-commit hooks until husky regenerates
-# it. `bun install` runs the prepare script that does so. Installing beats
-# copying node_modules here: ~/dev is ext4, so no reflinks.
+# Each worktree installs its own npm packages and skill links.
 [pre-start]
-deps = "bun install --frozen-lockfile"
+deps = "mise install"
 
 # This repo's commitlint rules, for the LLM in the user config's
 # [commit.generation]. Types come from @chewygumxx/commitlint-config and
@@ -33,9 +30,10 @@ template-append = """
 - type is one of: feat (new functionality or tool), fix (correct a
   misconfiguration), tweak (minor preference adjustment), refactor, perf,
   chore (repository maintenance), style (formatting only), docs, ai (agent
-  assets such as .claude/), ci, build (toolchain, dependencies), test, revert
-- scope is optional and, when present, one of: btop, ccstatusline, chezmoi,
-  chromium, claude, firefox, gh, git, gpg, herdr, hypr, mise, nushell, ssh,
+  assets such as .claude/), ci, build (toolchain, dependencies), test, revert,
+  release
+- scope is optional and, when present, one of: btop, bun, ccstatusline, chezmoi,
+  chromium, claude, firefox, gh, git, gpg, herdr, hypr, mise, npm, nushell, ssh,
   systemd, termux, waybar, wezterm, worktrunk, yay, yazi, zsh
 - Name the config area changed, e.g. home/dot_config/herdr/ is herdr; join
   two areas with a slash (feat(zsh/hypr): ...). Omit the scope for changes

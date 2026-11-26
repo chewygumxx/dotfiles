@@ -1,0 +1,71 @@
+# vim:set expandtab shiftwidth=4 filetype=yaml foldlevel=3:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/.github/workflows/ci.yaml
+#
+#
+
+name: CI
+
+on:
+    push:
+        branches:
+            - main
+    pull_request:
+    workflow_dispatch: {}
+
+permissions:
+    contents: read
+    pull-requests: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    standard:
+        permissions:
+            contents: write
+            pull-requests: read
+        uses: chewygumxx/.github/.github/workflows/standard.yaml@v1
+        with:
+            header-sync: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+            # hk runs the shared linters with the dotfiles file selectors.
+            lint-format: false
+            metadata-sync: ${{ vars.METADATA_APP_CLIENT_ID != '' }}
+            metadata-client-id: ${{ vars.METADATA_APP_CLIENT_ID }}
+        secrets:
+            metadata-private-key: ${{ secrets.METADATA_APP_PRIVATE_KEY }}
+
+    check:
+        needs: standard
+        if: ${{ !cancelled() }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ needs.standard.outputs.sha }}
+                  # The registry test checks deletions over the full history.
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: Install System Dependencies
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y lua-check zsh
+
+            - name: Setup Toolchain
+              uses: jdx/mise-action@v5
+
+            - name: Cache Bun Packages
+              uses: actions/cache@v6
+              with:
+                  path: ~/.bun/install/cache
+                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+                  restore-keys: bun-${{ runner.os }}-
+
+            - run: bun ci
+            - run: bun run check

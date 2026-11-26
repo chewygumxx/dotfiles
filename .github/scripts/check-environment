@@ -27,10 +27,8 @@
 emulate -L zsh
 setopt no_unset pipe_fail extended_glob
 
-# From the script's own path, not git: a git hook (.husky/pre-commit runs
-# this) exports GIT_DIR, and with it set rev-parse --show-toplevel answers
-# with the current directory. Those variables are dropped for the git log
-# below for the same reason.
+# Git hooks can export GIT_DIR and related variables. Resolve the checkout
+# from this script's path and clear those variables before reading its log.
 root="${0:A:h:h:h}"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/check-environment.XXXXXX")" || exit 1

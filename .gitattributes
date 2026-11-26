@@ -50,3 +50,6 @@ symlink_*   -sync-header-metadata
 # Font
 *.ttf       -sync-header-metadata
 *.otf       -sync-header-metadata
+
+# mise task links point into installed dependencies.
+.config/mise/conf.d/** -sync-header-metadata
