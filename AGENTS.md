@@ -98,12 +98,11 @@ before the move (2026-11-03), so never edit it. In the source:
   `.config/zsh/.zshenv` for hosts where it doesn't.
 - `.zshenv`/`.zshrc` are `dot_zshenv`/`dot_zshrc`. The files in `func/`,
   `wrap/` and `comp/` are autoloaded, so they take no `executable_`.
-- The sourced and autoloaded subdirectories are `exact_` (`exact_env`,
-  `exact_rc`, ...), because `.zshenv` and `.zshrc` glob them: without it, a
-  renamed or deleted file stayed deployed and kept being sourced.
-  Host-generated files there, such as `env/chezmoi.env.zsh` and per-host
-  `*.local.*` overrides, are listed in `home/dot_config/zsh/.chezmoiignore`,
-  which keeps `exact_` from deleting them; add any new one there.
+- The subdirectories use plain names so `~zsh/env`, `~zsh/rc` and similar
+  paths work in the source tree. When renaming or removing a managed file,
+  add its old target path to `home/.chezmoiremove` so Zsh stops loading it.
+  Keep host-generated files and per-host `*.local.*` overrides listed in
+  `home/dot_config/zsh/.chezmoiignore`.
 - Commit zsh changes with the single scope `zsh`. The imported commits'
   scopes `env`, `rc` and `wrap` are not in `scope-enum`; don't add them.
 

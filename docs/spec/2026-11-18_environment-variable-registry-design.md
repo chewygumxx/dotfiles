@@ -210,8 +210,9 @@ always has, and both get the union of today's directories.
 
 `environment.d` is not an `exact_` directory, so every replaced
 `environment.d/*.conf` is listed in `home/.chezmoiremove`, or the old files
-stay deployed and keep overriding. `zsh/exact_env` is `exact_`, so its removed
-files go on their own.
+stay deployed and keep overriding. When the registry shipped, `zsh/exact_env`
+removed stale files on apply. The source directory is now `zsh/env`, and
+`home/.chezmoiremove` lists its retired files too.
 
 ## Constraints
 

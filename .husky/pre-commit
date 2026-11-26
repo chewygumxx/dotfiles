@@ -149,7 +149,7 @@ env_files=$(
         'home/.chezmoitemplates/environment/' \
         'home/.chezmoiremove' \
         'home/dot_config/environment.d/' \
-        'home/dot_config/zsh/exact_env/' \
+        'home/dot_config/zsh/env/' \
         'home/private_dot_ssh/config.tmpl' \
         '.github/scripts/check-environment'
 )

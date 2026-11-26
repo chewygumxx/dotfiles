@@ -37,6 +37,15 @@
 .config/environment.d/ssh.conf                  # Now zz-user-environment.conf, from the registry
 .config/environment.d/91-environment.conf       # Renamed zz-user-environment.conf, to sort last
 .config/environment.d/99-user-environment.conf  # Renamed zz-user-environment.conf, to sort last
+.config/zsh/env/base.env.zsh
+.config/zsh/env/claude.env.zsh
+.config/zsh/env/ipython.env.zsh
+.config/zsh/env/jupyter.env.zsh
+.config/zsh/env/mise.env.zsh
+.config/zsh/env/ssh.env.zsh
+.config/zsh/env/tools.env.zsh
+.config/zsh/func/herdr
+.config/zsh/wrap/claude
 .config/herdr/.tombi.toml                       # Lint config, now only in the source tree
 .local/var/claude/settings.json                 # Now deployed to .local/share/claude
 .local/var/claude/themes/chewy-claude.json      # Now deployed to .local/share/claude

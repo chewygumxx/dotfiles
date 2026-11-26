@@ -345,7 +345,7 @@ function check_systemd() {
 }
 
 function check_zsh() {
-    local tmpl="$root/home/dot_config/zsh/exact_env/00-environment.env.zsh.tmpl"
+    local tmpl="$root/home/dot_config/zsh/env/00-environment.env.zsh.tmpl"
     local -A files
     local os file out name
 

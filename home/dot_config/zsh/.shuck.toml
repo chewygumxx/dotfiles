@@ -23,15 +23,15 @@
 # rewrites it to `(($ + functions[...]))`: an expression that is true when the
 # function is absent and false when it is present.
 [per-file-shell]
-"dot_zshenv"   = "zsh"
-"dot_zshrc"    = "zsh"
-"exact_comp/*" = "zsh"
-"exact_env/*"  = "zsh"
-"exact_func/*" = "zsh"
-"exact_rc/*"   = "zsh"
-"exact_spec/*" = "zsh"
-"exact_util/*" = "zsh"
-"exact_wrap/*" = "zsh"
+"dot_zshenv" = "zsh"
+"dot_zshrc"  = "zsh"
+"comp/*"     = "zsh"
+"env/*"      = "zsh"
+"func/*"     = "zsh"
+"rc/*"       = "zsh"
+"spec/*"     = "zsh"
+"util/*"     = "zsh"
+"wrap/*"     = "zsh"
 
 [format]
 never-split        = false
