@@ -9,69 +9,45 @@
 #
 #
 
-#
-# CI's TOML job installs tombi from here with GitHub Action
-# `jdx/mise-action`; the other jobs install their tools themselves.
-# https://mise.jdx.dev/configuration.html
-#
+min_version = "2026.11.6"
 
-# ---------------
-# Mise Intrinsic
-# ---------------
-
-min_version = "2026.9.0"
-
-[tool_alias]
-sh                   = "aqua:mvdan/sh"
-uv                   = "aqua:astral-sh/uv"
-gh                   = "aqua:cli/cli"
-jq                   = "aqua:jqlang/jq"
-editorconfig-checker = "aqua:editorconfig-checker/editorconfig-checker"
-
-# ------
-# Tools
-# ------
+[settings]
+experimental = true  # Remote tasks such as act
 
 [tools]
-# Javascript/TypeScript Runtime
-bun = "1.4"
-sh  = "3.14.1"
-uv  = "0.12.19"
-gh  = { lazy = false, version = "2.104.0" }
-jq  = { lazy = false, version = "1.8.2" }
+bun   = "1.4.5"
+node  = "24"
+npm   = "latest"
+shfmt = "3.14.1"
+uv    = "0.12.19"
+gh    = "2.104.0"
+jq    = "1.8.2"
 
-# Secrets
-# sops encrypts secrets.json to age recipients.
+# Local secrets tooling
 "aqua:getsops/sops"    = "3.13.3"
 "aqua:FiloSottile/age" = "1.3.2"
 
-# ** Lint and Format **
+# Lint and format
+actionlint           = "1.7.12"
+editorconfig-checker = "4.0.2"
+shellcheck           = "0.11.0"
+tombi                = "1.11.3"
+yamllint             = { version = "1.38.0", depends = [ "uv" ] }
+hk                   = "2.14.0"
 
-[tools.editorconfig-checker]
-version   = "4.0.2"
-lazy      = true
-lazy_bins = [ "editorconfig-checker" ]
+# Dotfiles checks. The host supplies zsh, luacheck and systemd.
+chezmoi                                  = "2.74.1"
+"github:ewhauser/shuck"                  = "0.2.7"
+"github:EmmyLuaLs/emmylua-analyzer-rust" = { version = "0.25.1", matching = "luafmt-" }
 
-[tools."aqua:koalaman/shellcheck"]
-version   = "0.11.0"
-lazy      = true
-lazy_bins = [ "shellcheck" ]
+[env]
+CGXX_WIDEN_ON = "bun.lock .config .biome.json .editorconfig .knip.jsonc .markdownlint-cli2.jsonc .secretlintrc.json"
 
-[tools."aqua:tombi-toml/tombi"]
-version   = "1.11.3"
-lazy      = true
-lazy_bins = [ "tombi" ]
+[[hooks.postinstall]]
+run = 'test -n "${CI-}" || { bun ci && hk install --mise; }'
 
-[tools."aqua:rhysd/actionlint"]
-version   = "1.7.12"
-lazy      = true
-lazy_bins = [ "actionlint" ]
-
-[tools."pypi:yamllint"]
-version   = "1.38.0"
-depends   = [ "uv" ]
-lazy      = true
-lazy_bins = [ "yamllint" ]
+[task_config]
+includes = [ ".config/mise/tasks.toml" ]
 
 [wrappers]
 python = { command = "uv", args = [ "run", "python" ] }

@@ -47,10 +47,8 @@ is actually wired up:
 - `root/`: root-owned, system-level files (`/etc/...`), laid out as if it were
   a second source root (paths map directly, e.g. `root/etc/fstab` corresponds to
   `/etc/fstab`, since there's no `dot_` prefixing needed outside `$HOME`).
-  Nothing in the repo currently applies it though: no
-  `.chezmoiroot`/`.chezmoi.toml.tmpl` for it, no script or CI step references it.
-  Treat it as inert reference material laid out in chezmoi's naming convention,
-  not as something chezmoi will act on as-is.
+  The repo keeps it as reference material in chezmoi's naming convention.
+  It has no `.chezmoiroot` or `.chezmoi.toml.tmpl`, and no script applies it.
 
 ### Paired `.*` and `dot_*` dev-tool configs
 
@@ -59,8 +57,8 @@ Some config dirs under `home/` hold what looks like a duplicate pair, e.g.
 They are one file: the `.*` name is a tracked git symlink to its `dot_*`
 sibling (`.luacheckrc -> dot_luacheckrc`). Each name has its own job:
 
-- `dot_*` is the real file, and the copy chezmoi deploys (`dot_luacheckrc`
-  becomes `~/.config/hypr/.luacheckrc`), so the tools also work when editing
+- `dot_*` is the file chezmoi deploys (`dot_luacheckrc` becomes
+  `~/.config/hypr/.luacheckrc`), so the tools also work when editing
   the deployed config.
 - `.*` exists only for working in the repo. chezmoi ignores source entries
   that start with `.` (other than `.chezmoi*`), so it is never deployed. The
@@ -120,9 +118,9 @@ verifies the outputs. The `managing-session-environment` skill covers the
 how; the design is
 `docs/spec/2026-11-18_environment-variable-registry-design.md`.
 
-Agent skills live in `.agents/skills/`, which `.claude/skills` links to, so
-both Claude Code and Codex see the same set. `prepare` (so `bun install`)
-fills it via the `skills` package script, two ways:
+The Bun `prepare` script restores the generated agent skills through the
+`skills` package script. Codex reads `.agents/skills/`. The skills CLI
+also restores its Claude Code copies in `.claude/skills/`.
 
 - This repo's own skills have their source in `skills/<name>/`, and
   `bun run skills:link` links `.agents/skills/<name>` to each. Edit the
@@ -164,33 +162,16 @@ whenever appropriate. If the granular commit considerably warrants further
 context than what a single-line commit message can provide, then include such
 within the commit message body.
 
-- Conventional Commits, enforced by `commitlint`
-  (`.commitlintrc.mts`) via a `husky` `commit-msg` git hook (`.husky/commit-msg`,
-  wired up by the `prepare` package script, which runs `husky` and then
-  restores agent skills, see below; installing without dev dependencies,
-  e.g. `bun install --production`, fails on it). `.commitlintrc.mts`
-  defines:
-  - Allowed types (error, blocking): `feat`, `fix`, `tweak`, `refactor`,
-    `chore`, `style`, `docs`, `ci`, `build`, `test`, `revert`.
-  - 50-char header limit (error), 72-char body line-wrap limit (error), subject
-    must be start-case or sentence-case (warn), subject must not be empty
-    (error).
-  - A curated scope list (error, blocking) matching top-level config areas,
-    e.g. `zsh`, `yazi`, `hypr`, `systemd`, `wezterm`, `herdr`, `claude`,
-    `firefox`, `git`, `gh`, `gpg`, `ssh`, `nushell`, `termux`, `waybar`, `yay`,
-    `btop`; multiple scopes may be combined with a `/` delimiter (e.g.
-    `feat(zsh/hypr): ...`). Scope is optional; a commit with no scope at all
-    (e.g. `build: ...`) always passes this rule. A new config area needs its
-    scope added before its first scoped commit (see the `new-dotfile` skill).
-  - `bun run commit` is interactive commitizen authoring, for the user (it
-    needs a TTY). Via the `@chewygumxx/cz-commitlint` adapter it offers only
-    the `type-enum`/`scope-enum` values above, labelled by their `title`; the
-    header always gets the raw enum key.
-  - Enforced in CI on push to `main` and on PRs via
-    `.github/workflows/commitlint.yaml`, which is passed
-    `configFile: ./.commitlintrc.mts` explicitly; the action's own default
-    (`./commitlint.config.mjs`) doesn't exist in this repo and would otherwise
-    silently fall back to bare `@commitlint/config-conventional` with no error.
+- The commit-msg hook and shared CI run commitlint with
+  `.commitlintrc.mts`. The types come from `@chewygumxx/commitlint-config`.
+  The header limit is 50 characters, the body line limit is 72, and the
+  subject must have text. Start or sentence case is a warning.
+- This repo defines its scopes in `.commitlintrc.mts`, such as `zsh`,
+  `yazi`, `hypr`, and `systemd`. Scope is optional and multiple scopes
+  use a slash, as in `feat(zsh/hypr): ...`. Add a new scope before its
+  first scoped commit. See the `new-dotfile` skill.
+- `mise run commit` or `bun run commit` opens the interactive cz-git
+  prompt with the same types, scopes and message limits.
 
 ### Standard File Header
 
@@ -200,10 +181,10 @@ the file's repo-relative path
 (e.g. `::: :/home/dot_config/wezterm/wezterm.lua`), using the line-comment
 syntax for that file's language. Markdown differs: YAML frontmatter (`ctime`,
 `mtime`, `spdx`, `title`, `description`, `tags`), then an HTML-comment path
-box, with the modeline on the last line. These headers are auto-maintained by
-the `sync-header-metadata` GitHub Action on every push/PR to `main` (see
-`.github/workflows/sync-header-metadata.yaml`), which commits corrections back
-(`chore: Sync header metadata`). When adding a new file, follow the existing
+box, with the modeline on the last line. The standard CI workflow syncs
+headers on pushes to `main` and pull requests from this repository. It
+commits corrections as `chore: Sync header metadata`. When adding a new
+file, follow the existing
 header style from a sibling file of the same type rather than inventing one; CI
 will fix minor drift. The `header-metadata` plugin writes this header into each
 new file on Write.
@@ -216,39 +197,37 @@ trailing whitespace trimmed, final newline inserted.
 ### Repo Metadata
 
 `.repo-metadata.jsonc` is synced to the GitHub repo's own settings
-(description, topics, license) by `.github/workflows/sync-repo-metadata.yaml`
-whenever that file changes on push.
+(description, topics, license) by the standard CI workflow on pushes to
+`main` and manual dispatches when the metadata App is configured.
 
 ## Checks
 
-There is no build step. `package.json`/`bun.lock` only pull in dev tooling
-(husky, commitlint, commitizen, prettier, remark, typescript, and the
-`skills` CLI that `prepare` runs). The checks:
+mise pins development tools and installs the locked Bun dependencies and hk
+Git hooks. See the README for setup and migration from Husky.
+`bun run check` runs `mise run check --all`, which runs lint and tests.
+CI runs it against a full checkout. The shared standard workflow runs
+commitlint and syncs header and repository metadata.
 
-- `.husky/pre-commit` (staged files): `git diff --cached --check` on the
-  added lines, luafmt then luacheck (nearest `.luacheckrc`), tombi
-  format/lint, prettier on JSON/YAML, and `zsh -n` plus `shuck check`
-  (configured by `home/dot_config/zsh/.shuck.toml`) on the zsh tree;
-  `symlink_*` files skipped. The formatters rewrite in place and re-stage,
-  so JSON written by a tool at 2-space indent is committed at
-  `.editorconfig`'s 4. There is no biome. `.github/workflows/lint-config.yaml`
-  runs the same checks in CI over the whole tree, all but the whitespace one.
-- `.github/scripts/check-environment`, the one test suite, for the
-  environment variable registry. It renders every consumer from
-  `home/.chezmoidata/environment.toml`, checks the resolver refuses bad
-  input, expands the Linux zsh and systemd outputs (with systemd's own
-  generator) and compares them, checks the Android zsh output on its own,
-  and compares the rendered `IdentityAgent` on both OSes. It needs
-  `chezmoi`, `jq`, `zsh`, `shuck` and full git history. The pre-commit hook
-  runs it against the working tree when a registry file is staged, and the
-  `Environment Registry` job in `lint-config.yaml` on every PR and push to
-  `main`. Run a single section with e.g. `check-environment zsh`.
-- `bun run typecheck`: `tsconfig.json` scopes `tsc` to `.commitlintrc.mts`
-  alone (TS's default `**/*` glob skips dotfiles). The commit-msg hook loads
-  that file via `jiti` (transpile-only), so a type error there passes silently
-  at commit time unless this is run.
+- `mise run lint` and `mise run format` use the shared hk steps in
+  `.config/hk.pkl`. The default selection is changed files. Use
+  `--staged` for the index, `--all` for the checkout, or `-S <step>` for
+  a single step. Formatting leaves edits unstaged.
+- hk checks staged whitespace and runs `mise run check --staged` before
+  committing. It temporarily stashes unstaged edits so checks see the index.
+- The dotfiles checks use the nearest `.luacheckrc`, run `zsh -n` and
+  shuck on Zsh source, and check TOML, JSON and YAML formatting.
+  Chezmoi's `symlink_*` files contain paths and are excluded.
+- Biome, ShellCheck and shfmt apply to repository tooling. The Markdown
+  standards apply to the root docs and skills. Deployed assets and archived
+  documents retain their own formats.
+- `mise run test` runs `.github/scripts/check-environment`. It validates
+  the registry resolver and compares the rendered environment.d, Zsh and
+  SSH outputs for Linux and Android. For a single section, run
+  `mise exec -- .github/scripts/check-environment zsh`.
+- `bun run typecheck` checks `.commitlintrc.mts` using the shared
+  TypeScript configuration.
 
-To check TOML by hand, use `tombi format --check`: `tombi format --diff`
-prints the diff _and_ rewrites the file in place.
+Use `tombi format --check` to check formatting by hand.
+`tombi format --diff` also rewrites the file in place.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown: -->

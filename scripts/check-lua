@@ -1,0 +1,31 @@
+#!/usr/bin/env sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/scripts/check-lua
+#
+#
+
+set -eu
+
+status=0
+luafmt --check --verify "$@" || status=1
+
+# luacheck resolves its config from the working directory by default.
+for file; do
+    dir=$(dirname -- "$file")
+    while [ "$dir" != "." ] && [ ! -f "$dir/.luacheckrc" ]; do
+        dir=$(dirname -- "$dir")
+    done
+
+    if [ -f "$dir/.luacheckrc" ]; then
+        luacheck --config "$dir/.luacheckrc" -- "$file" || status=1
+    else
+        luacheck -- "$file" || status=1
+    fi
+done
+
+exit "$status"

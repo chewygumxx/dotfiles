@@ -10,47 +10,58 @@
         "chezmoi"
     ],
     "homepage": "https://github.com/chewygumxx/dotfiles",
-    "repository": "github:chewygumxx/dotfiles",
-    "engines": {
-        "bun": ">=1.4"
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/chewygumxx/dotfiles.git"
     },
-    "devDependencies": {
-        "@chewygumxx/biome-config": "^1.1.0",
-        "@chewygumxx/commitlint-config": "^1.1.0",
-        "@chewygumxx/markdownlint-cli2-config": "^1.1.0",
-        "@chewygumxx/yamllint-config": "^1.0.1",
-        "@chewygumxx/cz-commitlint": "^1.0.2",
-        "@commitlint/cli": "^21.2.2",
-        "@commitlint/config-conventional": "^21.2.2",
-        "commitizen": "^4.3.2",
-        "husky": "^9.1.7",
-        "prettier": "^3.9.7",
-        "remark-frontmatter": "^5.0.0",
-        "remark-preset-lint-consistent": "^6.0.1",
-        "remark-preset-lint-recommended": "^7.0.1",
-        "skills": "^1.7.5",
-        "typescript": "^7.0.2"
-    },
+    "license": "GPL-3.0-only",
     "scripts": {
-        "commit": "cz",
-        "prepare": "husky && bun run skills",
+        "check": "mise run check --all",
+        "commit": "git-cz",
+        "prepare": "DO_NOT_TRACK=1 bun run skills",
         "skills": "skills experimental_install --frozen-lockfile && skills experimental_sync --agent claude-code codex --yes && bun run skills:link",
         "skills:link": "mkdir -p .agents/skills && for dir in skills/*/; do name=$(basename \"$dir\"); link=.agents/skills/$name; if [ -e \"$link\" ] && [ ! -L \"$link\" ]; then echo \"skills:link: $link exists and is not a link\" >&2; exit 1; fi; ln -sfn \"../../skills/$name\" \"$link\"; done",
         "typecheck": "tsc"
     },
     "config": {
         "commitizen": {
-            "path": "@chewygumxx/cz-commitlint"
+            "path": "./node_modules/cz-git"
         }
     },
-    "remarkConfig": {
-        "settings": {
-            "bullet": "-"
-        },
-        "plugins": [
-            "remark-frontmatter",
-            "remark-preset-lint-recommended",
-            "remark-preset-lint-consistent"
-        ]
+    "devDependencies": {
+        "@biomejs/biome": "2.6.8",
+        "@chewygumxx/actionlint-config": "^1.0.2",
+        "@chewygumxx/biome-config": "^1.3.0",
+        "@chewygumxx/commitlint-config": "^1.2.0",
+        "@chewygumxx/cspell-config": "^1.0.2",
+        "@chewygumxx/editorconfig-checker-config": "^1.0.1",
+        "@chewygumxx/hk-config": "0.3.0",
+        "@chewygumxx/markdownlint-cli2-config": "^1.1.0",
+        "@chewygumxx/mise-tasks-config": "0.3.0",
+        "@chewygumxx/prettier-config": "^1.0.1",
+        "@chewygumxx/remark-preset": "^1.1.0",
+        "@chewygumxx/secretlint-rule-preset": "^1.0.1",
+        "@chewygumxx/shellcheck-config": "^1.0.1",
+        "@chewygumxx/tombi-config": "0.0.2",
+        "@chewygumxx/tsconfig": "^1.0.1",
+        "@chewygumxx/yamllint-config": "^1.0.1",
+        "@commitlint/cli": "^21.2.4",
+        "@commitlint/config-conventional": "^21.2.4",
+        "@types/bun": "^1.4.5",
+        "commitizen": "^4.3.2",
+        "cspell": "^10.5.2",
+        "cz-git": "^1.14.0",
+        "knip": "^6.47.0",
+        "markdownlint-cli2": "^0.24.2",
+        "prettier": "^3.10.1",
+        "remark-cli": "^12.0.1",
+        "secretlint": "^13.0.7",
+        "skills": "^1.9.0",
+        "sort-package-json": "^4.1.0",
+        "sync-header-metadata": "^2.4.3",
+        "typescript": "^7.0.2"
+    },
+    "engines": {
+        "bun": ">=1.4"
     }
 }
