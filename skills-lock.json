@@ -1,11 +1,12 @@
 {
-    "version": 1,
+    "version": 2,
     "skills": {
         "managing-dotfiles-with-chezmoi": {
             "source": "chewygumxx/agentic-library",
+            "commit": "48bcf28f7295b55d25788cd9c2cd75d16c2cb066",
             "sourceType": "github",
             "skillPath": "skills/managing-dotfiles-with-chezmoi/SKILL.md",
-            "computedHash": "3e13b89da6dd3cf0fc5d11e2e61800f295bfa59a74671276610f89ea5718f292"
+            "computedHash": "dcb0b5314787b7089b9dab9c1340309750b57032a73ba10ad434de8b3387bd81"
         }
     }
 }
