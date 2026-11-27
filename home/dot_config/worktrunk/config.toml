@@ -13,64 +13,213 @@
 # https://worktrunk.dev/config/
 #
 
-# Typically overwritten by mise via env: WORKTRUNK_WORKTREE_PATH
-worktree-path = "{{ repo_path }}/../{{ repo }}.wt/{{ branch | sanitize }}"
-
-[post-start]
-herdr = '''
-zsh -c '~/.config/worktrunk/scripts/herdr-register "$@"' \
-    herdr-register --repo {{ primary_worktree_path | quote }} \
-    {{ branch | quote}} {{ worktree_path | quote }}
-'''
-
-[post-remove]
-herdr = '''
-zsh -c '~/.config/worktrunk/scripts/herdr-close "$@"' herdr-close \
-    {{ worktree_path }}
-'''
-
-# Toast in herdr once a merge lands, for merges run by agents or elsewhere.
-[post-merge]
-herdr = """
-[ "$HERDR_ENV" = 1 ] || exit 0
-herdr notification show Merged \
-    --sound done \
-    --body "$(printf '%s into %s' {{ branch }} {{ target }})" >/dev/null
-"""
-
-[commit.generation]
-command = '''
-zsh -c '~/.config/worktrunk/scripts/commit-message "$@"' commit-message
-'''
+worktree-path = "{{ primary_worktree_path }}.wt/{{ branch | sanitize }}"
+# worktree-path = "{{ primary_worktree_path | dirname }}/{{ primary_worktree_path | basename }}.wt/{{ branch | sanitize }}"
 
 [merge]
 squash = false  # Lossless Commit History
 
+[list]
+summary = true  # Generate and cache LLM summary of changes since main
+
+[commit.generation]
+command = "wt cm:codex"
+
+# ------
+# Hooks
+# ------
+
+[post-start]
+herdr = """
+#!/usr/bin/env zsh
+# Register new worktree as a herdr linked workspace
+
+[[ -v HERDR_ENV ]] || exit 0
+herdr worktree open \
+    --cwd   {{ primary_worktree_path | quote }} \
+    --path  {{ worktree_path | quote }} \
+    --label {{ branch | quote }} \
+    --no-focus >/dev/null
+"""
+
+[post-merge]
+herdr = """
+#!/usr/bin/env zsh
+# Toast in herdr upon merge. For merges by agents.
+
+[[ -v HERDR_ENV ]] || exit 0
+content="$(printf '%s into %s' {{ branch | quote }} {{ target | quote }})"
+herdr notification show Merged \
+    --body "$content" \
+    --sound done \
+    >/dev/null
+"""
+
+# --------
+# Aliases
+# --------
+
 [aliases]
-alias = "echo you forgor this"
+l     = "wt list {{ args }}"
 a     = "wt alias {{ args }}"
+alias = "wt config alias show {{ args }}"
 
-l  = "wt list            {{ args }}"
-s  = "wt switch          {{ args }}"
+s  = "wt switch {{ args }}"
 ss = "wt switch --create {{ args }}"
-cm = "wt step commit     {{ args }}"
-mg = "wt merge           {{ args }}"
-rm = "wt remove          {{ args }}"
+mg = "wt merge  {{ args }}"
+rm = "wt remove {{ args }}"
 
-# Commits on this branch that the default branch lacks.
-since = """
+log-main = """
 # Commits on the main branch that are missing here
 git log --oneline {{ default_branch }}..HEAD {{ args }}
 """
 
-# wt herdr-open [-c] <branch>
-"herdr-open" = '''
-zsh -c '~/.config/worktrunk/scripts/herdr-open "$@"' herdr-open \
-    --repo {{ primary_worktree_path }} {{ args }}
-'''
 
-# wt herdr-workspace [-k <kind>] <branch> [-- <agent args>]
-"herdr-workspace" = '''
-zsh -c '~/.config/worktrunk/scripts/herdr-workspace "$@"' herdr-workspace \
-    --repo {{ primary_worktree_path }} {{ args }}
-'''
+# Remote
+pull-all = """
+# Pull updates for all branches with remote
+git fetch --prune &&
+wt step for-each -- sh -c '
+    [ "$(git rev-parse @{u} 2>/dev/null)" ] || exit 0
+    git pull --autostash
+'
+"""
+
+up = """
+git fetch --all --prune &&
+wt step for-each -- sh -c '
+    git rev-parse --verify -q @{u} >/dev/null || exit 0
+    g=$(git rev-parse --git-dir)
+
+    rebasing() {
+        test -d "$g/rebase-merge" || test -d "$g/rebase-apply"
+    }
+    rebasing && exit 0
+
+    if git diff --quiet HEAD; then :; else
+        git merge --ff-only --no-autostash @{u}
+        exit 0
+    fi
+
+    if git rebase @{u} --no-autostash; then :; else
+        rebasing || exit 0
+        git rebase --abort
+    fi
+'
+"""
+
+"mv:change" = """
+# Stash push, switch and pop changes onto new worktree
+# wt move-changes --to=<branch> [args]
+
+if git diff --quiet HEAD && test -z "$(git ls-files --others --exclude-standard)"; then
+    wt switch --create {{ to }} --execute sh -- -c \
+      'if [ "$#" -gt 0 ]; then exec "$@"; fi' worktrunk-move {{ args }}
+else
+    git stash push --include-untracked --quiet || exit
+    wt switch --create {{ to }} --execute sh -- -c \
+        'git stash pop --index || exit; if [ "$#" -gt 0 ]; then exec "$@"; fi' worktrunk-move {{ args }}
+fi
+"""
+
+# Herdr
+"herdr:fish" = """
+# TODO: Open repository as herdr root workspace, then open all existing associated
+# worktrees as herdr linked workspaces
+"""
+
+"herdr:open" = """
+#!/usr/bin/env zsh
+# Open worktree of an already open herdr workspace repo
+# wt herdr:open [-c|--create] <branch> [--format=json]
+
+# TODO: Argparse
+
+wt_path=$(wt switch $create "${branch?}" --no-cd --format=json |
+    jq --exit-status --raw-output .path)
+
+wtree_root="$(herdr worktree open \
+    --cwd "{{ primary_worktree_path }}" \
+    --path  "$wt_path" \
+    --label "$branch" \
+    --no-focus |
+    jq -e '.result | {
+        workspace_id: .workspace.workspace_id,
+        tab_id:       .tab.tab_id,
+        pane_id:      .root_pane.pane_id
+    } | select(all(.[]; type == "string" and length > 0))'
+)" || exit
+
+herdr tab  rename "$(jq -r '.tab_id' <<< "$wtree_root")" root > /dev/null || exit
+herdr pane rename "$(jq -r '.pane_id' <<< "$wtree_root")" root > /dev/null || exit
+
+[[ "{{ format }}" == "json" ]] && printf '%s\n' "$wtree_root"
+"""
+
+"herdr:wksp" = """
+#!/usr/bin/env zsh
+# Open repository primary worktree as new herdr workspace
+# wt herdr:wksp [--format=json]
+
+cwd="{{ primary_worktree_path }}"
+slug="{{ owner }}/{{ remote_repo }}"
+case "{{ owner }}" in
+    chewygumxx)
+        slug="~cgxx/{{ remote_repo }}"
+        ;;
+    xxdorothy)
+        slug="~xxdy/{{ remote_repo }}"
+        ;;
+esac
+
+wksp_root="$(herdr workspace create \
+    --cwd   "$cwd" \
+    --label "$slug" \
+    --no-focus |
+    jq -e '.result | {
+        workspace_id: .workspace.workspace_id,
+        tab_id:       .tab.tab_id,
+        pane_id:      .root_pane.pane_id
+    } | select(all(.[]; type == "string" and length > 0))'
+)" || exit
+
+herdr tab rename "$(jq -r '.tab_id' <<< "$wksp_root")" root > /dev/null || exit
+herdr pane rename "$(jq -r '.pane_id' <<< "$wksp_root")" root > /dev/null || exit
+
+[[ "{{ format }}" == "json" ]] && printf '%s\n' "$wksp_root"
+"""
+
+# LLM Commit Messages
+"cm:claude" = """
+MAX_THINKING_TOKENS=0 claude --print \
+    --model=haiku \
+    --safe-mode \
+    --tools='' \
+    --system-prompt=''"
+    --setting-sources='user' \
+    --no-session-persistence \
+"""
+
+"cm:codex" = """
+#!/usr/bin/env zsh
+# Commit generation: codex openai/gpt-6-luna
+
+wt_commit_codex_argv=(
+    --model gpt-6-luna
+    --ephemeral
+    --sandbox=read-only
+    --disable apps
+    --disable goals
+    --disable plugins
+    --disable shell_tool
+    --disable unified_exec
+    --config agents.enabled=false
+    --config skills.max_context_tokens=1
+    --config web_search=disabled
+    --config project_doc_max_bytes=0
+    --config model_reasoning_effort='none'
+    --config model_instructions_file="$(=(printf '%s' '.'))"
+)
+codex exec $wt_commit_codex_argv --json - |
+    jq -nr 'last(inputs | select(.item.type? == "agent_message").item.text) // null'
+"""
