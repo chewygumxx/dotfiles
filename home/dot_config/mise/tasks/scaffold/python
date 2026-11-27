@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 # vim:set expandtab shiftwidth=4 filetype=bash:
 # SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/mise/tasks/scaffold/python
+#
+#
+
 #MISE
 #MISE  description="Add Python, uv and test tasks to the current project"
 #MISE  interactive=true
@@ -9,13 +17,6 @@
 #USAGE arg "[version]"
 #USAGE     help="Python version"
 #USAGE     default="3.14"
-
-#
-#
-# ~chewygumxx/dotfiles.git
-# ::: :/home/dot_config/mise/tasks/scaffold/python
-#
-#
 
 set -euo pipefail
 
