@@ -47,7 +47,6 @@ hk                  = "latest"
 act                 = "latest"
 pkl                 = "latest"
 delta               = "latest"
-worktrunk           = "latest"
 fzf                 = "latest"
 glow                = "latest"
 git-lfs             = "latest"
@@ -73,6 +72,10 @@ postgres            = "latest"
 vhs                 = "latest"
 lnav                = "latest"
 dust                = "latest"
+
+worktrunk              = "latest"
+"cargo:worktrunk-sync" = { version = "latest", depends = [ "rustc" ] }
+
 
 # promtool            = "latest"
 # mask                = "latest"
@@ -183,6 +186,8 @@ pi     = "latest"
 "github:protonpass/pass-cli" = "latest"
 sops                         = "latest"
 age                          = "latest"
+rust                         = "latest"
+"aqua:rust-lang/rustup"      = "latest"
 
 # ejson                        = "latest"
 # chamber                      = "latest"
