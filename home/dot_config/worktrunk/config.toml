@@ -256,14 +256,25 @@ exec wt herdr:open --label="$slug" {{ args }} {{ primary_worktree_path }}
 '''
 
 # LLM Commit Messages
+"cm:wrap" = '''
+# Keep the header intact and wrap long lines in the body.
+IFS= read -r header || [ -n "$header" ] || exit 1
+printf '%s\n' "$header"
+exec fmt -s -w 72
+'''
+
 "cm:claude" = '''
-MAX_THINKING_TOKENS=0 exec claude --print \
-    --model=haiku \
-    --safe-mode \
-    --tools='' \
-    --system-prompt='' \
-    --setting-sources='user' \
-    --no-session-persistence
+exec zsh -fc '
+    setopt pipe_fail
+    MAX_THINKING_TOKENS=0 claude --print \
+        --model=haiku \
+        --safe-mode \
+        --tools="" \
+        --system-prompt="" \
+        --setting-sources=user \
+        --no-session-persistence |
+        wt cm:wrap
+'
 '''
 
 "cm:codex" = '''
@@ -287,7 +298,7 @@ exec zsh -fc '
             --config "model_instructions_file=\"$1\"" \
             --json -
     }
-    generate =(printf %s .) | jq -ner "$1"
+    generate =(printf %s .) | jq -ner "$1" | wt cm:wrap
 ' wt-commit 'last(inputs | select(.type == "item.completed" and .item.type == "agent_message").item.text)
     | select(type == "string" and length > 0)'
 '''
