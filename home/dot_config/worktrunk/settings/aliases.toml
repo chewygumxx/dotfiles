@@ -1,0 +1,108 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://worktrunk.dev/schema/user-config.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/worktrunk/settings/aliases.toml
+#
+#
+
+# --------
+# Aliases
+# --------
+
+[aliases]
+l     = "wt list {{ args }}"
+a     = "wt config alias show {{ args }}"
+alias = "wt config alias show {{ args }}"
+
+s  = "wt switch {{ args }}"
+ss = "wt switch --create {{ args }}"
+cm = "wt step commit {{ args }}"
+mg = "wt merge {{ args }}"
+rm = "wt remove {{ args }}"
+
+log-main = '''
+# Commits on this branch that the default branch lacks.
+git log --oneline {{ default_branch }}..HEAD {{ args }}
+'''
+
+# Remote
+pull-all = '''
+# Pull checked-out branches that have an upstream.
+git fetch --prune &&
+wt step for-each -- sh -c '
+    git rev-parse --verify -q @{u} >/dev/null || exit 0
+    git pull --autostash
+'
+'''
+
+up = '''
+# Rebase clean worktrees and allow only fast-forwards in dirty ones.
+git fetch --all --prune &&
+wt step for-each -- sh -c '
+    git rev-parse --verify -q @{u} >/dev/null || exit 0
+
+    rebasing() {
+        test -d "$(git rev-parse --git-path rebase-merge)" ||
+            test -d "$(git rev-parse --git-path rebase-apply)"
+    }
+    rebasing && exit 0
+
+    changes=$(git status --porcelain --untracked-files=normal) || exit
+    if [ -n "$changes" ]; then
+        exec git merge --ff-only --no-autostash @{u}
+    fi
+
+    git rebase --no-autostash @{u}
+    result=$?
+    if [ "$result" -ne 0 ] && rebasing; then
+        git rebase --abort || exit
+    fi
+    exit "$result"
+'
+'''
+
+"mv:change" = '''
+# wt mv:change --to=<branch> [-- command [args...]]
+{% if to is not defined or not to %}
+printf '%s\n' 'Usage: wt mv:change --to=<branch> [-- command [args...]]' >&2
+exit 2
+{% else %}
+set -- {{ args }}
+branch={{ to }}
+changes=$(git status --porcelain --untracked-files=normal) || exit
+created=$(wt switch --create "$branch" --no-cd --format=json) || exit
+path=$(printf '%s\n' "$created" | jq -er '.path | strings') || exit
+
+if [ -n "$changes" ]; then
+    marker="Worktrunk move to $branch ($$)"
+    git stash push --include-untracked --quiet --message "$marker" || exit
+    stash=$(git stash list --format='%H %gs' |
+        awk -v marker=": $marker" 'substr($0, length($0) - length(marker) + 1) == marker { print $1; exit }')
+    if [ -z "$stash" ]; then
+        printf 'Could not locate the stash named %s\n' "$marker" >&2
+        exit 1
+    fi
+
+    if ! git -C "$path" stash apply --quiet --index "$stash"; then
+        printf 'Changes are still saved in stash %s\n' "$stash" >&2
+        exit 1
+    fi
+
+    entry=$(git stash list --format='%gd %H' | awk -v stash="$stash" '$2 == stash { print $1; exit }')
+    if [ -n "$entry" ] && [ "$(git rev-parse --verify "$entry")" = "$stash" ]; then
+        git stash drop --quiet "$entry" || printf 'Changes also remain in stash %s\n' "$stash" >&2
+    fi
+fi
+
+if [ "$#" -eq 0 ]; then
+    exec wt switch "$path"
+fi
+command=$1
+shift
+exec wt switch "$path" --execute "$command" -- "$@"
+{% endif %}
+'''

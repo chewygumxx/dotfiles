@@ -1,0 +1,49 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://worktrunk.dev/schema/user-config.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/worktrunk/settings/hooks.toml
+#
+#
+
+# ------
+# Hooks
+# ------
+
+[post-start]
+herdr = '''
+[ "${HERDR_ENV:-}" = 1 ] && [ -z "${WORKTRUNK_HERDR_OPEN:-}" ] || exit 0
+herdr worktree open \
+    --cwd   {{ primary_worktree_path }} \
+    --path  {{ worktree_path }} \
+    --label {{ branch }} \
+    --no-focus >/dev/null
+'''
+
+[post-remove]
+herdr = '''
+# The Herdr plugin closes its own workspaces.
+[ "${HERDR_ENV:-}" = 1 ] && [ -z "${HERDR_PLUGIN_ROOT:-}" ] || exit 0
+workspaces=$(herdr workspace list) || exit
+ids=$(printf '%s\n' "$workspaces" | jq -r --arg path {{ worktree_path }} '
+    .result.workspaces[]
+    | select(.worktree.checkout_path == $path)
+    | .workspace_id
+') || exit
+for id in $ids; do
+    herdr workspace close "$id" >/dev/null || exit
+done
+'''
+
+[post-merge]
+herdr = '''
+[ "${HERDR_ENV:-}" = 1 ] || exit 0
+content=$(printf '%s into %s' {{ branch }} {{ target }})
+herdr notification show Merged \
+    --body "$content" \
+    --sound done \
+    >/dev/null
+'''
