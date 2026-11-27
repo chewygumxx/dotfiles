@@ -1,0 +1,25 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://worktrunk.dev/schema/user-config.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/worktrunk/settings/general.toml
+#
+#
+
+#
+# https://worktrunk.dev/config/
+#
+
+worktree-path = "{{ repo_path }}.wt/{{ branch | sanitize }}"
+
+[merge]
+squash = false  # Lossless Commit History
+
+[list]
+summary = true  # Generate and cache LLM summary of changes since main
+
+[commit.generation]
+command = "wt cm:codex"

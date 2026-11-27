@@ -1,0 +1,59 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://worktrunk.dev/schema/user-config.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/worktrunk/settings/aliases-commit.toml
+#
+#
+
+[aliases]
+# LLM Commit Messages
+"cm:wrap" = '''
+# Keep the header intact and wrap long lines in the body.
+IFS= read -r header || [ -n "$header" ] || exit 1
+printf '%s\n' "$header"
+exec fmt -s -w 72
+'''
+
+"cm:claude" = '''
+exec zsh -fc '
+    setopt pipe_fail
+    MAX_THINKING_TOKENS=0 claude --print \
+        --model=haiku \
+        --safe-mode \
+        --tools="" \
+        --system-prompt="" \
+        --setting-sources=user \
+        --no-session-persistence |
+        wt cm:wrap
+'
+'''
+
+"cm:codex" = '''
+exec zsh -fc '
+    setopt pipe_fail
+    generate() {
+        codex exec \
+            --model gpt-6-luna \
+            --ephemeral \
+            --sandbox=read-only \
+            --disable apps \
+            --disable goals \
+            --disable plugins \
+            --disable shell_tool \
+            --disable unified_exec \
+            --config agents.enabled=false \
+            --config skills.max_context_tokens=1 \
+            --config web_search=disabled \
+            --config project_doc_max_bytes=0 \
+            --config model_reasoning_effort=none \
+            --config "model_instructions_file=\"$1\"" \
+            --json -
+    }
+    generate =(printf %s .) | jq -ner "$1" | wt cm:wrap
+' wt-commit 'last(inputs | select(.type == "item.completed" and .item.type == "agent_message").item.text)
+    | select(type == "string" and length > 0)'
+'''

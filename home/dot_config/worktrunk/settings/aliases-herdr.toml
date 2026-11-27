@@ -1,0 +1,105 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://worktrunk.dev/schema/user-config.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/worktrunk/settings/aliases-herdr.toml
+#
+#
+
+[aliases]
+# Herdr
+"herdr:fish" = '''
+# Open the primary checkout and its linked worktrees in Herdr.
+root=$(wt herdr:wksp --format=json) || exit
+workspace=$(printf '%s\n' "$root" | jq -er '.workspace_id') || exit
+trees=$(herdr worktree list --workspace "$workspace") || exit
+rows=$(printf '%s\n' "$trees" | jq -c '
+    .result.worktrees[] | select(.is_linked_worktree and (.is_prunable | not))
+') || exit
+
+while IFS= read -r row; do
+    [ -n "$row" ] || continue
+    path=$(printf '%s\n' "$row" | jq -er '.path') || exit
+    label=$(printf '%s\n' "$row" | jq -er '.branch // (.path | split("/") | last)') || exit
+    herdr worktree open --workspace "$workspace" --path "$path" --label "$label" --no-focus >/dev/null || exit
+done <<EOF
+$rows
+EOF
+'''
+
+"herdr:open" = '''
+# wt herdr:open [-c|--create] <branch> [--format=json]
+set -- {{ args }}
+create= branch= format=text
+while [ "$#" -gt 0 ]; do
+    case $1 in
+        -c|--create) create=--create ;;
+        --format=json) format=json ;;
+        --format=text) format=text ;;
+        -h|--help)
+            printf '%s\n' 'Usage: wt herdr:open [-c|--create] <branch> [--format=json]'
+            exit 0
+            ;;
+        -?*)
+            printf 'Unknown option: %s\n' "$1" >&2
+            exit 2
+            ;;
+        *)
+            if [ -n "$branch" ]; then
+                printf 'Unexpected argument: %s\n' "$1" >&2
+                exit 2
+            fi
+            branch=$1
+            ;;
+    esac
+    shift
+done
+if [ -z "$branch" ]; then
+    printf '%s\n' 'Usage: wt herdr:open [-c|--create] <branch> [--format=json]' >&2
+    exit 2
+fi
+
+if ! command -v herdr >/dev/null; then
+    printf '%s\n' 'herdr: command not found' >&2
+    exit 127
+fi
+checkout=$(WORKTRUNK_HERDR_OPEN=1 wt switch ${create:+--create} --no-cd --format=json "$branch") || exit
+path=$(printf '%s\n' "$checkout" | jq -er '.path | strings') || exit
+{% if label is defined %}
+label={{ label }}
+{% else %}
+label=$(printf '%s\n' "$checkout" | jq -er '.branch | strings') || exit
+{% endif %}
+opened=$(herdr worktree open --cwd {{ primary_worktree_path }} --path "$path" --label "$label" --no-focus) || exit
+root=$(printf '%s\n' "$opened" | jq -e '.result | {
+    workspace_id: .workspace.workspace_id,
+    tab_id:       .tab.tab_id,
+    pane_id:      .root_pane.pane_id
+} | select(all(.[]; type == "string" and length > 0))') || exit
+
+if ! printf '%s\n' "$opened" | jq -e '.result.already_open' >/dev/null; then
+    herdr tab rename "$(printf '%s\n' "$root" | jq -r '.tab_id')" root >/dev/null || exit
+    herdr pane rename "$(printf '%s\n' "$root" | jq -r '.pane_id')" root >/dev/null || exit
+fi
+if [ "$format" = json ]; then
+    printf '%s\n' "$root"
+fi
+'''
+
+"herdr:wksp" = '''
+# wt herdr:wksp [--format=json]
+slug={{ repo }}
+{% if owner is defined and owner and remote_repo is defined and remote_repo %}
+owner={{ owner }}
+remote_repo={{ remote_repo }}
+case $owner in
+    chewygumxx) owner='~cgxx' ;;
+    xxdorothy) owner='~xxdy' ;;
+esac
+slug="$owner/$remote_repo"
+{% endif %}
+exec wt herdr:open --label="$slug" {{ args }} {{ primary_worktree_path }}
+'''
