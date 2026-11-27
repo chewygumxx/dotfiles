@@ -47,6 +47,11 @@
 .config/zsh/func/herdr
 .config/zsh/wrap/claude
 .config/herdr/.tombi.toml                       # Lint config, now only in the source tree
+.config/worktrunk/scripts/commit-message       # Worktrunk helpers now live in config.toml
+.config/worktrunk/scripts/herdr-close
+.config/worktrunk/scripts/herdr-open
+.config/worktrunk/scripts/herdr-register
+.config/worktrunk/scripts/herdr-workspace
 .local/var/claude/settings.json                 # Now deployed to .local/share/claude
 .local/var/claude/themes/chewy-claude.json      # Now deployed to .local/share/claude
 
