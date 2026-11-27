@@ -1,0 +1,20 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/mise/tasks/herdr-worktrunk.task.toml
+#
+#
+
+
+["herdr:wksp:create"]
+run = """
+herdr workspace create
+"""
+
+["herdr:agent:start"]
+run = """
+
+"""

@@ -14,6 +14,20 @@
 # https://mise.jdx.dev/configuration.html
 #
 
+
+# ---------------
+# Mise Intrinsic
+# ---------------
+
+min_version = "2026.11.11"
+
+[settings]
+experimental = true
+
+# ------
+# Tools
+# ------
+
 [tools]
 # Runtime
 node    = "latest"
@@ -198,3 +212,78 @@ rust                         = "latest"
 # assh                         = "latest"
 # lazyssh                      = "latest"
 # xxh                          = "latest"
+
+
+# ------
+# Shell
+# ------
+
+[shell_alias]
+m  = "mise"
+x  = "mise run"
+xx = "mise run --global"
+
+[wrappers]
+python = { command = "uv", args = [ "run", "python" ] }
+claude = { command = "mise", args = [ "exec", "--", "claude" ] }
+
+# -----
+# Task
+# -----
+
+[task_templates."mise:reg"]
+usage      = """
+arg "<tool>" help="Tool shortname to query registry" required=#true var=#true var_min=#1
+complete "tool" run="echo {{ vars.shortdesc | quote }}" description=#true
+"""
+tools.tool = "jq"
+output     = "interleave"
+
+[tasks]
+[tasks.ping]
+run   = "echo Pong!"
+alias = "default"
+
+[tasks."mise:reg:comp"]
+description   = """
+Queries mise registry for 'shortname:description' newline delimited list.
+Utilised for shell completion. Accepts no arguments.
+"""
+run           = """
+mise registry --json | jq -er '.[] |
+    (.short       // error("missing short"))       as $short |
+    (.description // error("missing description")) as $description |
+    "\\($short):\\($description)"
+'
+"""
+extends       = "mise:reg"
+usage         = ""
+hide          = true
+cache.enabled = true
+sources       = [ "../../.local/bin/mise" ]
+outputs       = []
+
+[tasks."mise:reg:query"]
+run            = "printf '%s\n' ${usage_tool} | xargs -l mise registry --json"
+extends        = "mise:reg"
+# Newline delimited list of shortname:description mise registry entries
+vars.shortdesc = """
+{{- exec(command="mise tasks run 'mise:reg:comp'"
+        cache_key="mise-reg-comp"
+        cache_duration="1d")) -}}
+"""
+alias          = "reg"
+
+[tasks."mise:reg:toml"]
+run     = """
+mise tasks run "mise:reg:query" ${usage_tool} | jq -er '
+    (.backends[0] // error("missing first backend")) as $backend |
+    (.bins // error("missing bins")) as $bins |
+    "[tools.\\($backend | @json)]
+version = \\"latest\\"
+lazy = true
+lazy_bins = [ \\($bins | map(@json) | join(", ")) ]"
+'
+"""
+extends = "mise:reg"
+alias   = "reg-toml"
