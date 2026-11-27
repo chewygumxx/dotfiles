@@ -1,5 +1,6 @@
 # vim:set expandtab shiftwidth=4 filetype=toml:
 # SPDX-License-Identifier: GPL-3.0-only
+#:schema https://worktrunk.dev/schema/user-config.json
 
 #
 #
@@ -13,21 +14,13 @@
 #
 
 # Typically overwritten by mise via env: WORKTRUNK_WORKTREE_PATH
-worktree-path = "~/dev/{{ remote_repo }}.wt/{{ branch | sanitize }}"
-
-# Scripts
-# Anything longer than a line lives in ./scripts/, one usage-documented
-# (https://usage.jdx.dev) zsh script per entry: `<script> --help`.
-# worktrunk runs every entry as `sh -c`, so each calls its script as
-#   zsh -c '<script> "$@"' <name> <arguments>
-# The arguments stay outside the -c string: worktrunk shell-escapes the
-# template variables for sh, and inside it a `$` or backtick in, say, a
-# prompt would expand before zsh saw it.
+worktree-path = "{{ repo_path }}/../{{ repo }}.wt/{{ branch | sanitize }}"
 
 [post-start]
 herdr = '''
-zsh -c '~/.config/worktrunk/scripts/herdr-register "$@"' herdr-register \
-    --repo {{ primary_worktree_path }} {{ branch }} {{ worktree_path }}
+zsh -c '~/.config/worktrunk/scripts/herdr-register "$@"' \
+    herdr-register --repo {{ primary_worktree_path | quote }} \
+    {{ branch | quote}} {{ worktree_path | quote }}
 '''
 
 [post-remove]
@@ -45,41 +38,30 @@ herdr notification show Merged \
     --body "$(printf '%s into %s' {{ branch }} {{ target }})" >/dev/null
 """
 
-# LLM Commit Message Generation
-# - `wt step commit`
-# - `wt step squash` (never)
-# - `wt merge`
-#
-# https://worktrunk.dev/llm-commits/
 [commit.generation]
 command = '''
 zsh -c '~/.config/worktrunk/scripts/commit-message "$@"' commit-message
 '''
 
-# Granularly Commit Doctrine
-# A bare [projects] table does not work, worktrunk does not parse
-# `projects.merge.squash`
 [merge]
 squash = false  # Lossless Commit History
 
-# `wt <alias>`. Aliases that forward {{ args }} to a wt command inherit its
-# completion, so `wt s <Tab>` completes branches like `wt switch <Tab>`.
-# Inspect with `wt config alias show <name>` and `dry-run <name> -- args`;
-# a script's own help is `wt <alias> -- --help`.
-#
-# https://worktrunk.dev/extending/#aliases
 [aliases]
-l = "wt list {{ args }}"
+alias = "echo you forgor this"
+a     = "wt alias {{ args }}"
 
-s  = "wt switch {{ args }}"
+l  = "wt list            {{ args }}"
+s  = "wt switch          {{ args }}"
 ss = "wt switch --create {{ args }}"
-
-cm = "wt step commit {{ args }}"
-mg = "wt merge {{ args }}"
-rm = "wt remove {{ args }}"
+cm = "wt step commit     {{ args }}"
+mg = "wt merge           {{ args }}"
+rm = "wt remove          {{ args }}"
 
 # Commits on this branch that the default branch lacks.
-since = "git log --oneline {{ default_branch }}..HEAD {{ args }}"
+since = """
+# Commits on the main branch that are missing here
+git log --oneline {{ default_branch }}..HEAD {{ args }}
+"""
 
 # wt herdr-open [-c] <branch>
 "herdr-open" = '''
