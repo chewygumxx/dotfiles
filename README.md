@@ -1,6 +1,7 @@
 ---
 title: Dotfiles of chewygumxx
-description:
+description: >-
+  Repository documentation root.
 ---
 
 <!--
