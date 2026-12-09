@@ -61,7 +61,10 @@
         "sync-header-metadata": "^2.4.3",
         "typescript": "^7.0.2"
     },
-    "engines": {
-        "bun": ">=1.4"
+    "devEngines": {
+        "runtime": {
+            "name": "bun",
+            "version": "^1.4"
+        }
     }
 }
