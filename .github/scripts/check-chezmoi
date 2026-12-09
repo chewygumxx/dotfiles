@@ -16,10 +16,10 @@ fail() {
     exit 1
 }
 
-script_dir=$(dirname -- "${BASH_SOURCE[0]}")
-repo_root=$(cd -- "$script_dir/../.." && pwd)
-chezmoi_bin=$(command -v chezmoi)
-sandbox=$(mktemp -d "${TMPDIR:-/tmp}/check-chezmoi.XXXXXX")
+script_dir="$(dirname -- "${BASH_SOURCE[0]}")"
+repo_root="$(cd -- "$script_dir/../.." && pwd)"
+chezmoi_bin="$(command -v chezmoi)"
+sandbox="$(mktemp -d "${TMPDIR:-/tmp}/check-chezmoi.XXXXXX")"
 trap 'rm -rf -- "$sandbox"' EXIT
 touch "$sandbox/chezmoi.toml"
 
@@ -41,7 +41,7 @@ git -C "$repo_root" ls-files -z --cached --others --exclude-standard --deduplica
     tar -C "$sandbox" -xf -
 
 make_fixture() {
-    local fixture=$1 tool
+    local fixture="$1" tool=""
     shift
     mkdir -p -- "$fixture/bin" "$fixture/cache" "$fixture/dest"
     # These are only looked up by the ignore templates.
@@ -51,7 +51,7 @@ make_fixture() {
 }
 
 run_chezmoi() {
-    local fixture=$1
+    local fixture="$1"
     shift
     env -i HOME="$fixture/dest" PATH="$fixture/bin" "$chezmoi_bin" \
         --config "$sandbox/chezmoi.toml" \
@@ -63,7 +63,7 @@ run_chezmoi() {
 }
 
 expect_managed() {
-    local listing=$1 path
+    local listing="$1" path=""
     shift
     for path; do
         grep -Fxq -- "$path" "$listing/managed" ||
@@ -72,7 +72,7 @@ expect_managed() {
 }
 
 expect_ignored() {
-    local listing=$1 path
+    local listing="$1" path=""
     shift
     for path; do
         if grep -Fxq -- "$path" "$listing/managed"; then
