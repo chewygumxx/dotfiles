@@ -28,6 +28,11 @@ const scopes = [
         description: "Claude Code Status Line",
     },
     {
+        name: "chezmoi",
+        fullName: "Chezmoi",
+        description: "Dotfiles Manager",
+    },
+    {
         name: "chromium",
         fullName: "Ungoogled Chromium",
         description: "Web Browser",
@@ -36,11 +41,6 @@ const scopes = [
         name: "claude",
         fullName: "Claude Code",
         description: "Agentic Coding Tool",
-    },
-    {
-        name: "chezmoi",
-        fullName: "Chezmoi",
-        description: "Dotfiles Manager",
     },
     {
         name: "firefox",
