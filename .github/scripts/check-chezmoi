@@ -23,10 +23,13 @@ sandbox="$(mktemp -d "${TMPDIR:-/tmp}/check-chezmoi.XXXXXX")"
 trap 'rm -rf -- "$sandbox"' EXIT
 touch "$sandbox/chezmoi.toml"
 
-# Use the checkout's current source files. Omit the real config template
-# and external declarations. Chezmoi reads declarations before filtering
-# targets, and some of them fetch releases or run curl while rendering.
-git -C "$repo_root" ls-files -z --cached --others --exclude-standard --deduplicate -- home/ |
+# Use the checkout's current source files.
+# Omit the real config template and external declarations. Chezmoi reads
+# declarations before filtering targets, and some of them fetch releases
+# or run curl while rendering.
+git -C "$repo_root" ls-files \
+    -z --cached --others --exclude-standard --deduplicate \
+    -- home/ |
     while IFS= read -r -d '' path; do
         case $path in
         home/.chezmoi.toml.tmpl | */.chezmoiexternals | */.chezmoiexternals/* | */.chezmoiexternal.*) ;;
@@ -92,9 +95,14 @@ termux_data='{"chezmoi":{"os":"android","hostname":"chewytele","destDir":"/data/
 make_fixture "$desktop" zsh systemctl chromium firefox
 run_chezmoi "$desktop" --override-data "$desktop_data" managed >"$desktop/managed"
 expect_managed "$desktop" \
-    .zshenv .config/zsh/.zshenv .config/environment.d/zz-user-environment.conf \
-    .local/bin/chromium .local/bin/crx-unpack .local/share/chromium/extensions \
-    .config/systemd/user/ungoogled-chromium.service .local/share/mozilla/firefox/chewyfox/user.js
+    .zshenv \
+    .config/zsh/.zshenv \
+    .config/environment.d/zz-user-environment.conf \
+    .local/bin/chromium \
+    .local/bin/crx-unpack \
+    .local/share/chromium/extensions \
+    .config/systemd/user/ungoogled-chromium.service \
+    .local/share/mozilla/firefox/chewyfox/user.js
 expect_ignored "$desktop" .config/termux/termux.properties
 
 # Give this fixture the browser commands to exercise the destination gate
@@ -104,8 +112,11 @@ run_chezmoi "$termux" --override-data "$termux_data" managed >"$termux/managed"
 expect_managed "$termux" .zshenv .config/zsh/.zshenv .config/termux/termux.properties
 expect_ignored "$termux" \
     .config/environment.d/zz-user-environment.conf \
-    .local/bin/chromium .local/bin/crx-unpack .local/share/chromium \
-    .config/systemd/user/ungoogled-chromium.service .local/share/mozilla/firefox/chewyfox/user.js
+    .local/bin/chromium \
+    .local/bin/crx-unpack \
+    .local/share/chromium \
+    .config/systemd/user/ungoogled-chromium.service \
+    .local/share/mozilla/firefox/chewyfox/user.js
 
 make_fixture "$without_zsh"
 run_chezmoi "$without_zsh" --override-data "$desktop_data" managed >"$without_zsh/managed"
