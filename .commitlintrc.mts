@@ -55,9 +55,9 @@ const scopes = [
     {
         name: "gh",
         fullName: "GitHub CLI",
-        description: "GitHub's Command Line Tool",
+        description: "GitHub's Command Line Interface",
     },
-    { name: "git", fullName: "Git", description: "Version Control System" },
+    { name: "git", fullName: "Git", description: "The Stupid Content Tracker" },
     { name: "gpg", fullName: "GnuPG", description: "GNU OpenPGP Tool" },
     {
         name: "herdr",
