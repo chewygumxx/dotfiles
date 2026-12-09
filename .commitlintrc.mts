@@ -40,7 +40,12 @@ const scopes = [
     {
         name: "claude",
         fullName: "Claude Code",
-        description: "Agentic Coding Tool",
+        description: "Agentic Harness (Anthropic)",
+    },
+    {
+        name: "codex",
+        fullName: "Codex",
+        description: "Agentic Harness (OpenAI)",
     },
     {
         name: "firefox",
