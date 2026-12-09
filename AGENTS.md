@@ -125,7 +125,7 @@ also restores its Claude Code copies in `.claude/skills/`.
 - Skills from elsewhere are recorded in `skills-lock.json` and restored by
   `skills experimental_install --frozen-lockfile`, which fails rather than
   rewrite the lock when an upstream skill has moved: run `npx skills
-  update` and commit the lock then.
+update` and commit the lock then.
 
 `.agents/skills/` is therefore entirely generated, and git-ignored from the
 root `.gitignore`. Write a new skill for this repo in `skills/<name>/`,
