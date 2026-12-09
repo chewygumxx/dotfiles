@@ -1,10 +1,6 @@
 ---
-ctime: 2026-11-08
-mtime: 2026-11-08
-spdx: GPL-3.0-only
 title: Dotfiles of chewygumxx
 description:
-tags:
 ---
 
 <!--

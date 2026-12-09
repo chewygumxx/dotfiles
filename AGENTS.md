@@ -1,13 +1,8 @@
 ---
-ctime: 2026-09-29
-mtime: 2026-11-07
-spdx: GPL-3.0-only
 title: Repository Agentic Instructions
 description: >-
   Agentic instructions regatrding the prose rules, layout and
   conventions of this dotfiles configuration repository.
-tags:
-  - agents
 ---
 
 <!--
