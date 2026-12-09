@@ -17,7 +17,7 @@ fail() {
 }
 
 script_dir=$(dirname -- "${BASH_SOURCE[0]}")
-root=$(cd -- "$script_dir/../.." && pwd)
+repo_root=$(cd -- "$script_dir/../.." && pwd)
 chezmoi_bin=$(command -v chezmoi)
 sandbox=$(mktemp -d "${TMPDIR:-/tmp}/check-chezmoi.XXXXXX")
 trap 'rm -rf -- "$sandbox"' EXIT
@@ -26,18 +26,18 @@ touch "$sandbox/chezmoi.toml"
 # Use the checkout's current source files. Omit the real config template
 # and external declarations. Chezmoi reads declarations before filtering
 # targets, and some of them fetch releases or run curl while rendering.
-git -C "$root" ls-files -z --cached --others --exclude-standard --deduplicate -- home/ |
+git -C "$repo_root" ls-files -z --cached --others --exclude-standard --deduplicate -- home/ |
     while IFS= read -r -d '' path; do
         case $path in
         home/.chezmoi.toml.tmpl | */.chezmoiexternals | */.chezmoiexternals/* | */.chezmoiexternal.*) ;;
         *)
-            if [[ -f $root/$path || -L $root/$path ]]; then
+            if [[ -f $repo_root/$path || -L $repo_root/$path ]]; then
                 printf '%s\0' "$path"
             fi
             ;;
         esac
     done |
-    tar -C "$root" --null --no-recursion -T - -cf - |
+    tar -C "$repo_root" --null --no-recursion -T - -cf - |
     tar -C "$sandbox" -xf -
 
 make_fixture() {
