@@ -10,10 +10,7 @@
         "chezmoi"
     ],
     "homepage": "https://github.com/chewygumxx/dotfiles",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/chewygumxx/dotfiles.git"
-    },
+    "repository": "github:chewygumxx/dotfiles",
     "license": "GPL-3.0-only",
     "scripts": {
         "check": "mise run check --all",
