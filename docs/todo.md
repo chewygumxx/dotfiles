@@ -38,13 +38,8 @@ Living task list file. Items are deleted upon completion.
     content missing" for `vendor/`
 - Finish the
   [nvim-config reintegration](./plan/2026-12-10_nvim-config-reintegration.md)
-  after its pull request merges:
-  - retire the `Imported-from` exemption in `.commitlintrc.mts`
-  - on each host, `chezmoi apply` twice; chewytop's checkout first needs
-    its spell words dropped, now in the source, and its branch
-    `cgxx/adoring-knuth-ca0uug`, two commits on no remote, settled
-  - archive `chewygumxx/nvim-config`, first pushing the 30 commits its
-    local `main` has beyond GitHub's, if they should be there too
+  on chewytele: leave its `~/.config/nvim` checkout with nothing its
+  remotes lack, `chezmoi apply` twice, then `mise install` in `~`
 - Settle the Neovim configuration's documentation layout, starting with
   `home/dot_config/nvim/repository-refactor/establishment/`
 - Report upstream that `emmylua_doc_cli` 0.25.1 renders an alias by name

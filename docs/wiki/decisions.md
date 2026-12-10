@@ -166,8 +166,8 @@ verification results.
   set out.
 - **Reason**: Not recorded beyond the choice; the copies follow Zsh's
   reintegration of 2026-11-09.
-- **Status**: Implemented on `chore/reintegrate-nvim`.
-- **Confidence**: Medium until both hosts have applied it.
+- **Status**: Implemented, `f924bb2c` (#14); applied on chewytop.
+- **Confidence**: Medium until chewytele has applied it.
 - **History**: None.
 - **Alternatives**: Plain copies, kept in step by `chezmoi re-add`;
   `~/.config/nvim` as a symlink into the checkout, which makes the live
@@ -186,7 +186,7 @@ verification results.
   version where it pins the same tool. 2026-12-10, chewygumxx, from
   options an agent set out.
 - **Reason**: Not recorded beyond the choice.
-- **Status**: Implemented on `chore/reintegrate-nvim`.
+- **Status**: Implemented, `f924bb2c` (#14).
 - **Confidence**: High.
 - **History**: None.
 - **Alternatives**: The editor's tools in a `mise.toml` beside the
@@ -206,8 +206,8 @@ verification results.
   chewygumxx, from options an agent set out.
 - **Reason**: Not recorded beyond the choice; Zsh's history came the
   same way.
-- **Status**: Implemented on `chore/reintegrate-nvim`; the exemption is
-  to be retired after the merge.
+- **Status**: Implemented, `f924bb2c` (#14); the exemption retired once
+  that was on main.
 - **Confidence**: High.
 - **History**: agentic-library's history came on 2026-12-10 under a
   temporary `skill` scope, retired after its merge.
