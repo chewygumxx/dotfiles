@@ -80,10 +80,16 @@ local nvimDir = "home/dot_config/nvim"
 local nvim: Config.Step = new {
     dir = nvimDir
     glob = "**/*.lua"
+    // types/ holds LuaLS's ---@meta stubs, never run, whose deliberate
+    // global declarations selene would read as bugs.
     check = """
         status=0
         luafmt --check --verify {{files}} || status=1
-        selene {{files}} || status=1
+        set --
+        for file in {{files}}; do
+            case $file in types/*) ;; *) set -- "$@" "$file" ;; esac
+        done
+        [ "$#" -eq 0 ] || selene "$@" || status=1
         exit "$status"
         """
     fix = "luafmt --write {{files}}"
