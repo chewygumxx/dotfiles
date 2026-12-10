@@ -11,10 +11,10 @@
 //
 // https://hk.jdx.dev/configuration
 //
-// The git hooks, and the check and fix hooks that `mise run lint` and
-// `mise run format` run. The steps come from @chewygumxx/hk-config.
-// `mise install` installs the hooks; see [hooks] in
-// .config/mise/config.toml.
+// The Git hooks, and the check and fix hooks that `mise run lint` and
+// `mise run format` run, as @chewygumxx/hk-config defines them. The
+// pre-commit hook lints the staged files and leaves the whole-project
+// steps and the tests to CI. `mise run setup` installs the hooks.
 //
 
 amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
@@ -68,10 +68,12 @@ local zsh: Config.Step = new {
         """
 }
 
-hooks {
+// The check and fix hooks scope the shared steps to the repository's
+// tooling and active docs; the pre-commit and commit-msg hooks are
+// hk-config's own.
+hooks = (cgxx.hooks) {
     ["check"] {
-        // Scope the new repository checks to tooling and active docs.
-        steps = (cgxx.lint.toMap().remove("packages").toMapping()) {
+        steps = (cgxx.lint) {
             ["biome"] = repositoryBiome
             ["cspell"] = (cgxx.cspell) { exclude = repositoryTools + List("bun.lock", "skills-lock.json", "AGENTS.md") }
             ["editorconfig"] = (cgxx.editorconfig) { exclude = repositoryTools }
@@ -86,30 +88,12 @@ hooks {
         }
     }
     ["fix"] {
-        stage = false
         steps = (cgxx.format) {
             ["biome"] = repositoryBiome
             ["lua"] = lua
             ["markdownlint"] = (cgxx.markdownlint) { exclude = proseArchives }
             ["prettier"] = dotfilesPrettier
             ["shfmt"] = (cgxx.shfmt) { exclude = repositoryTools }
-        }
-    }
-    ["pre-commit"] {
-        stash = "git"
-        fix = false
-        stage = false
-        steps {
-            ["check"] {
-                check = "git diff --cached --check && mise run check --staged"
-            }
-        }
-    }
-    ["commit-msg"] {
-        steps {
-            ["commitlint"] {
-                check = "mise run commit:lint \"{{ commit_msg_file }}\""
-            }
         }
     }
 }
