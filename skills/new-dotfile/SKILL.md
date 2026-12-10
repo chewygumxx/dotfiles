@@ -106,7 +106,7 @@ matching neighbours:
 
 worktrunk's commit-message LLM reads the scopes from there through
 `mise run commit:rules`, so no other list needs it. Commit that first
-(`build: Add <tool> commit scope`), then run `bun run typecheck`. For the
+(`build: Add <tool> commit scope`), after `mise run lint --step tsc`. For the
 config itself, use a message such as
 `feat(<tool>): Add <tool> config`: 50-char header limit, no em dashes, no AI
 trailer.
