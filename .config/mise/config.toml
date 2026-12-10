@@ -35,8 +35,10 @@ chezmoi                                  = "2.74.1"
 "github:ewhauser/shuck"                  = "0.2.7"
 "github:EmmyLuaLs/emmylua-analyzer-rust" = { version = "0.25.1", matching = "luafmt-" }
 
+# Install the packages, then provision the repository: the tools the
+# packages pin and hk's Git hooks. CI installs its own.
 [[hooks.postinstall]]
-run = 'test -n "${CI-}" || { bun ci && hk install --mise; }'
+run = 'test -n "${CI-}" || { bun ci && mise run setup; }'
 
 [task_config]
 includes = [
