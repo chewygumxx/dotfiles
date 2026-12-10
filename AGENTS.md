@@ -1,8 +1,9 @@
 ---
 title: Repository Agentic Instructions
 description: >-
-  Agentic instructions regatrding the prose rules, layout and
-  conventions of this dotfiles configuration repository.
+  What an agent needs before working in this chezmoi dotfiles repository:
+  which tool owns which concern, the rules of the source tree, and the
+  conventions the checks enforce.
 ---
 
 <!--
@@ -14,219 +15,163 @@ description: >-
 
 # Repository Agentic Instructions
 
-<!-- TODO: This AGENTS.md desperately needs refactoring -->
+[`README.md`](./README.md) describes the repository and its layout: read
+it first. Rules for one area live beside it, as in
+`home/dot_config/zsh/AGENTS.md` and `tests/AGENTS.md`, or in a skill.
 
-<!-- TODO: The below is README.md documentation -->
+## mise Is the Authority
 
-## What this repository is
+`.config/mise/` states which development tools this repository has and
+which one owns which concern. Consult it before reaching for a tool, run
+work through its tasks rather than the tools behind them, and change it,
+not a script elsewhere, to change what a task does.
 
-A [chezmoi](https://www.chezmoi.io)-managed dotfiles repository
-(`chewygumxx/dotfiles`). It holds Zsh, Neovim, Hyprland, WezTerm, Yazi, and
-other tool configuration for Linux and Android/Termux hosts, plus a small set
-of standalone shell scripts and chezmoi externals.
+- `mise tasks` lists every task, and `mise run <task> --help` its flags.
+- `config.toml` holds what is needed before the packages install, and
+  what this repository does differently.
+- `conf.d/` links the files the `@chewygumxx` configuration packages
+  ship: the standard tasks, the `cgxx:` templates they extend, and the
+  tools they pin. The packages come with the collections in
+  `package.json`.
+- `tasks/*.task.toml` holds this repository's own tasks, and
+  `tests/**/tasks.toml` the map of its tests. A task named as a shipped
+  one replaces it.
 
-## Repository layout
+| Concern                | Task                    | Done by                                       | Configured by                              |
+| ---------------------- | ----------------------- | --------------------------------------------- | ------------------------------------------ |
+| Tools, environment     | `mise install`          | mise                                          | `.config/mise/`                            |
+| Packages, provisioning | `install`, `setup`      | Bun, then each package's `setup:*` step       | `package.json`, `bun.lock`                 |
+| Lint and format        | `lint`, `format`        | hk: hk-config's steps, and `lua` and `zsh`    | `.config/hk.pkl`                           |
+| Tests                  | `test`, `test:*`        | the chezmoi checks, and Bun                   | `.config/mise/tasks/`, `tests/`            |
+| What CI runs           | `check --all`           | `lint` and `test`                             | `.github/workflows/`                       |
+| Commits                | `commit`, `commit:lint` | commitizen and commitlint                     | `.commitlintrc.mts`                        |
+| Spelling               | `words:add`             | CSpell                                        | `.config/cspell.json`                      |
+| Agent skills           | `skills`                | the skills CLI, then `scripts/link-skills`    | `skills-lock.json`, `skills/`              |
+| Dependency source      | `vendir`                | vendir, into `vendor/`                        | `package.json`'s `vendir`                  |
+| Worktrees              |                         | worktrunk, running `mise install` in each     | `.config/overlay/wt.toml`                  |
 
-There are two chezmoi source-root-shaped directories in this repo, but only one
-is actually wired up:
+Each tool reads a shared configuration from its `@chewygumxx` package,
+which the file named here extends or imports; a setting of this
+repository's own goes in that file. Some files are written, never edited:
 
-- `home/`: the active source root. `.chezmoiroot` points here, and
-  `home/.chezmoi.toml.tmpl` sets `sourceDir` for it. Applied to `$HOME` via
-  `chezmoi apply`/`chezmoi init` as the normal user. Files follow chezmoi's
-  source-attribute naming: `dot_config` maps to `~/.config`, `dot_local` maps to
-  `~/.local`, `private_dot_ssh` maps to `~/.ssh` (restricted perms),
-  `executable_*` maps to `+x` files, `symlink_*` maps to symlinks, `run_*` (in
-  `.chezmoiscripts/`) maps to one-shot/change scripts, and
-  `.chezmoiignore`/`.chezmoiremove`/`.chezmoiexternals/*.toml` control ignored
-  files, removals, and externally-fetched binaries respectively.
-- `root/`: root-owned, system-level files (`/etc/...`), laid out as if it were
-  a second source root (paths map directly, e.g. `root/etc/fstab` corresponds to
-  `/etc/fstab`, since there's no `dot_` prefixing needed outside `$HOME`).
-  The repo keeps it as reference material in chezmoi's naming convention.
-  It has no `.chezmoiroot` or `.chezmoi.toml.tmpl`, and no script applies it.
+- `.shellcheckrc`, `.editorconfig-checker.json` and `.config/wt.toml`,
+  from the shared file and its overlay in `.config/overlay/`: edit the
+  overlay, then run `mise run format`.
+- `.config/vendir.yml` and its lock, from the `vendir` lists of
+  `package.json` and the packages, by `mise run format` and
+  `mise run vendir`.
+- `skills-lock.json`, by `mise run skills`.
 
-### Paired `.*` and `dot_*` dev-tool configs
+## Working in the Source
 
-Some config dirs under `home/` hold what looks like a duplicate pair, e.g.
-`home/dot_config/hypr/dot_luacheckrc` and `home/dot_config/hypr/.luacheckrc`.
-They are one file: the `.*` name is a tracked git symlink to its `dot_*`
-sibling (`.luacheckrc -> dot_luacheckrc`). Each name has its own job:
+- **chezmoi**: the `managing-dotfiles-with-chezmoi` skill covers the
+  source state, templates and applying; `new-dotfile` is the checklist for
+  bringing a file or a tool's directory under it.
+- **Never `chezmoi apply` against the real home to test a change.** Use
+  the `chezmoi-sandbox` skill, which applies into a throwaway directory
+  with scripts excluded.
+- **Paired dot files**: a `.luacheckrc` beside a `dot_luacheckrc`, and
+  the like, is a tracked symlink to it. Edit the `dot_` file, and never
+  delete either or turn the link into a copy; `README.md` explains.
+- **Environment variables**: one that more than one consumer needs is
+  defined once, in `home/.chezmoidata/environment.toml`, and never set by
+  hand in a consumer. Read the `managing-session-environment` skill before
+  changing one.
+- **Browsers**: read the `web-browsers` skill before touching Firefox,
+  ungoogled-chromium or their extensions.
+- **Externals** take their `refreshPeriod` from
+  `home/.chezmoidata/externals.toml`. Neovim's configuration is an
+  external: change it in `chewygumxx/nvim-config`.
+- **`root/`** is reference only: nothing applies it.
 
-- `dot_*` is the real file, and the copy chezmoi deploys (`dot_luacheckrc`
-  becomes `~/.config/hypr/.luacheckrc`), so the tools also work when editing
-  the deployed config.
-- `.*` exists only for working in the repo. chezmoi ignores source entries
-  that start with `.` (other than `.chezmoi*`), so it is never deployed. The
-  tools look for their config by its real dot name in the source tree: the
-  pre-commit hook walks up for the nearest `.luacheckrc`, luafmt reads
-  `.luafmt.toml`, and LuaLS reads `.luarc.json`.
+## Skills and Sources
 
-Pairs exist in `home/dot_config/{hypr,luarocks,wezterm,yay,yazi}/`
-(`git ls-files -s | grep ^120000` lists every tracked symlink). Never delete
-either name as a duplicate, never turn the symlink into a copy, and edit the
-`dot_*` file. A new Lua config dir gets the same pair: copy a sibling's
-`dot_*` files and add the symlinks with `ln -s dot_<name> .<name>`.
+`mise run skills`, which every install runs, links the skills into
+`.agents/skills/`, which Codex reads, and `.claude/skills/`, which Claude
+Code reads. Both directories are generated and ignored.
 
-<!-- TODO: The above is README.md documentation -->
+- The packages' skills come through the skills CLI and are recorded in
+  `skills-lock.json`. After a package bump changes them, run
+  `mise run skills` and commit the lock; when the CLI refuses a stale
+  lock, `CGXX_SKILLS_UPDATE=1 mise run skills` rewrites it.
+- This repository's own skills have their source in `skills/<name>/`,
+  which `scripts/link-skills` links. Write a new one there, never under
+  `.agents/skills/`, then run `mise run skills`. They are not in the lock:
+  never `skills add` or `skills remove` one, as `remove` deletes the
+  source of a skill added from a local path. The `authoring-agent-skills`
+  skill covers writing one.
 
-<!-- TODO: The below content should be specified either closer to the path they
-     are significant or elsewhere -->
-
-Externals take their `refreshPeriod` from `home/.chezmoidata/externals.toml`
-(`{{ .externals.refreshPeriod }}`, or `$.externals` inside `range`/`with`),
-which `gitHub.refreshPeriod` in `home/.chezmoi.toml.tmpl` also includes;
-never hardcode one.
-
-Neovim config is **not in this repo**: `nvim-config.toml.tmpl` in
-`home/.chezmoiexternals/` clones `chewygumxx/nvim-config` as a git-repo
-external straight into `~/.config/nvim`. Change it in that repo.
-
-Zsh config **is in this repo**, in `home/dot_config/zsh/`, deployed to
-`~/.config/zsh`, the `ZDOTDIR`. It used to be the external
-`chewygumxx/zsh-config`; that repo is now only the record of the history
-before the move (2026-11-03), so never edit it. In the source:
-
-- `/etc/zsh/zshenv` sets `ZDOTDIR` (copied by hand from the inert
-  `root/etc/zsh/zshenv`); `home/symlink_dot_zshenv` links `~/.zshenv` to
-  `.config/zsh/.zshenv` for hosts where it doesn't.
-- `.zshenv`/`.zshrc` are `dot_zshenv`/`dot_zshrc`. The files in `func/`,
-  `wrap/` and `comp/` are autoloaded, so they take no `executable_`.
-- The subdirectories use plain names so `~zsh/env`, `~zsh/rc` and similar
-  paths work in the source tree. When renaming or removing a managed file,
-  add its old target path to `home/.chezmoiremove` so Zsh stops loading it.
-  Keep host-generated files and per-host `*.local.*` overrides listed in
-  `home/dot_config/zsh/.chezmoiignore`.
-- Commit zsh changes with the single scope `zsh`. The imported commits'
-  scopes `env`, `rc` and `wrap` are not in `scope-enum`; don't add them.
-
-Every environment variable that more than one consumer needs (XDG
-directories, `PATH`, `EDITOR`/`PAGER`/..., tool homes such as `CARGO_HOME`,
-`SSH_AUTH_SOCK`) is defined once in `home/.chezmoidata/environment.toml`,
-whose header documents the schema. `home/.chezmoitemplates/environment/`
-renders it into `~/.config/environment.d/zz-user-environment.conf`,
-`~/.config/zsh/env/00-environment.env.zsh` and the `IdentityAgent` line of
-`~/.ssh/config`. Never set one of them by hand in a consumer: change the data
-file. A variable only one program reads stays with that program. A file
-removed from `environment.d` (not `exact_`) must be added to
-`home/.chezmoiremove`. `.github/scripts/check-environment` (see Checks)
-verifies the outputs. The `managing-session-environment` skill covers the
-how; the design is
-`docs/spec/2026-11-18_environment-variable-registry-design.md`.
-
-The Bun `prepare` script restores the generated agent skills through the
-`skills` package script. Codex reads `.agents/skills/`. The skills CLI
-also restores its Claude Code copies in `.claude/skills/`.
-
-- This repo's own skills have their source in `skills/<name>/`, and
-  `bun run skills:link` links `.agents/skills/<name>` to each. Edit the
-  source; the link needs no refresh. They are not in `skills-lock.json`:
-  never `skills add` or `skills remove` one, as `remove` deletes the source
-  of a skill added from a local path.
-- Skills from elsewhere are recorded in `skills-lock.json` and restored by
-  `skills experimental_install --frozen-lockfile`, which fails rather than
-  rewrite the lock when an upstream skill has moved. When necessary, run
-  `npx skills update` and commit the lock.
-
-`.agents/skills/` is therefore entirely generated, and git-ignored from the
-root `.gitignore`. Write a new skill for this repo in `skills/<name>/`,
-never directly under `.agents/skills/`, then run `bun run skills:link`.
-
-Browser extensions for Firefox and ungoogled-chromium are declared once in
-`home/.chezmoidata/web-extensions.toml` and installed by the
-`.chezmoiexternals` templates inside the Firefox profile and
-`dot_local/share/chromium/`; read `docs/note/2026-10-08_web-extensions.md`
-before changing any of it. Never `chezmoi apply` those targets against the
-real home to test them: use
-`skills/chezmoi-sandbox/scripts/sandbox-apply.sh`, which adds
-`--destination`, `--persistent-state`, `--cache` and `--exclude=scripts`
-under a temp dir (scripts would otherwise write to the real home even from a
-sandbox).
-
-<!-- TODO: The above content should be specified either closer to the path they
-     are significant or elsewhere -->
-
-<!-- The following content until EOF is appropriate to be recorded here
-   -->
+`vendor/` holds the source of the tools this repository pins, at the
+pinned versions: hk, mise, usage, worktrunk, chezmoi and luafmt's
+emmylua-analyzer-rust. Read it rather than guessing at a tool's
+behaviour.
 
 ## Conventions
 
 ### Commit Granularity and Message Linting
 
-Continuously granularly commit as you work. Compose single-line commit messages
-whenever appropriate. If the granular commit considerably warrants further
-context than what a single-line commit message can provide, then include such
-within the commit message body.
+Continuously granularly commit as you work. Compose single-line commit
+messages whenever appropriate. If the granular commit considerably
+warrants further context than what a single-line commit message can
+provide, then include such within the commit message body.
 
-- The commit-msg hook and shared CI run commitlint with
-  `.commitlintrc.mts`. The types come from `@chewygumxx/commitlint-config`.
-  The header limit is 50 characters, the body line limit is 72, and the
-  subject must have text. Start or sentence case is a warning.
-- This repo defines its scopes in `.commitlintrc.mts`, such as `zsh`,
-  `yazi`, `hypr`, and `systemd`. Scope is optional and multiple scopes
-  use a slash, as in `feat(zsh/hypr): ...`. Add a new scope before its
-  first scoped commit. See the `new-dotfile` skill.
-- `mise run commit` or `bun run commit` opens the interactive cz-git
-  prompt with the same types, scopes and message limits.
+- Commit messages are Conventional Commits, checked by commitlint
+  against `.commitlintrc.mts`. The types come from
+  `@chewygumxx/commitlint-config`. Headers stay within 50 characters and
+  body lines within 72; start or sentence case is a warning.
+- `.commitlintrc.mts` lists the scopes, such as `zsh`, `hypr`, `systemd`
+  and `agent`, for instructions and skills. A scope is optional, and two
+  join with a slash, as in `feat(zsh/hypr): ...`. Add a new scope before
+  its first scoped commit, as the `new-dotfile` skill describes.
+- A merge commit's header is checked too: keep a pull request's title
+  short enough for the `(#N)` GitHub appends to it.
+- `mise run commit` opens the commit prompt with the same types, scopes
+  and limits.
 
 ### Standard File Header
 
 Nearly every tracked file starts with an editor modeline, an
-`SPDX-License-Identifier` line, and a boxed comment giving the repo slug and
-the file's repo-relative path
-(e.g. `::: :/home/dot_config/wezterm/wezterm.lua`), using the line-comment
-syntax for that file's language. Markdown differs: YAML frontmatter (`ctime`,
-`mtime`, `spdx`, `title`, `description`, `tags`), then an HTML-comment path
-box, with the modeline on the last line. The standard CI workflow syncs
-headers on pushes to `main` and pull requests from this repository. It
-commits corrections as `chore: Sync header metadata`. When adding a new
-file, follow the existing
-header style from a sibling file of the same type rather than inventing one; CI
-will fix minor drift. The `header-metadata` plugin writes this header into each
-new file on Write.
+`SPDX-License-Identifier` line, and a boxed comment giving the repository
+slug and the file's repository-relative path, such as
+`::: :/home/dot_config/wezterm/wezterm.lua`, in the comment syntax of the
+file's language. Markdown opens with YAML frontmatter, then an HTML
+comment with the path, and ends with the modeline. Copy the header of a
+sibling of the same type. CI syncs the headers on pushes to `main` and on
+pull requests from this repository, committing corrections as
+`chore: Sync header metadata`.
 
 ### Indentation
 
-Per `.editorconfig`, 4 spaces by default, 2 spaces for `*.md`. LF line endings,
-trailing whitespace trimmed, final newline inserted.
+Per `.editorconfig`, 4 spaces by default and 2 for `*.md`, LF line
+endings, trailing whitespace trimmed and a final newline.
 
-### Repo Metadata
+### Repository Metadata
 
-`.repo-metadata.jsonc` is synced to the GitHub repo's own settings
-(description, topics, license) by the standard CI workflow on pushes to
-`main` and manual dispatches when the metadata App is configured.
+`.repo-metadata.jsonc` holds the GitHub repository's description, topics
+and licence. CI applies it on every push to `main`, so edit those
+settings there, never in GitHub's web interface: the next push silently
+reverts a web edit.
 
-## Checks
+## Hooks and CI
 
-mise pins development tools and installs the locked Bun dependencies and hk
-Git hooks. See the README for setup and migration from Husky.
-`bun run check` runs `mise run check --all`, which runs lint and tests.
-CI runs it against a full checkout. The shared standard workflow runs
-commitlint and syncs header and repository metadata.
+`mise install` installs the Git hooks. The pre-commit hook lints the
+staged files; the commit-msg hook runs commitlint. The steps that check
+the whole project, and the tests, are left to CI, so run
+`mise run check --all` before pushing a change that may affect them. Fix
+what a hook reports; never skip it.
 
-- `mise run lint` and `mise run format` use the shared hk steps in
-  `.config/hk.pkl`. The default selection is changed files. Use
-  `--staged` for the index, `--all` for the checkout, or `-S <step>` for
-  a single step. Formatting leaves edits unstaged.
-- hk checks staged whitespace and runs `mise run check --staged` before
-  committing. It temporarily stashes unstaged edits so checks see the index.
-- The dotfiles checks use the nearest `.luacheckrc`, run `zsh -n` and
-  shuck on Zsh source, and check TOML, JSON and YAML formatting.
-  Chezmoi's `symlink_*` files contain paths and are excluded.
-- Biome, ShellCheck and shfmt apply to repository tooling. The Markdown
-  standards apply to the root docs and skills. Deployed assets and archived
-  documents retain their own formats.
-- `mise run test` runs `.github/scripts/check-environment`. It validates
-  the registry resolver and compares the rendered environment.d, Zsh and
-  SSH outputs for Linux and Android. For a single section, run
+- The `lua` step formats and checks Lua with luafmt and the nearest
+  `.luacheckrc`; the `zsh` step runs `zsh -n` and shuck on Zsh source.
+  Chezmoi's `symlink_*` files hold paths, and no step reads them.
+- ShellCheck and shfmt apply to the repository's tooling, not to
+  `home/`, `root/` or `skills/`; Biome to everything outside `home/` and
+  `root/`. The Markdown steps apply to the root documents, `skills/`,
+  `tests/` and `docs/`' living pages; deployed files and `docs/`' dated
+  records keep their own formats.
+- `tests/AGENTS.md` describes the tests and their map. For one section of
+  the environment check, run
   `mise exec -- .github/scripts/check-environment zsh`.
-- The same task runs `.github/scripts/check-chezmoi` to check host-specific
-  managed paths and verify that a Zsh upgrade prunes stale files while
-  preserving local overrides. The test uses a temporary source and
-  destination and omits external declarations.
-- `bun run typecheck` checks `.commitlintrc.mts` using the shared
-  TypeScript configuration.
+- CI runs `mise run check --all` on a checkout with its full history,
+  with Zsh and luacheck installed from apt.
 
-Use `tombi format --check` to check formatting by hand.
-`tombi format --diff` also rewrites the file in place.
-
-<!-- vim:set expandtab shiftwidth=2 filetype=markdown: -->
+<!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->
