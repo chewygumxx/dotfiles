@@ -1,0 +1,56 @@
+{
+    "name": "nvim-config",
+    "description": "My Neovim configuration dotfiles",
+    "private": true,
+    "keywords": [
+        "dotfiles",
+        "neovim-config",
+        "config"
+    ],
+    "license": "GPL-3.0-only",
+    "homepage": "https://github.com/chewygumxx/nvim-config",
+    "repository": "github:chewygumxx/nvim-config",
+    "engines": {
+        "bun": ">=1.4"
+    },
+    "devDependencies": {
+        "@commitlint/cli": "^21.2.2",
+        "commitizen": "^4.3.2",
+        "husky": "^9.1.7",
+        "prettier": "^3.9.7",
+        "typescript": "^7.0.2",
+        "@chewygumxx/cz-commitlint": "^1.0.2",
+        "@chewygumxx/biome-config": "^1.0.1",
+        "@chewygumxx/commitlint-config": "^1.1.0",
+        "@chewygumxx/remark-preset": "^1.0.3",
+        "@chewygumxx/yamllint-config": "^1.0.1",
+        "sync-header-metadata": "^2.4.2",
+        "@chewygumxx/markdownlint-cli2-config": "^1.1.0"
+    },
+    "scripts": {
+        "commit": "cz",
+        "commit:spell": "git commit -m 'tweak(asset): Spell additions' -- spell/en.utf-8.add",
+        "prepare": "husky",
+        "typecheck": "tsc"
+    },
+    "config": {
+        "commitizen": {
+            "path": "@chewygumxx/cz-commitlint"
+        }
+    },
+    "remarkConfig": {
+        "plugins": [
+            "@chewygumxx/remark-preset"
+        ]
+    },
+    "prettier": {
+        "overrides": [
+            {
+                "files": "*.jsonc",
+                "options": {
+                    "trailingComma": "none"
+                }
+            }
+        ]
+    }
+}

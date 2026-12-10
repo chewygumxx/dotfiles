@@ -1,0 +1,16 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/nvim-config.git
+# ::: :/selene.toml
+#
+#
+
+std = "lua51+vim+luajit+busted"
+
+[lints]
+# LazySpec tables mix an array-part plugin name with dict-part opts
+# (`{ "author/repo", opts = ... }`), this repo's plugin spec convention.
+mixed_table = "allow"
