@@ -63,7 +63,9 @@ local M = function(lint)
     -- markdownlint-cli2 reads the buffer on stdin, so it looks for its
     -- configuration in its cwd, which is Neovim's rather than the
     -- buffer's. Run it from the buffer's project when that configures it,
-    -- and otherwise hand it this repository's `.markdownlint-cli2.jsonc`.
+    -- and otherwise hand it this repository's `.markdownlint-cli2.jsonc`,
+    -- from the checkout `util.checkout` names: its `extends` resolves
+    -- against the `node_modules` there, which chezmoi does not deploy.
     ---@type lint.Linter
     local mdlint         = vim.deepcopy(lint.linters["markdownlint-cli2"])
     local mdlint_markers = {
@@ -87,7 +89,8 @@ local M = function(lint)
         if root then
             return vim.tbl_extend("force", mdlint, { cwd = root })
         end
-        local fallback = vim.fn.stdpath("config") .. "/.markdownlint-cli2.jsonc"
+        local fallback = require("util.checkout").dir()
+            .. "/.markdownlint-cli2.jsonc"
         return vim.tbl_extend("force", mdlint, {
             args = { "--config", fallback, "-" },
         })

@@ -1,0 +1,17 @@
+#!/bin/false
+-- vim:set expandtab shiftwidth=4 filetype=lua:
+-- SPDX-License-Identifier: GPL-3.0-only
+
+--
+--
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/lua/util/checkout_dir.lua.tmpl
+--
+--
+
+--
+-- The source directory chezmoi deployed this configuration from, rendered
+-- on deployment and so absent from the source; `util.checkout` reads it.
+--
+
+return {{ joinPath .chezmoi.sourceDir (dir (dir (dir .chezmoi.sourceFile))) | quote }}

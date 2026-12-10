@@ -17,10 +17,10 @@
 
 local M = {}
 
-local joinpath   = vim.fs.joinpath
-local config_dir = vim.fn.stdpath("config")
-local data_dir   = vim.fn.stdpath("data")
-local state_dir  = vim.fn.stdpath("state")
+local joinpath  = vim.fs.joinpath
+local checkout  = require("util.checkout").dir()
+local data_dir  = vim.fn.stdpath("data")
+local state_dir = vim.fn.stdpath("state")
 ---@type string?
 local browser = vim.env.BROWSER
 
@@ -67,8 +67,9 @@ M.defaults = {
     --
     -- Post-update lockfile.
     --
-    -- lazy.nvim's own default, ie. inside `stdpath("config")`, which is a
-    -- checkout of this repository on every machine it is deployed to. It
+    -- In the checkout this configuration is deployed from, which
+    -- `util.checkout` names, so an update leaves a diff there to commit;
+    -- lazy.nvim's own default, `stdpath("config")`, is chezmoi's copy. It
     -- used to sit beside `state.json` under `stdpath("state")`, which
     -- classified the lock as machine state; it is tracked instead now, so
     -- that `:Lazy restore` gives every machine the same commits and so CI
@@ -84,7 +85,7 @@ M.defaults = {
     -- and `M.condemn` name: their presence records a pin to return to, not
     -- that the plugin is in use.
     --
-    lockfile = joinpath(config_dir, "lazy-lock.json") or nil,
+    lockfile = joinpath(checkout, "lazy-lock.json") or nil,
 
     -- Load project-local `.lazy.lua` LazySpec[] file`
     local_spec = true or nil,

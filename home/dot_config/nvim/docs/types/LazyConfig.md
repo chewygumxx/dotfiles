@@ -175,8 +175,9 @@ LazyConfig.lockfile : string
 
 Post-update lockfile.
 
-lazy.nvim's own default, ie. inside `stdpath("config")`, which is a
-checkout of this repository on every machine it is deployed to. It
+In the checkout this configuration is deployed from, which
+`util.checkout` names, so an update leaves a diff there to commit;
+lazy.nvim's own default, `stdpath("config")`, is chezmoi's copy. It
 used to sit beside `state.json` under `stdpath("state")`, which
 classified the lock as machine state; it is tracked instead now, so
 that `:Lazy restore` gives every machine the same commits and so CI

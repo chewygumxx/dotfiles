@@ -42,9 +42,11 @@ local opts = {
     -- Spelling: per-filetype modules toggle `spell` itself. The word list
     -- is tracked in this repository rather than left to `zg`'s default of
     -- `stdpath("data")/site/spell`, which is a cache: wiping it, or running
-    -- under another NVIM_APPNAME, silently lost every added word.
+    -- under another NVIM_APPNAME, silently lost every added word. It is
+    -- the checkout's copy, which `util.checkout` names, so `zg` leaves a
+    -- diff there to commit rather than in chezmoi's copy.
     spelllang = "en",
-    spellfile = vim.fn.stdpath("config") .. "/spell/en.utf-8.add",
+    spellfile = require("util.checkout").dir() .. "/spell/en.utf-8.add",
 
     -- Per-project `.nvim.lua`, gated by `:trust` on first sight and on
     -- every change after it

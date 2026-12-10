@@ -61,7 +61,7 @@ M.opts.picker = {
 -- `root` is stated rather than left implicit because it is the one decision
 -- worth being explicit about in this repository: a scratch file is machine
 -- state and belongs under `stdpath("data")`, unlike `lazy-lock.json`, which
--- is deliberately tracked inside `stdpath("config")`.
+-- is deliberately tracked in the checkout `util.checkout` names.
 --
 M.opts.scratch   = {
     root      = vim.fs.joinpath(vim.fn.stdpath("data"), "scratch"),
