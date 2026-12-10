@@ -47,7 +47,11 @@ CGXX_WIDEN_ON = "bun.lock .config .biome.json .editorconfig .knip.jsonc .markdow
 run = 'test -n "${CI-}" || { bun ci && hk install --mise; }'
 
 [task_config]
-includes = [ ".config/mise/tasks.toml" ]
+includes = [
+    ".config/mise/tasks/*.task.toml",
+    "tests/tasks.toml",
+    "tests/*/tasks.toml",
+]
 
 [wrappers]
 python = { command = "uv", args = [ "run", "python" ] }
