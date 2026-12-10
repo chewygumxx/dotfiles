@@ -1,0 +1,50 @@
+#!/usr/bin/env sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/scripts/check-nvim-docs
+#
+#
+
+#
+# Fails if the Neovim configuration's LuaCATS reference, docs/, or its
+# :help, doc/, differs from what the generators make of the source. Neither
+# is written by hand. The check regenerates in a copy of the configuration
+# and so writes nothing here; --fix regenerates in place.
+#
+
+set -eu
+
+here=$(dirname -- "$0")
+"$here/nvim-deps"
+cd -- "$here/../home/dot_config/nvim"
+
+generate() {
+    nvim --headless -u scripts/minimal_init.lua -l scripts/gendoc.lua >/dev/null
+    nvim --headless -u scripts/minimal_init.lua -l scripts/genhelp.lua >/dev/null
+}
+
+if [ "${1-}" = --fix ]; then
+    generate
+    exit 0
+fi
+
+source=$(pwd)
+copy=$(mktemp -d "${TMPDIR:-/tmp}/check-nvim-docs.XXXXXX")
+trap 'rm -rf -- "$copy"' EXIT
+cp -R . "$copy/nvim"
+cd -- "$copy/nvim"
+generate
+
+status=0
+for dir in doc docs; do
+    diff -r -- "$source/$dir" "$dir" >/dev/null || {
+        printf 'check-nvim-docs: home/dot_config/nvim/%s is stale; run %s --fix\n' \
+            "$dir" "$0" >&2
+        status=1
+    }
+done
+exit "$status"

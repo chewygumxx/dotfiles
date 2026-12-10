@@ -29,6 +29,18 @@ local cgxx = (shared) {
     extraInputs = List(".config/hk.pkl")
 }
 
+// hk-config's pre-commit hook skips its whole-project steps, and these
+// too. Its extraPreCommitSkip would add them, but hk's own Pkl evaluator
+// resolves none of hk-config's hidden properties, so the hook is restated
+// here with hk-config's list written out.
+local preCommitSkip = List(
+    "compose", "headers", "knip", "packages", "sort_package_json", "tsc", "vendir",
+    "nvim-docs", "nvim-types",
+)
+local preCommitLint = #"HK_SKIP_STEPS="${HK_SKIP_STEPS:+$HK_SKIP_STEPS,}"#
+    + preCommitSkip.join(",")
+    + #"" mise run lint --staged"#
+
 local payload = List("home", "root")
 // docs/'s dated records keep their form; its living pages are checked.
 local records = List("docs/deferred", "docs/note", "docs/plan", "docs/report", "docs/spec")
@@ -48,13 +60,55 @@ local repositoryBiome = (cgxx.biome) {
 // syntax, such as Firefox preferences and GTK CSS.
 local dotfilesPrettier = (cgxx.prettier) {
     glob = List("**/*.yml", "**/*.yaml", "home/**/*.json", "home/**/*.jsonc", "root/**/*.json", "root/**/*.jsonc")
+    // lazy.nvim writes its lockfile in its own format.
+    exclude = List("home/dot_config/nvim/lazy-lock.json")
     cache_inputs = super.cache_inputs + List("home/**/*.json", "home/**/*.jsonc", "root/**/*.json", "root/**/*.jsonc")
 }
 
 local lua: Config.Step = new {
     glob = "**/*.lua"
+    exclude = List("home/dot_config/nvim/**")
     check = "scripts/check-lua {{files}}"
     fix = "luafmt --write {{files}}"
+}
+
+// Neovim's configuration keeps the tools it had as chewygumxx/nvim-config:
+// selene rather than luacheck, and LuaLS, ts_query_ls and its generators.
+// Each finds its configuration from the directory the step runs in.
+local nvimDir = "home/dot_config/nvim"
+
+local nvim: Config.Step = new {
+    dir = nvimDir
+    glob = "**/*.lua"
+    check = """
+        status=0
+        luafmt --check --verify {{files}} || status=1
+        selene {{files}} || status=1
+        exit "$status"
+        """
+    fix = "luafmt --write {{files}}"
+}
+
+// One formatting pass does not reach the formatter's fixed point; two do.
+local nvimQueries: Config.Step = new {
+    dir = nvimDir
+    glob = "queries/**/*.scm"
+    check = "ts_query_ls format --check queries && ts_query_ls lint queries"
+    fix = "ts_query_ls format queries && ts_query_ls format queries"
+}
+
+// The whole-configuration checks, which the pre-commit hook leaves to CI.
+local nvimTypes: Config.Step = new {
+    glob = "\(nvimDir)/**/*.lua"
+    check = "scripts/check-nvim-types"
+    exclusive = true
+}
+
+local nvimDocs: Config.Step = new {
+    glob = "\(nvimDir)/**/*.lua"
+    check = "scripts/check-nvim-docs"
+    fix = "scripts/check-nvim-docs --fix"
+    exclusive = true
 }
 
 local zsh: Config.Step = new {
@@ -82,6 +136,10 @@ hooks = (cgxx.hooks) {
             ["emdash"] = (cgxx.emdash) { exclude = proseArchives }
             ["lua"] = lua
             ["markdownlint"] = (cgxx.markdownlint) { exclude = proseArchives }
+            ["nvim"] = nvim
+            ["nvim-docs"] = nvimDocs
+            ["nvim-queries"] = nvimQueries
+            ["nvim-types"] = nvimTypes
             ["prettier"] = dotfilesPrettier
             ["remark"] = (cgxx.remark) { exclude = proseArchives }
             ["shellcheck"] = (cgxx.shellcheck) { exclude = repositoryTools }
@@ -94,8 +152,16 @@ hooks = (cgxx.hooks) {
             ["biome"] = repositoryBiome
             ["lua"] = lua
             ["markdownlint"] = (cgxx.markdownlint) { exclude = proseArchives }
+            ["nvim"] = nvim
+            ["nvim-docs"] = nvimDocs
+            ["nvim-queries"] = nvimQueries
             ["prettier"] = dotfilesPrettier
             ["shfmt"] = (cgxx.shfmt) { exclude = repositoryTools }
+        }
+    }
+    ["pre-commit"] {
+        steps = (cgxx.hooks["pre-commit"].steps) {
+            ["lint"] = new Config.Step { check = preCommitLint }
         }
     }
 }
