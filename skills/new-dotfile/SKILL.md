@@ -7,7 +7,7 @@ description: >-
   config directory, a script under ~/.local/bin, a systemd unit, or an
   external.
 ctime: 2026-10-09
-mtime: 2026-11-10
+mtime: 2026-12-10
 spdx: GPL-3.0-only
 title: "New dotfile"
 tags:
@@ -51,8 +51,12 @@ source dir, so it is safe to run. Check the result with
 - Existing `symlink_*` files hold a path, not content: the linters and
   pre-commit skip them, so don't "fix" their extension.
 - A Lua config dir also needs the `.luacheckrc`/`.luafmt.toml`/`.luarc.json`
-  symlinks to their `dot_*` files; see "Paired `.*` and `dot_*` dev-tool
-  configs" in `AGENTS.md`.
+  symlinks to their `dot_*` files; see "Paired dot files" in `README.md`.
+  Neovim's is the exception.
+- Neovim lives under `home/dot_config/nvim/`, every name its deployed
+  name and never a chezmoi prefix. A file that serves only the source goes
+  in its `.chezmoiignore`; its `.chezmoiremove` prunes deleted files from
+  the host by itself. Commit with scope `nvim`. See its `AGENTS.md`.
 - Zsh lives in this repo under `home/dot_config/zsh/`. Add retired Zsh
   target paths to `home/.chezmoiremove` and host-generated files to
   `home/dot_config/zsh/.chezmoiignore`. Commit with scope `zsh`. See
