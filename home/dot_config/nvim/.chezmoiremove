@@ -1,0 +1,39 @@
+# vim:set expandtab shiftwidth=4 filetype=gitignore:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/nvim/.chezmoiremove
+#
+#
+
+#
+# Patterns are target paths relative to ~/.config/nvim: every path there
+# that the source lacks, under its own name or with .tmpl, so a file
+# deleted from the source goes from the host too. A stale file is live
+# here: util.lsp enables every server in lsp/, and lazy.nvim imports every
+# module in lua/spec/. exact_ would prune, but would rename the directory
+# the tests, LuaLS and the generators run in. A path .chezmoiignore names
+# is never removed, which keeps the per-host files.
+#
+# Nothing is listed while ~/.config/nvim is still a checkout of
+# nvim-config: run_before_retire-nvim-checkout retires it first.
+#
+# A deployed name has to be its source name, or that with .tmpl: a dot_
+# or other prefixed name here would be listed, and conflict with itself.
+#
+
+{{- $target := joinPath .chezmoi.destDir ".config/nvim" }}
+{{- $source := joinPath .chezmoi.sourceDir "dot_config/nvim" }}
+{{- if not (stat (joinPath $target ".git")) }}
+{{-   range glob ".config/nvim/**" }}
+{{-     $path := trimPrefix ".config/nvim/" . }}
+{{-     if ne $path . }}
+{{-       $from := joinPath $source $path }}
+{{-       if not (or (stat $from) (stat (printf "%s.tmpl" $from))) }}
+{{ $path }}
+{{-       end }}
+{{-     end }}
+{{-   end }}
+{{- end }}

@@ -58,3 +58,11 @@ tags        = [
     "covers:scripts/test-nvim",
 ]
 run         = "scripts/test-nvim"
+
+["test:nvim-checkout"]
+description = "Test retiring the nvim-config checkout in ~/.config/nvim"
+tags        = [
+    "test",
+    "covers:home/.chezmoiscripts/run_before_retire-nvim-checkout",
+]
+run         = "bun test ./tests/nvim-checkout.test.mts"

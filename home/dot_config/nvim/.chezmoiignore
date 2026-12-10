@@ -1,0 +1,38 @@
+# vim:set expandtab shiftwidth=4 filetype=gitignore:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/nvim/.chezmoiignore
+#
+#
+
+#
+# Patterns are target paths relative to ~/.config/nvim. What deploys is
+# what Neovim reads; the rest serves working in the source. An ignored
+# path is also one .chezmoiremove never prunes.
+#
+
+# Instructions and documentation for working in the source.
+AGENTS.md
+README.md
+docs/
+repository-refactor/
+
+# The tests, the scripts the checks run, LuaLS's stubs and selene's
+# configuration.
+tests/
+scripts/
+types/
+selene.toml
+busted.yml
+luajit.yml
+vim.yml
+
+# Per-host files, never committed.
+.env*
+**/*.local.*
+
+# Compiled from the word list beside it by util.spell.
+spell/*.add.spl

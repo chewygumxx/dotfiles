@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# vim:set expandtab shiftwidth=4 filetype=bash:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/.chezmoiscripts/run_before_retire-nvim-checkout
+#
+#
+
+#
+# Retires the checkout of chewygumxx/nvim-config that a chezmoi external
+# cloned into ~/.config/nvim, now that the configuration deploys from
+# home/dot_config/nvim, see
+# docs/spec/2026-12-10_nvim-config-reintegration-design.md. Runs before
+# every apply and does nothing once ~/.config/nvim/.git is gone.
+#
+# A checkout holding anything its remotes lack, an uncommitted change, an
+# untracked file, a stash or a commit on no remote, fails the apply and
+# names it rather than lose it. Otherwise its tracked files and .git are
+# deleted: the apply writes the copies, and the next apply prunes what the
+# checkout left, such as node_modules/. Per-host files stay.
+#
+
+set -euo pipefail
+
+script_name="retire-nvim-checkout"
+nvim="${CHEZMOI_DEST_DIR:-$HOME}/.config/nvim"
+
+__log() {
+    printf '%s: [%s] %s\n' "$script_name" "$1" "${*:2}" >&2
+}
+
+[[ -d "$nvim/.git" ]] || exit 0
+
+if ! command -v git &>/dev/null; then
+    __log ERROR "$nvim is a Git checkout, and git is not on PATH to check it"
+    exit 1
+fi
+
+# Each is read on its own, so a failing git fails the script rather than
+# reading as nothing held.
+git=(git -C "$nvim")
+changes=$("${git[@]}" status --porcelain)
+stashes=$("${git[@]}" stash list)
+unpushed=$("${git[@]}" log --branches --not --remotes --format=%h)
+
+held=()
+[[ -z $changes ]] || held+=("uncommitted or untracked files")
+[[ -z $stashes ]] || held+=("stashes")
+[[ -z $unpushed ]] || held+=("commits on no remote")
+
+if ((${#held[@]})); then
+    printf -v list '%s, ' "${held[@]}"
+    __log ERROR "$nvim is a checkout of nvim-config that holds ${list%, }." \
+        "The configuration now deploys from the dotfiles source, and" \
+        "applying would lose them: bring anything wanted into" \
+        "home/dot_config/nvim, discard the rest, and apply again."
+    exit 1
+fi
+
+"${git[@]}" ls-files -z | (cd -- "$nvim" && xargs -0 rm -f --)
+rm -rf -- "$nvim/.git"
+find "$nvim" -mindepth 1 -depth -type d -empty -delete
+__log NOTICE "Retired the nvim-config checkout in $nvim;" \
+    "the next chezmoi apply prunes what it left untracked"

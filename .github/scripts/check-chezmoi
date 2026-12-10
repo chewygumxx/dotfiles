@@ -92,24 +92,34 @@ desktop_data='{"chezmoi":{"os":"linux","hostname":"chewytop"}}'
 # destination stays inside the fixture directory.
 termux_data='{"chezmoi":{"os":"android","hostname":"chewytele","destDir":"/data/data/com.termux/files/home"}}'
 
-make_fixture "$desktop" zsh systemctl chromium firefox
+make_fixture "$desktop" zsh nvim systemctl chromium firefox
 run_chezmoi "$desktop" --override-data "$desktop_data" managed >"$desktop/managed"
 expect_managed "$desktop" \
     .zshenv \
     .config/zsh/.zshenv \
+    .config/nvim/init.lua \
+    .config/nvim/lazy-lock.json \
+    .config/nvim/lua/util/checkout_dir.lua \
     .config/environment.d/zz-user-environment.conf \
     .local/bin/chromium \
     .local/bin/crx-unpack \
     .local/share/chromium/extensions \
     .config/systemd/user/ungoogled-chromium.service \
     .local/share/mozilla/firefox/chewyfox/user.js
-expect_ignored "$desktop" .config/termux/termux.properties
+expect_ignored "$desktop" \
+    .config/termux/termux.properties \
+    .config/nvim/AGENTS.md \
+    .config/nvim/scripts \
+    .config/nvim/tests \
+    .config/nvim/lua/util/checkout_dir.lua.tmpl \
+    .config/nvim/.luarc.json
 
 # Give this fixture the browser commands to exercise the destination gate
 # independently of tool availability.
-make_fixture "$termux" zsh chromium firefox
+make_fixture "$termux" zsh nvim chromium firefox
 run_chezmoi "$termux" --override-data "$termux_data" managed >"$termux/managed"
-expect_managed "$termux" .zshenv .config/zsh/.zshenv .config/termux/termux.properties
+expect_managed "$termux" .zshenv .config/zsh/.zshenv .config/termux/termux.properties \
+    .config/nvim/init.lua
 expect_ignored "$termux" \
     .config/environment.d/zz-user-environment.conf \
     .local/bin/chromium \
@@ -120,7 +130,7 @@ expect_ignored "$termux" \
 
 make_fixture "$without_zsh"
 run_chezmoi "$without_zsh" --override-data "$desktop_data" managed >"$without_zsh/managed"
-expect_ignored "$without_zsh" .zshenv .config/zsh/.zshenv
+expect_ignored "$without_zsh" .zshenv .config/zsh/.zshenv .config/nvim/init.lua
 printf '%s\n' 'chezmoi managed paths passed'
 
 zsh_config="$desktop/dest/.config/zsh"
@@ -141,3 +151,29 @@ cmp -s -- "$desktop/override.local.zsh" "$zsh_env/override.local.zsh" ||
 # A successful verify means a second apply has no changes to make.
 run_chezmoi "$desktop" --override-data "$desktop_data" verify "$zsh_config"
 printf '%s\n' 'chezmoi Zsh upgrade passed'
+
+nvim_config="$desktop/dest/.config/nvim"
+checkout_dir="$nvim_config/lua/util/checkout_dir.lua"
+run_chezmoi "$desktop" --override-data "$desktop_data" apply "$nvim_config"
+grep -Fxq -- "return \"$sandbox/home/dot_config/nvim\"" "$checkout_dir" ||
+    fail 'util.checkout_dir does not name the source directory'
+
+# Deployed paths the source lacks are pruned, bar the per-host ones, and
+# none while the directory is still a checkout of nvim-config.
+mkdir -p -- "$nvim_config/.git" "$nvim_config/lua/spec/gone" "$nvim_config/node_modules"
+for path in lsp/gone.lua lua/spec/gone/init.lua node_modules/stale.js \
+    .env lua/local.local.lua spell/en.utf-8.add.spl; do
+    printf '%s\n' '-- stale or per-host' >"$nvim_config/$path"
+done
+run_chezmoi "$desktop" --override-data "$desktop_data" apply "$nvim_config"
+[[ -e $nvim_config/lsp/gone.lua ]] || fail 'nvim pruning reached into a checkout'
+rmdir -- "$nvim_config/.git"
+run_chezmoi "$desktop" --override-data "$desktop_data" apply "$nvim_config"
+for path in lsp/gone.lua lua/spec/gone node_modules; do
+    [[ ! -e $nvim_config/$path ]] || fail "nvim pruning kept the stale $path"
+done
+for path in .env lua/local.local.lua spell/en.utf-8.add.spl; do
+    [[ -e $nvim_config/$path ]] || fail "nvim pruning removed the per-host $path"
+done
+run_chezmoi "$desktop" --override-data "$desktop_data" verify "$nvim_config"
+printf '%s\n' 'chezmoi Neovim deployment passed'
