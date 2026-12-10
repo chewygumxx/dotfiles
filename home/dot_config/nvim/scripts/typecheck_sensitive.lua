@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/scripts/typecheck_sensitive.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/scripts/typecheck_sensitive.lua
 --
 --
 

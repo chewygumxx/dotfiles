@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/types/which-key.nvim.d.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/types/which-key.nvim.d.lua
 --
 --
 

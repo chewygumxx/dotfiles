@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/lsp/markdown_oxide.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/lsp/markdown_oxide.lua
 --
 --
 

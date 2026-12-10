@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: GPL-3.0-only
 ;
 ;
-; ~chewygumxx/nvim-config.git
-; ::: :/queries/norg_meta/highlights.scm
+; ~chewygumxx/dotfiles.git
+; ::: :/home/dot_config/nvim/queries/norg_meta/highlights.scm
 ;
 ;
 ; Regular keys and values

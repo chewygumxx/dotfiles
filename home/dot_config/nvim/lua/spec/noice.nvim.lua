@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/lua/spec/noice.nvim.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/lua/spec/noice.nvim.lua
 --
 --
 

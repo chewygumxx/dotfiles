@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/lua/spec/wezterm-types.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/lua/spec/wezterm-types.lua
 --
 --
 

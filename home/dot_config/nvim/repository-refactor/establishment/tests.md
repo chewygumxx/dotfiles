@@ -12,8 +12,8 @@ tags:
 
 <!--
    -
-   - ~chewygumxx/nvim-config.git
-   - ::: :/repository-refactor/establishment/tests.md
+   - ~chewygumxx/dotfiles.git
+   - ::: :/home/dot_config/nvim/repository-refactor/establishment/tests.md
    -
    -->
 

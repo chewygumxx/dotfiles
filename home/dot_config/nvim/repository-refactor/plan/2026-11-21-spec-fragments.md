@@ -9,8 +9,8 @@ description: >-
 
 <!--
    -
-   - ~chewygumxx/nvim-config.git
-   - ::: :/repository-refactor/plan/2026-11-21-spec-fragments.md
+   - ~chewygumxx/dotfiles.git
+   - ::: :/home/dot_config/nvim/repository-refactor/plan/2026-11-21-spec-fragments.md
    -
    -->
 

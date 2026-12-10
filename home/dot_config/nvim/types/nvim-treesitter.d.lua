@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/types/nvim-treesitter.d.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/types/nvim-treesitter.d.lua
 --
 --
 

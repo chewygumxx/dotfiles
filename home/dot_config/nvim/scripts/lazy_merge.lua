@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/scripts/lazy_merge.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/scripts/lazy_merge.lua
 --
 --
 

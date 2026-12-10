@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/scripts/minitest.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/scripts/minitest.lua
 --
 --
 

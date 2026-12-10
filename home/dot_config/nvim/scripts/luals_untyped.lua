@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/scripts/luals_untyped.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/scripts/luals_untyped.lua
 --
 --
 

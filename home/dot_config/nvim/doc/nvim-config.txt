@@ -3,8 +3,8 @@
 
 #
 #
-# ~chewygumxx/nvim-config.git
-# ::: :/doc/nvim-config.txt
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/nvim/doc/nvim-config.txt
 #
 #
 

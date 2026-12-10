@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/tests/test_util_git.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/tests/test_util_git.lua
 --
 --
 

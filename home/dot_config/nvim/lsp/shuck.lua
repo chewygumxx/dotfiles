@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/lsp/shuck.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/lsp/shuck.lua
 --
 --
 

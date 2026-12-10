@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/types/markview.nvim.d.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/types/markview.nvim.d.lua
 --
 --
 

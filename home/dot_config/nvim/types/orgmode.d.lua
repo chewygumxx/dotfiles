@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/types/orgmode.d.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/types/orgmode.d.lua
 --
 --
 

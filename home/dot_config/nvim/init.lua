@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/init.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/init.lua
 --
 --
 

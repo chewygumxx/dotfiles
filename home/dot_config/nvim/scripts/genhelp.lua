@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/scripts/genhelp.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/scripts/genhelp.lua
 --
 --
 
@@ -404,8 +404,8 @@ local sections = {
 local lines = vimdoc.render({
     file      = "nvim-config.txt",
     tagline   = "Configuration reference",
-    slug      = "chewygumxx/nvim-config",
-    path      = ":/doc/nvim-config.txt",
+    slug      = "chewygumxx/dotfiles",
+    path      = ":/home/dot_config/nvim/doc/nvim-config.txt",
     spdx      = "GPL-3.0-only",
     generator = "scripts/genhelp.lua",
     sections  = sections,

@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/lsp/sqls.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/lsp/sqls.lua
 --
 --
 

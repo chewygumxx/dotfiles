@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: GPL-3.0-only
 ;
 ;
-; ~chewygumxx/nvim-config.git
-; ::: :/queries/norg_meta/indents.scm
+; ~chewygumxx/dotfiles.git
+; ::: :/home/dot_config/nvim/queries/norg_meta/indents.scm
 ;
 ;
 (array) @indent.begin

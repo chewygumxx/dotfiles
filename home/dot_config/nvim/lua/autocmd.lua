@@ -3,8 +3,8 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/lua/autocmd.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/lua/autocmd.lua
 --
 --
 local M = {}

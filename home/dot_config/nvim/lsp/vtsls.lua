@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/lsp/vtsls.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/lsp/vtsls.lua
 --
 --
 

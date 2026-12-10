@@ -4,8 +4,8 @@
 
 --
 --
--- ~chewygumxx/nvim-config.git
--- ::: :/lsp/ts_query_ls.lua
+-- ~chewygumxx/dotfiles.git
+-- ::: :/home/dot_config/nvim/lsp/ts_query_ls.lua
 --
 --
 

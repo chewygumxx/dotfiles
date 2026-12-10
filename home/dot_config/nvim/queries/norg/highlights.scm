@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: GPL-3.0-only
 ;
 ;
-; ~chewygumxx/nvim-config.git
-; ::: :/queries/norg/highlights.scm
+; ~chewygumxx/dotfiles.git
+; ::: :/home/dot_config/nvim/queries/norg/highlights.scm
 ;
 ;
 (ranged_verbatim_tag

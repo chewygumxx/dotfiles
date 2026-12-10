@@ -8,8 +8,8 @@ description: >-
 
 <!--
    -
-   - ~chewygumxx/nvim-config.git
-   - ::: :/AGENTS.md
+   - ~chewygumxx/dotfiles.git
+   - ::: :/home/dot_config/nvim/AGENTS.md
    -
    -->
 

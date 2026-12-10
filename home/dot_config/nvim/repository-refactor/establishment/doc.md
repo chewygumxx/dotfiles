@@ -5,8 +5,8 @@ title: "`doc/` is generated"
 
 <!--
    -
-   - ~chewygumxx/nvim-config.git
-   - ::: :/repository-refactor/establishment/doc.md
+   - ~chewygumxx/dotfiles.git
+   - ::: :/home/dot_config/nvim/repository-refactor/establishment/doc.md
    -
    -->
 

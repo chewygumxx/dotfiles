@@ -1,8 +1,8 @@
 ; vim:set expandtab shiftwidth=2 filetype=query:
 ;
 ;
-; ~chewygumxx/nvim-config.git
-; ::: :/queries/markdown_inline/highlights.scm
+; ~chewygumxx/dotfiles.git
+; ::: :/home/dot_config/nvim/queries/markdown_inline/highlights.scm
 ;
 ;
 ;

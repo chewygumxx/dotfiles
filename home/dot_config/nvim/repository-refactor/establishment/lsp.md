@@ -12,8 +12,8 @@ tags:
 
 <!--
    -
-   - ~chewygumxx/nvim-config.git
-   - ::: :/repository-refactor/establishment/lsp.md
+   - ~chewygumxx/dotfiles.git
+   - ::: :/home/dot_config/nvim/repository-refactor/establishment/lsp.md
    -
    -->
 

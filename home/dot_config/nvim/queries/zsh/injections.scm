@@ -4,8 +4,8 @@
 ; SPDX-License-Identifier: GPL-3.0-only
 ;
 ;
-; ~chewygumxx/nvim-config.git
-; ::: :/queries/zsh/injections.scm
+; ~chewygumxx/dotfiles.git
+; ::: :/home/dot_config/nvim/queries/zsh/injections.scm
 ;
 ;
 ; Ripped from github:jdx/mise documentation

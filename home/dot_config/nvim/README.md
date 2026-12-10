@@ -14,8 +14,8 @@ tags:
 
 <!--
    -
-   - ~chewygumxx/nvim-config.git
-   - ::: :/README.md
+   - ~chewygumxx/dotfiles.git
+   - ::: :/home/dot_config/nvim/README.md
    -
    -->
 
