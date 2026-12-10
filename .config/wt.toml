@@ -9,33 +9,9 @@
 #
 
 #
-# Worktrunk Repository Configuration.
-# Project commands need one-time approval: `wt config approvals add`
-#
-# https://worktrunk.dev/config/
+# Written by cgxx-compose from @chewygumxx/worktrunk-config's wt.toml. Add
+# to it in .config/overlay/wt.toml, then run `mise run format`.
 #
 
-# Each worktree installs its own npm packages and skill links.
 [pre-start]
-deps = "mise install"
-
-# This repo's commitlint rules, for the LLM in the user config's
-# [commit.generation]. Types come from @chewygumxx/commitlint-config and
-# scopes from .commitlintrc.mts; keep both lists in step with them. Drift
-# only costs a retry, since the commit-msg hook still rejects a bad header.
-[commit.generation]
-template-append = """
-- Conventional Commits header: type(scope): Subject, at most 50 characters
-- Hard-wrap the body with newlines so no line exceeds 72 characters
-- type is one of: feat (new functionality or tool), fix (correct a
-  misconfiguration), tweak (minor preference adjustment), refactor, perf,
-  chore (repository maintenance), style (formatting only), docs, ai (agent
-  assets such as .claude/), ci, build (toolchain, dependencies), test, revert,
-  release
-- scope is optional and, when present, one of: btop, bun, ccstatusline, chezmoi,
-  chromium, claude, firefox, gh, git, gpg, herdr, hypr, mise, npm, nushell, ssh,
-  systemd, termux, waybar, wezterm, worktrunk, yay, yazi, zsh
-- Name the config area changed, e.g. home/dot_config/herdr/ is herdr; join
-  two areas with a slash (feat(zsh/hypr): ...). Omit the scope for changes
-  outside any listed area
-"""
+install = "mise install"

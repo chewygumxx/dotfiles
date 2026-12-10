@@ -1,12 +1,47 @@
 {
-    "version": 2,
-    "skills": {
-        "managing-dotfiles-with-chezmoi": {
-            "source": "chewygumxx/agentic-library",
-            "commit": "48bcf28f7295b55d25788cd9c2cd75d16c2cb066",
-            "sourceType": "github",
-            "skillPath": "skills/managing-dotfiles-with-chezmoi/SKILL.md",
-            "computedHash": "dcb0b5314787b7089b9dab9c1340309750b57032a73ba10ad434de8b3387bd81"
-        }
+  "version": 2,
+  "skills": {
+    "adding-spelling-words": {
+      "source": "@chewygumxx/cspell-config",
+      "sourceType": "node_modules",
+      "skillPath": "skills/adding-spelling-words/SKILL.md",
+      "version": "1.1.1",
+      "computedHash": "17c565ba1331dddfb27bab2071e3f34a20df3b0d9011654a38c30e1eb6d75762"
+    },
+    "extending-hk-config": {
+      "source": "@chewygumxx/hk-config",
+      "sourceType": "node_modules",
+      "skillPath": "skills/extending-hk-config/SKILL.md",
+      "version": "0.6.0",
+      "computedHash": "1be45152897fbbf3835d2bbf7c0ec18fb2ccfc9269fa5b5ff3f60991f5f63497"
+    },
+    "managing-dotfiles-with-chezmoi": {
+      "source": "chewygumxx/agentic-library",
+      "commit": "48bcf28f7295b55d25788cd9c2cd75d16c2cb066",
+      "sourceType": "github",
+      "skillPath": "skills/managing-dotfiles-with-chezmoi/SKILL.md",
+      "computedHash": "dcb0b5314787b7089b9dab9c1340309750b57032a73ba10ad434de8b3387bd81"
+    },
+    "overlaying-shared-configs": {
+      "source": "@chewygumxx/compose-config",
+      "sourceType": "node_modules",
+      "skillPath": "skills/overlaying-shared-configs/SKILL.md",
+      "version": "0.1.0",
+      "computedHash": "c27ab86237bc0328d385ac669f72b72ceec1bbd30083a5962c4b628a86abf896"
+    },
+    "using-shared-mise-tasks": {
+      "source": "@chewygumxx/mise-tasks-config",
+      "sourceType": "node_modules",
+      "skillPath": "skills/using-shared-mise-tasks/SKILL.md",
+      "version": "0.5.0",
+      "computedHash": "6b713d734d48f893ef1aaec5584a467e11b9f964c395283b0cbd849b445a1440"
+    },
+    "writing-conventional-commits": {
+      "source": "@chewygumxx/commitlint-config",
+      "sourceType": "node_modules",
+      "skillPath": "skills/writing-conventional-commits/SKILL.md",
+      "version": "1.4.0",
+      "computedHash": "fad1f445d35e191f8c9628b9fa0b8c5fe137f854a9913fa9814a79a2440ea7bd"
     }
+  }
 }

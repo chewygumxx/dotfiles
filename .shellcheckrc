@@ -8,6 +8,31 @@
 #
 #
 
+#
+# Written by cgxx-compose from @chewygumxx/shellcheck-config's
+# config.shellcheckrc and .config/overlay/shellcheckrc. Change the overlay,
+# then run `mise run format`.
+#
+
+#
+# https://github.com/koalaman/shellcheck/wiki/Directive
+#
+# The house style: every check shellcheck runs by default, plus the optional
+# checks that catch mistakes rather than enforce a style. Brace and `set -e`
+# suppression checks are left off: both flag idiomatic hook scripts.
+#
+
+enable=add-default-case
+enable=avoid-nullary-conditions
+enable=check-extra-masked-returns
+enable=check-unassigned-uppercase
+enable=deprecate-which
+enable=quote-safe-variables
+enable=require-double-brackets
+
+external-sources=true
+source-path=SCRIPTDIR
+
 # `CDPATH= cd -- "$dir"` is the deliberate POSIX idiom for resolving a
 # directory without CDPATH interference, not a mistyped assignment.
 disable=SC1007
