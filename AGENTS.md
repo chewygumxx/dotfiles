@@ -41,8 +41,8 @@ not a script elsewhere, to change what a task does.
 | ---------------------- | ----------------------- | --------------------------------------------- | ------------------------------------------ |
 | Tools, environment     | `mise install`          | mise                                          | `.config/mise/`                            |
 | Packages, provisioning | `install`, `setup`      | Bun, then each package's `setup:*` step       | `package.json`, `bun.lock`                 |
-| Lint and format        | `lint`, `format`        | hk: hk-config's steps, and `lua` and `zsh`    | `.config/hk.pkl`                           |
-| Tests                  | `test`, `test:*`        | the chezmoi checks, and Bun                   | `.config/mise/tasks/`, `tests/`            |
+| Lint and format        | `lint`, `format`        | hk: hk-config's steps, `lua`, `zsh`, `nvim-*` | `.config/hk.pkl`                           |
+| Tests                  | `test`, `test:*`        | the chezmoi checks, Bun, and mini.test        | `.config/mise/tasks/`, `tests/`            |
 | What CI runs           | `check --all`           | `lint` and `test`                             | `.github/workflows/`                       |
 | Commits                | `commit`, `commit:lint` | commitizen and commitlint                     | `.commitlintrc.mts`                        |
 | Spelling               | `words:add`             | CSpell                                        | `.config/cspell.json`                      |
@@ -79,9 +79,12 @@ repository's own goes in that file. Some files are written, never edited:
   changing one.
 - **Browsers**: read the `web-browsers` skill before touching Firefox,
   ungoogled-chromium or their extensions.
+- **Neovim**: `home/dot_config/nvim/` keeps its deployed names, never a
+  chezmoi prefix, and its own rules in its `AGENTS.md`. Lazy.nvim's
+  lockfile and the spell word list are written there at run time:
+  commit what `:Lazy update` or `zg` changes.
 - **Externals** take their `refreshPeriod` from
-  `home/.chezmoidata/externals.toml`. Neovim's configuration is an
-  external: change it in `chewygumxx/nvim-config`.
+  `home/.chezmoidata/externals.toml`.
 - **`root/`** is reference only: nothing applies it.
 
 ## Skills and Sources
@@ -163,6 +166,12 @@ what a hook reports; never skip it.
 - The `lua` step formats and checks Lua with luafmt and the nearest
   `.luacheckrc`; the `zsh` step runs `zsh -n` and shuck on Zsh source.
   Chezmoi's `symlink_*` files hold paths, and no step reads them.
+- Neovim's configuration keeps its own tools: the `nvim` step runs
+  luafmt and selene, `nvim-queries` ts_query_ls, and `nvim-types` and
+  `nvim-docs`, which the pre-commit hook leaves to CI, LuaLS and the
+  docs generators. hk-config's `extraPreCommitSkip` cannot add to the
+  pre-commit hook under hk's own Pkl evaluator, so `.config/hk.pkl`
+  restates that hook.
 - ShellCheck and shfmt apply to the repository's tooling, not to
   `home/`, `root/` or `skills/`; Biome to everything outside `home/` and
   `root/`. The Markdown steps apply to the root documents, `skills/`,

@@ -41,7 +41,7 @@ The files under `root/` are applied by hand.
 | `home/`     | chezmoi's source state, as `.chezmoiroot` names it            |
 | `root/`     | System files under `/etc`, kept as reference; nothing applies |
 | `skills/`   | Agent skills for working in this repository                   |
-| `tests/`    | Tests of the skills' scripts, and the map of every test       |
+| `tests/`    | Tests of the scripts, and the map of every test               |
 | `docs/`     | Specifications, plans, reports and notes                      |
 | `.config/`  | The development tooling: mise, hk and their configuration     |
 | `.github/`  | CI, and the chezmoi checks that `mise run test` runs          |
@@ -51,11 +51,14 @@ The files under `root/` are applied by hand.
 `executable_` files are made executable and `symlink_` files become
 links. `.chezmoiignore` and `.chezmoiremove` gate and retire targets per
 host, `.chezmoidata/` holds the data templates share, and
-`.chezmoiexternals/` declares what chezmoi downloads, such as the Neovim
-configuration, which lives in
-[`chewygumxx/nvim-config`](https://github.com/chewygumxx/nvim-config).
-The top-level directories, such as `dev/` and `doc/`, lay out the home
-directory itself.
+`.chezmoiexternals/` declares what chezmoi downloads. The top-level
+directories, such as `dev/` and `doc/`, lay out the home directory
+itself.
+
+`home/dot_config/nvim/` is the Neovim configuration, which was
+`chewygumxx/nvim-config` until it came back with its history. Its names
+are its deployed names, so it is also a working configuration, with its
+own tests, checks and [`README.md`](./home/dot_config/nvim/README.md).
 
 `root/` mirrors `/` without chezmoi's prefixes: `root/etc/fstab` is
 `/etc/fstab`. It has no `.chezmoiroot`, and no script applies it.
