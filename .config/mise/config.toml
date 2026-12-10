@@ -28,8 +28,8 @@ jq    = "1.8.2"
 "aqua:FiloSottile/age" = "1.3.2"
 
 # Lint and format
-actionlint           = "1.7.12"
 editorconfig-checker = "4.0.2"
+jactionlint          = "2.7.1"
 shellcheck           = "0.11.0"
 tombi                = "1.11.3"
 yamllint             = { version = "1.38.0", depends = [ "uv" ] }
