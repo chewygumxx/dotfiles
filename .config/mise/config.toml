@@ -19,6 +19,11 @@
 # `mise tasks` lists the tasks.
 #
 
+# cgxx-vendir vendors mise's source at the highest min_version of every
+# mise config it reads, the user's global one included, which CI lacks.
+# Keep this at least the global one's, so .config/vendir.yml agrees.
+min_version = "2026.11.11"
+
 [tools]
 bun = "1.4.5"
 gh  = "2.104.0"
@@ -34,7 +39,7 @@ chezmoi                                  = "2.74.1"
 "github:EmmyLuaLs/emmylua-analyzer-rust" = { version = "0.25.1", matching = "luafmt-" }
 
 # Install the packages, then provision the repository: the tools the
-# packages pin and hk's Git hooks. CI installs its own.
+# packages pin, hk's Git hooks and the vendored sources. CI installs its own.
 [[hooks.postinstall]]
 run = 'test -n "${CI-}" || { bun ci && mise run setup; }'
 

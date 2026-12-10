@@ -1,0 +1,47 @@
+apiVersion: vendir.k14s.io/v1alpha1
+directories:
+    - contents:
+          - configDigest: 843e1eb251954095f3ed22ab0e65e2487b24a26e4e8efdc9698ddca52d4a17b9
+            git:
+                commitTitle: "chore: Update dependencies"
+                sha: 2f68f47e745f69f78c137f46d4abe29230b74aa1
+                tags:
+                    - v2.74.1
+            path: chezmoi
+          - configDigest: 4e9ff68bc32d42627863673c11a5a29370910546331697df8bab0ef6f0184b54
+            git:
+                commitTitle: update version
+                sha: 6f8b4246634aa24c140bd7abb78f0a3083d67e73
+                tags:
+                    - 0.25.1
+            path: emmylua-analyzer-rust
+          - configDigest: 2ded7985d244c04bac681d6a312d55a3cfbae59973199133221d598fb9c81c57
+            git:
+                commitTitle: "chore: release v2.14.0 (#1857)..."
+                sha: 7beec88a9bf6a2214910709f5dde9c6447ebc71f
+                tags:
+                    - v2.14.0
+            path: hk
+          - configDigest: 9d77f94283aa6f09e432d949f2f8a733e8eabef2225cbcdfdece37b04ff20ab3
+            git:
+                commitTitle: "chore: release 2026.11.11 (#15873)..."
+                sha: 9c5f997bf567e46d4398a9b9a45a74ebcc52350c
+                tags:
+                    - v2026.11.11
+            path: mise
+          - configDigest: a1de667658f2e3d2f36ab190f9c818d08bf3fb759ce4d95b9fff2c2c3e6e8cff
+            git:
+                commitTitle: "chore: release v7.4.1 (#1660)..."
+                sha: 8264d80d23aa8045357837d0530b9217f5abd66f
+                tags:
+                    - v7.4.1
+            path: usage
+          - configDigest: 20ea4aeb8fb4692da01eedf385f0f3dfe5e11771f370a9739678880231cfb278
+            git:
+                commitTitle: Release v0.83.0 (#4874)
+                sha: da19a7ac8fc58b33e49ae840e5bb24f4de0661cc
+                tags:
+                    - v0.83.0
+            path: worktrunk
+      path: vendor
+kind: LockConfig

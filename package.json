@@ -32,5 +32,19 @@
             "name": "bun",
             "version": "^1.4"
         }
-    }
+    },
+    "vendir": [
+        {
+            "path": "chezmoi",
+            "git": "https://github.com/twpayne/chezmoi",
+            "ref": "v{version}",
+            "from": "mise:chezmoi"
+        },
+        {
+            "path": "emmylua-analyzer-rust",
+            "git": "https://github.com/EmmyLuaLs/emmylua-analyzer-rust",
+            "ref": "{version}",
+            "from": "mise:github:EmmyLuaLs/emmylua-analyzer-rust"
+        }
+    ]
 }
