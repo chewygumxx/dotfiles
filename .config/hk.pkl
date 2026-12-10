@@ -30,8 +30,10 @@ local cgxx = (shared) {
 }
 
 local payload = List("home", "root")
-local proseArchives = List("docs", "home", "root")
-local repositoryTools = payload + List("docs", "skills")
+// docs/'s dated records keep their form; its living pages are checked.
+local records = List("docs/deferred", "docs/note", "docs/plan", "docs/report", "docs/spec")
+local proseArchives = records + payload
+local repositoryTools = payload + records + List("skills")
 
 local repositoryBiome = (cgxx.biome) {
     glob = List(
