@@ -43,29 +43,12 @@ jobs:
     check:
         needs: standard
         if: ${{ !cancelled() }}
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-              with:
-                  ref: ${{ needs.standard.outputs.sha }}
-                  # The registry test checks deletions over the full history.
-                  fetch-depth: 0
-                  persist-credentials: false
-
-            - name: Install System Dependencies
-              run: |
-                  sudo apt-get update
-                  sudo apt-get install -y lua-check zsh
-
-            - name: Setup Toolchain
-              uses: jdx/mise-action@v5
-
-            - name: Cache Bun Packages
-              uses: actions/cache@v6
-              with:
-                  path: ~/.bun/install/cache
-                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-                  restore-keys: bun-${{ runner.os }}-
-
-            - run: bun ci
-            - run: bun run check
+        permissions:
+            contents: read
+        uses: chewygumxx/.github/.github/workflows/lint.yaml@v1
+        with:
+            ref: ${{ needs.standard.outputs.sha }}
+            # The registry test checks deletions over the full history.
+            fetch-depth: 0
+            # The checks call zsh and luacheck, which mise does not install.
+            apt-packages: lua-check zsh
