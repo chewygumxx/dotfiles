@@ -1,0 +1,25 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://mise.jdx.dev/schema/mise-task.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/.config/mise/tasks/standard.task.toml
+#
+#
+
+#
+# https://mise.jdx.dev/tasks/task-configuration.html
+#
+# The standard tasks come from @chewygumxx/mise-tasks-config, linked into
+# .config/mise/conf.d/; this file holds only what this repository changes.
+#
+
+[test]
+extends = "cgxx:test"
+run     = [
+    ".github/scripts/check-environment",
+    ".github/scripts/check-chezmoi",
+    "bun test ./tests/",
+]

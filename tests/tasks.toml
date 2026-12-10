@@ -1,0 +1,49 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://mise.jdx.dev/schema/mise-task.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/tests/tasks.toml
+#
+#
+
+#
+# The map of the single-file tests, and of the chezmoi checks in
+# .github/scripts/: see tests/AGENTS.md.
+#
+
+["test:environment"]
+description = "Test the environment registry against every output it renders"
+tags        = [
+    "test",
+    "covers:home/.chezmoidata/environment.toml",
+    "covers:home/.chezmoitemplates/environment",
+    "covers:home/.chezmoiremove",
+    "covers:home/dot_config/environment.d",
+    "covers:home/dot_config/zsh/env/00-environment.env.zsh.tmpl",
+    "covers:home/private_dot_ssh/config.tmpl",
+]
+run         = ".github/scripts/check-environment"
+
+["test:chezmoi"]
+description = "Test each host's managed paths and a Zsh upgrade's pruning"
+tags        = [
+    "test",
+    "covers:home",
+]
+run         = ".github/scripts/check-chezmoi"
+
+["test:docs"]
+description = "Test that the record index lists every record under docs/"
+tags        = [
+    "test",
+    "covers:docs/wiki/records.md",
+    "covers:docs/deferred",
+    "covers:docs/note",
+    "covers:docs/plan",
+    "covers:docs/report",
+    "covers:docs/spec",
+]
+run         = "bun test ./tests/docs.test.mts"

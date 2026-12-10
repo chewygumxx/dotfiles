@@ -9,9 +9,15 @@
 //
 
 import { defineConfig } from "@chewygumxx/commitlint-config";
-import type { UserConfig } from "cz-git";
 
+// The types, the limits and the commit prompt are shared; only the scopes
+// are this repository's own.
 const scopes = [
+    {
+        name: "agent",
+        fullName: "Agentic",
+        description: "Agent assets eg. instructions, skills, mcp",
+    },
     {
         name: "btop",
         fullName: "Btop",
@@ -85,11 +91,6 @@ const scopes = [
         description: "Data-aware shell",
     },
     {
-        name: "skill",
-        fullName: "skill",
-        description: "agentic-library's skills, before their move here",
-    },
-    {
         name: "ssh",
         fullName: "OpenSSH",
         description: "Cryptographic Network Protocol",
@@ -130,29 +131,4 @@ const scopes = [
 
 const config = defineConfig({ scopes });
 
-const typeChoices = Object.entries(config.prompt?.questions?.type?.enum ?? {});
-const scopeChoices = Object.entries(
-    config.prompt?.questions?.scope?.enum ?? {},
-);
-
-const { settings } = config.prompt ?? {};
-
-const prompt = {
-    types: typeChoices.map(([value, { title, description }]) => ({
-        value,
-        name: `${title ?? value}    ${description ?? ""}`.trimEnd(),
-    })),
-    scopes: scopeChoices.map(([value, { title, description }]) => ({
-        value,
-        name: `${title ?? value}    ${description ?? ""}`.trimEnd(),
-    })),
-    typesSearchValue: true,
-    scopesSearchValue: true,
-    enableMultipleScopes: settings?.enableMultipleScopes,
-    scopeEnumSeparator: settings?.scopeEnumSeparator,
-    upperCaseSubject: true,
-    markBreakingChangeMode: true,
-    allowBreakingChanges: typeChoices.map(([value]) => value),
-} satisfies NonNullable<UserConfig["prompt"]>;
-
-export default { ...config, prompt: { ...config.prompt, ...prompt } };
+export default config;

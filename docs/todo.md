@@ -1,6 +1,6 @@
 ---
 ctime: 2026-11-06
-mtime: 2026-11-07
+mtime: 2026-12-10
 spdx: GPL-3.0-only
 title: Todo
 description: >-
@@ -23,10 +23,14 @@ Living task list file. Items are deleted upon completion.
 
 ## Items
 
-- Documentation overhaul
-  - The fact an `:/AGENTS.md` file exists and `:/README.md` doesn't is tragic.
-    Much of what `:/AGENTS.md` states is also redundant.
-- Finish defining the structure of this `docs/` directory
+- Finish defining the structure of this `docs/` directory, starting with
+  what [troubleshoot](./wiki/troubleshoot.md) was meant to be
+- Upstream to shared-config the findings of the
+  [alignment report](./report/2026-12-10_shared-config-alignment.md):
+  - vendir-config to read only the project's mise configurations, then
+    drop `min_version` from `.config/mise/config.toml`
+  - vendir-config to take `excludePaths`, then vendor shuck's source
+  - `readlink` to the house word list, then out of `.config/cspell.json`
 - Resolve whether chezmoi handles `yazi` plugin installation from lock file.
 - Refactor `yazi` plugin specification according to
   [note](./note/2026-11-06_chatgpt-conversation-yazi-plugin-spec-refactor.md)

@@ -1,9 +1,11 @@
 ---
 ctime: 2026-11-05
-mtime: 2026-11-05
+mtime: 2026-12-10
 spdx: GPL-3.0-only
-title: ":/docs/README.md"
-description:
+title: Documentation
+description: >-
+  The records behind this repository's larger changes, and the living
+  pages that index and explain them.
 tags:
   - docs
   - readme
@@ -16,50 +18,53 @@ tags:
    -
    -->
 
-# :/docs/README.md
+# Documentation
 
-Documentation pertaining to the development of this repository.
+The records behind this repository's larger changes: what was researched,
+specified, planned and found. The repository's own description is its
+[README](../README.md).
 
 ## Navigation
 
-- [Documentation Home](./README.md) - You found it ^-^.
-- [Decision Rationale](./wiki/decisions.md) - Decisions made, changed, and their rationale.
-- [Record Index](./wiki/records.md) - Exhaustive record index.
-- [Agentic Instructions](./AGENTS.md) - Additional context beyond this file.
+- [Record Index](./wiki/records.md): every record, by subject.
+- [Decisions](./wiki/decisions.md): decisions made, changed, and why.
+- [Questions](./wiki/questions.md): short answers, linking where each
+  subject is explained.
+- [Troubleshoot](./wiki/troubleshoot.md): symptoms, their causes and
+  their fixes.
+- [To Do](./todo.md): the living task list.
+- [Agentic Instructions](./AGENTS.md): the rules for keeping these pages.
 
-## File/Directory Tree
+## Layout
 
-| File/Dir     | Content                                                        | Additional Notes                                                                                                                                                      |
-| ------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `spec/`      | Proposed specification of potential development                | Typically composed following research                                                                                                                                 |
-| `plan/`      | Proposed implementation strategy of specification              |                                                                                                                                                                       |
-| `report/`    | Rationale, rulings, verification, testing                      | Major pull requests often include a respective report                                                                                                                 |
-| `deferred/`  | Unresolved matters designated for later settlement             | Typically minor matters that are expected to be addressed later anyway                                                                                                |
-| `note/`      | Miscellaneous notation retained for reference                  | Research, conjecture, approaches, justification, etc.                                                                                                                 |
-| `wiki/`      | Wikipedia-like pages per relevant subject                      | Dual purpose as a brief conceptual overview and maintened reference. topics, profiles, decisions, questions, problems and priorities, linking the records as evidence |
-| `roadmap.md` | Projected implementation phase order, abstract and prequisites |                                                                                                                                                                       |
-| `README.md`  | Documentation overview, progressive disclousure friendly       | If it doesn't detail, it references in the general direction.                                                                                                         |
+| Path        | Holds                                                         |
+| ----------- | ------------------------------------------------------------- |
+| `spec/`     | Specifications of a change, usually composed after research   |
+| `plan/`     | The implementation strategy for a specification               |
+| `report/`   | Rationale, rulings, verification and testing of a change      |
+| `note/`     | Research, conversations and approaches kept for reference     |
+| `deferred/` | Matters left for later, usually minor                         |
+| `wiki/`     | Living pages by subject, linking the records as evidence      |
+| `todo.md`   | The living task list; an item goes when it is done            |
+| `README.md` | This overview: it points the way rather than detailing        |
 
-## Filename Convention
+## Records and Living Pages
 
-Filename format conforms to `YYYY-MM-DD_<abbreviated-title>.md` where
-`YYYY-MM-DD` is the creation time (ctime) of the document. The living
-reference, `README.md` and `wiki/`, takes stable descriptive names, with
-no date; existing dated paths stay as they are.
+A record is a dated file under `spec/`, `plan/`, `report/`, `note/` or
+`deferred/`, named `YYYY-MM-DD_<abbreviated-title>.md` by the date it was
+created. It keeps the form it was written in, and the Markdown steps do
+not check it. Every record is listed in the
+[record index](./wiki/records.md), which `mise run test` checks.
 
-## Document Structure
+The living pages, `README.md`, `AGENTS.md`, `todo.md` and `wiki/`, take
+stable names without a date, and change as the repository does. The
+Markdown steps check them: lines of at most 80 characters, inline code
+included, so a long command goes in a fenced block, and Markdown links,
+never `[[...]]` wiki links.
 
-### Frontmatter
-
-Markdown YAML frontmatter (`ctime`, `mtime`, `spdx`, `title`,
-`description`, `tags`) and the breadcrumb comment; copy both from a
-sibling, and bump `mtime` when you edit. `lint:header` checks the
-breadcrumb against the file's path.
-
-### Line Length
-
-Lines are at most 80 characters, inline code included: a long command
-goes in a fenced block. Links are Markdown links, never `[[...]]` wiki
-links. `lint:md` runs remark and markdownlint, which enforce both.
+Every page opens with YAML frontmatter (`ctime`, `mtime`, `spdx`,
+`title`, `description`, `tags`) and the HTML comment naming its path:
+copy both from a sibling, and bump `mtime` when you edit. The `headers`
+step checks the path.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

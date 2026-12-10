@@ -1,0 +1,20 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://mise.jdx.dev/schema/mise-task.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/.config/mise/tasks/other.task.toml
+#
+#
+
+#
+# https://mise.jdx.dev/tasks/task-configuration.html
+#
+
+# The skills CLI links the packages' skills; this repository's own, in
+# skills/, it cannot take from a path, so scripts/link-skills links them.
+[skills]
+extends = "cgxx:skills"
+run     = [ "bun run cgxx-skills", "scripts/link-skills" ]

@@ -17,3 +17,6 @@ env/chezmoi.env.zsh
 
 # Per-host overrides, never committed.
 **/*.local.*
+
+# Instructions for agents working in the source, not configuration.
+AGENTS.md

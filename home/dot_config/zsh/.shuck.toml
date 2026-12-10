@@ -11,8 +11,8 @@
 #
 # Brought over from chewygumxx/zsh-config, with the paths made relative to this
 # directory. chezmoi skips dot-named source entries, so this file is never
-# deployed. .husky/pre-commit and .github/workflows/lint-config.yaml run
-# `shuck check` against it.
+# deployed. The zsh step of .config/hk.pkl runs `shuck check` against it,
+# in the pre-commit hook and in CI.
 #
 # https://ewhauser.github.io/shuck/docs/configuration/
 # https://ewhauser.github.io/shuck/docs/settings/

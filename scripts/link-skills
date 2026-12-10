@@ -1,0 +1,46 @@
+#!/usr/bin/env sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/scripts/link-skills
+#
+#
+
+#
+# Links this repository's own skills, skills/<name>/, into each agent's
+# skills directory, beside the package skills the skills CLI links there,
+# and removes the links of own skills since deleted. `mise run skills`
+# runs it after the skills CLI.
+#
+
+set -eu
+
+cd -- "$(dirname -- "$0")/.."
+
+for agent_dir in .agents/skills .claude/skills; do
+    mkdir -p -- "$agent_dir"
+
+    for link in "$agent_dir"/*; do
+        [ -L "$link" ] || continue
+        case $(readlink -- "$link") in
+        ../../skills/*)
+            [ -e "$link" ] || rm -- "$link"
+            ;;
+        *) ;;
+        esac
+    done
+
+    for dir in skills/*/; do
+        [ -d "$dir" ] || continue
+        name=$(basename -- "$dir")
+        link=$agent_dir/$name
+        if [ -e "$link" ] && [ ! -L "$link" ]; then
+            printf 'link-skills: %s exists and is not a link\n' "$link" >&2
+            exit 1
+        fi
+        ln -sfn -- "../../skills/$name" "$link"
+    done
+done
