@@ -34,3 +34,16 @@ tags        = [
     "covers:home",
 ]
 run         = ".github/scripts/check-chezmoi"
+
+["test:docs"]
+description = "Test that the record index lists every record under docs/"
+tags        = [
+    "test",
+    "covers:docs/wiki/records.md",
+    "covers:docs/deferred",
+    "covers:docs/note",
+    "covers:docs/plan",
+    "covers:docs/report",
+    "covers:docs/spec",
+]
+run         = "bun test ./tests/docs.test.mts"
