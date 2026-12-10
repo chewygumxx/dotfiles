@@ -23,8 +23,8 @@ tags:
 
 # nvim-config Reintegration Design
 
-Status: implemented, 2026-12-10, on branch `chore/reintegrate-nvim`, as the
-notes at the end record.
+Status: implemented, 2026-12-10 (PR #14, with #15 and #16), as the notes at
+the end record; applied on chewytop, and `chewygumxx/nvim-config` archived.
 
 ## Intent
 
@@ -207,6 +207,16 @@ Found while implementing, 2026-12-10:
 - `home/dot_config/nvim/repository-refactor/establishment/github.md` and
   `repo-metadata.md`, about nvim-config's workflows and repository
   metadata, went with them.
+
+Found once the pull request ran in CI, 2026-12-10:
+
+- CI's check runs the lint and the tests at once, and on a runner with no
+  mini.test both called `scripts/nvim-deps`, which shared one staging
+  directory. Each run now clones into its own and renames it into place.
+- After the merge, the type check on main reported `no-unknown` on a
+  local read from `vim.bo.formatexpr` that it had inferred on the pull
+  request; #15 types it outright.
+- #16 retired the commitlint exemption once #14 was on main.
 
 ## Out of Scope
 

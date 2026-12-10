@@ -81,13 +81,19 @@ Edit the `dot_` file, and keep both. A new Lua directory copies a
 sibling's `dot_` files and links each with `ln -s dot_<name> .<name>`.
 `git ls-files -s | grep ^120000` lists every tracked symlink.
 
+Neovim's configuration has no pairs: its `.luarc.json`, `.luafmt.toml`
+and the like serve only the source, so they are plain dot files that
+chezmoi ignores, and selene rather than luacheck checks its Lua.
+
 ## Development
 
 Work on a Linux checkout with its full Git history, and Zsh, luacheck
 and systemd's user environment generator installed: the checks call
 them. [mise](https://mise.jdx.dev) installs everything else, and its
 `postinstall` hook installs the Bun packages, the Git hooks, the agent
-skills and the vendored sources.
+skills and the vendored sources. The first run of Neovim's checks or
+tests also needs the network, to clone the mini.test and lazy.nvim its
+configuration pins.
 
 ```sh
 mise trust

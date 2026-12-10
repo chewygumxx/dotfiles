@@ -18,6 +18,7 @@
         "chezmoitemplates",
         "chezmoiversion",
         "dofile",
+        "formatexpr",
         "gendoc",
         "genhelp",
         "getsops",
