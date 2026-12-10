@@ -8,10 +8,22 @@
 #
 #
 
-node_modules/
+.env*
+*.local
+*.local.*
 
-# Agent skills, all put back by `bun install` (the prepare script): this
-# repo's own skills are links into skills/<name>/, the rest are restored from
-# skills-lock.json. The skills CLI also restores its Claude Code copies.
+*.local/
+*.cache/
+*.tmp/
+
+# The source of dependencies, which vendir syncs for agents to read
+vendor/
+
+node_modules/
+*.tgz
+
+# Agent skills, all put back by `mise run skills`, which `bun install`
+# runs: the skills CLI links the packages' skills from skills-lock.json,
+# and scripts/link-skills links this repo's own from skills/<name>/.
 /.agents/skills/
 /.claude/skills/
