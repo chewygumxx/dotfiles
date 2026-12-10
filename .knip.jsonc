@@ -24,7 +24,9 @@
         // Run by the hk steps, which knip does not read.
         "secretlint",
         "sort-package-json",
-        "sync-header-metadata"
+        "sync-header-metadata",
+        // Run by the skills task's cgxx-skills, which knip does not read.
+        "skills"
     ],
     // The tool manager, which `package.json` runs for its `check`.
     "ignoreBinaries": ["mise"],
