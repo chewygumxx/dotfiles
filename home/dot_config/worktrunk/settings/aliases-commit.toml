@@ -18,10 +18,19 @@ printf '%s\n' "$header"
 exec fmt -s -w 72
 '''
 
+# worktrunk's prompt, then the rules of the repository's commitlint
+# configuration, read when the message is written rather than copied into
+# each repository. A repository without the commit:rules task gets none.
+"cm:prompt" = '''
+cat
+rules=$(mise run commit:rules 2>/dev/null </dev/null) || exit 0
+printf '\n<commit-rules>\n%s\n</commit-rules>\n' "$rules"
+'''
+
 "cm:claude" = '''
 exec zsh -fc '
     setopt pipe_fail
-    MAX_THINKING_TOKENS=0 claude --print \
+    wt cm:prompt | MAX_THINKING_TOKENS=0 claude --print \
         --model=haiku \
         --safe-mode \
         --tools="" \
@@ -53,7 +62,7 @@ exec zsh -fc '
             --config "model_instructions_file=\"$1\"" \
             --json -
     }
-    generate =(printf %s .) | jq -ner "$1" | wt cm:wrap
+    wt cm:prompt | generate =(printf %s .) | jq -ner "$1" | wt cm:wrap
 ' wt-commit 'last(inputs | select(.type == "item.completed" and .item.type == "agent_message").item.text)
     | select(type == "string" and length > 0)'
 '''
