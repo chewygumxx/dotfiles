@@ -99,6 +99,7 @@ fragment is required.
 
 Keep short values inline: under about fifteen lines with no function is rarely
 worth a file. The decision and the alternatives it beat are in
-`repository-refactor/spec/2026-11-21-spec-fragments-design.md`.
+`docs/spec/2026-11-21_nvim-spec-fragments-design.md`, at the root of the
+dotfiles repository.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

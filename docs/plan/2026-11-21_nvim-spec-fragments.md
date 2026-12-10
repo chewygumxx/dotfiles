@@ -10,7 +10,7 @@ description: >-
 <!--
    -
    - ~chewygumxx/dotfiles.git
-   - ::: :/home/dot_config/nvim/repository-refactor/plan/2026-11-21-spec-fragments.md
+   - ::: :/docs/plan/2026-11-21_nvim-spec-fragments.md
    -
    -->
 
@@ -37,7 +37,7 @@ proves after every step that the plugins end up configured exactly as before.
 **Tech Stack:** Neovim 0.12 Lua, lazy.nvim specs, mini.test, LuaLS, `luafmt`,
 `selene`, husky and commitlint.
 
-**Spec:** `repository-refactor/spec/2026-11-21-spec-fragments-design.md`. Read
+**Spec:** `docs/spec/2026-11-21_nvim-spec-fragments-design.md`. Read
 it before Task 0; this plan argues from it.
 
 ## Before you start
@@ -2014,7 +2014,7 @@ fragment is required.
 
 Keep short values inline: under about fifteen lines with no function is rarely
 worth a file. The decision and the alternatives it beat are in
-`repository-refactor/spec/2026-11-21-spec-fragments-design.md`.
+`docs/spec/2026-11-21_nvim-spec-fragments-design.md`.
 ```
 
 - [ ] **Step 4: Check the prose and the suite.**

@@ -10,7 +10,7 @@ description: >-
 <!--
    -
    - ~chewygumxx/dotfiles.git
-   - ::: :/home/dot_config/nvim/repository-refactor/spec/2026-11-21-spec-fragments-design.md
+   - ::: :/docs/spec/2026-11-21_nvim-spec-fragments-design.md
    -
    -->
 
@@ -18,7 +18,7 @@ description: >-
 
 Status: approved. It lives here pending relocation once the repository's
 documentation directories are settled. The implementation plan is
-`repository-refactor/plan/2026-11-21-spec-fragments.md`.
+`docs/plan/2026-11-21_nvim-spec-fragments.md`.
 
 ## Intent
 

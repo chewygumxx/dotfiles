@@ -61,6 +61,8 @@ than one consumer needs.
 `chewygumxx/nvim-config`, brought back as chezmoi source state under
 `home/dot_config/nvim`.
 
+- [Spec fragments design](../spec/2026-11-21_nvim-spec-fragments-design.md)
+- [Spec fragments plan](../plan/2026-11-21_nvim-spec-fragments.md)
 - [Reintegration design](../spec/2026-12-10_nvim-config-reintegration-design.md)
 - [Reintegration plan](../plan/2026-12-10_nvim-config-reintegration.md)
 
