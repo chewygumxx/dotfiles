@@ -148,6 +148,25 @@ if vim.fn.isdirectory("docs") == 1 and vim.fn.delete("docs", "rf") ~= 0 then
     fatal("could not remove the existing docs/ tree")
 end
 
+--- Aliases `emmylua_doc_cli` renders by name on one run and expanded on the
+--- next, against the same sources, keyed by their expansion. Its 0.25.1
+--- does so for Neovim's `Range`, in `TSMetadata`, so `docs/` differed
+--- between two runs in about one of three; each is written by name.
+---@type table<string, string>
+local unstable_aliases = {
+    ["(Range2|Range4|Range6)"] = "Range",
+}
+
+--- line, with every unstable alias written by its name.
+---@param line string
+---@return string settled
+local function settle(line)
+    for expansion, name in pairs(unstable_aliases) do
+        line = line:gsub(vim.pesc(expansion), name)
+    end
+    return line
+end
+
 for _, page in ipairs(pages) do
     local target = "docs/" .. page:sub(#generated + 2)
     local parent = vim.fs.dirname(target)
@@ -156,7 +175,7 @@ for _, page in ipairs(pages) do
     end
     -- `readfile`/`writefile` rather than a copy through the shell: the
     -- generated pages all end in a newline, which round-trips exactly
-    if vim.fn.writefile(vim.fn.readfile(page), target) ~= 0 then
+    if vim.fn.writefile(vim.tbl_map(settle, vim.fn.readfile(page)), target) ~= 0 then
         fatal("could not write " .. target)
     end
 end

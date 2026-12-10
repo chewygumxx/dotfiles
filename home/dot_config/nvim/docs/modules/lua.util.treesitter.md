@@ -187,7 +187,7 @@ function M.set_lang_from_shebang(
   source: (string|integer),
   predicate: any[],
   metadata: vim.treesitter.query.TSMetadata {
-    range = (Range2|Range4|Range6)?,
+    range = Range?,
     offset = Range4?,
     conceal = string?,
     bo.commentstring = string?,
