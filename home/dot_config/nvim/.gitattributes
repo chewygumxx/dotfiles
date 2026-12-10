@@ -8,15 +8,11 @@
 #
 #
 
-* text=auto eol=lf
-
+# The repository's .gitattributes holds the rest.
 
 # ---------------------
 # Sync Header Metadata
 # ---------------------
-
-/LICENSE    -sync-header-metadata
-*.json      -sync-header-metadata
 
 # `doc/nvim-config.txt` is deliberately absent here: it carries the header
 # in `# %s`, and the action preserves whatever precedes a marker, so it
