@@ -67,7 +67,7 @@ tags:
       `AGENTS.md` and `README.md`, the moved records, the decision and the
       to-do list.
 - [x] **Spell words.** Bring chewytop's uncommitted words into the source.
-- [ ] **Verify.** `mise run check --all`; commitlint over the branch's
+- [x] **Verify.** `mise run check --all`; commitlint over the branch's
       range; a sandbox apply over a fixture checkout.
 
 ## After the Merge
