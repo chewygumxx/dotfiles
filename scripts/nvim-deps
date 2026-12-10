@@ -26,19 +26,24 @@ lua_value() {
     nvim --headless --clean -c "lua io.stdout:write($1)" -c 'qa!' 2>/dev/null
 }
 
-# Clones a ref of a repository into a directory, unless it exists.
+# Clones a ref of a repository into a directory, unless it exists. Checks
+# and tests run this at once, so each clones into its own directory and
+# renames it into place; a rename onto a directory another run has filled
+# fails, and that run's copy stands.
 clone() {
     url=$1 ref=$2 dir=$3
     [ -d "$dir" ] && return 0
-    tmp="$dir.partial"
-    rm -rf -- "$tmp"
-    mkdir -p -- "$tmp"
+    mkdir -p -- "${dir%/*}"
+    tmp=$(mktemp -d -- "$dir.XXXXXX")
     git -C "$tmp" init -q
     git -C "$tmp" remote add origin "$url"
     git -C "$tmp" fetch -q --depth 1 origin "$ref"
     git -C "$tmp" checkout -q FETCH_HEAD
-    mv -- "$tmp" "$dir"
-    printf 'nvim-deps: cloned %s at %s\n' "$url" "$ref" >&2
+    if mv -T -- "$tmp" "$dir" 2>/dev/null; then
+        printf 'nvim-deps: cloned %s at %s\n' "$url" "$ref" >&2
+    else
+        rm -rf -- "$tmp"
+    fi
 }
 
 data=$(lua_value 'vim.fn.stdpath("data")')
