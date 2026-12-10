@@ -12,7 +12,9 @@
 # Defaults shared by every .chezmoiexternals file, which reads them as
 # {{ .externals.<key> }}. home/.chezmoi.toml.tmpl also reads refreshPeriod
 # for gitHub.refreshPeriod, so GitHub release lookups and downloads expire
-# together; run `chezmoi init` after changing it.
+# together; run `chezmoi init` after changing it. An external takes its
+# refreshPeriod from here, as `$.externals` inside `range` or `with`, and
+# never hardcodes one.
 #
 
 [externals]
