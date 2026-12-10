@@ -81,8 +81,6 @@ fi
         [yazi]="$cfg_dir/yazi"
         [zsh]="$cfg_dir/zsh"
     )
-    [[ -d "$HOME/dev/nvim-config" ]] &&
-        cfg_dirs[nvim]="$HOME/dev/nvim-config"
 
     local name dir
     for name dir in "${(@kv)cfg_dirs}"; do
