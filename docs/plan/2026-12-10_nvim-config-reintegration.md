@@ -37,36 +37,36 @@ tags:
 
 ## Tasks
 
-- [ ] **Scope and exemption.** Add the `nvim` scope; skip messages with
+- [x] **Scope and exemption.** Add the `nvim` scope; skip messages with
       the exact `Imported-from` trailer.
-- [ ] **Records.** This plan and its spec, in the record index.
-- [ ] **History.** Rewrite nvim-config's `main` in a scratch clone with
+- [x] **Records.** This plan and its spec, in the record index.
+- [x] **History.** Rewrite nvim-config's `main` in a scratch clone with
       `git filter-repo`: subdirectory, LFS pointer to object, trailer.
       Check that each trailer names an original commit with the same
       subject, and that no LFS pointer is left. Merge it.
-- [ ] **LFS.** Drop the LFS line from the nested `.gitattributes`.
-- [ ] **Checks.** Pin the checks' tools; add the hk steps `nvim`,
+- [x] **LFS.** Drop the LFS line from the nested `.gitattributes`.
+- [x] **Checks.** Pin the checks' tools; add the hk steps `nvim`,
       `nvim-queries`, `nvim-types` and `nvim-docs`; exclude the tree from
       the `lua` step, and `lazy-lock.json` from Prettier.
-- [ ] **Tooling.** Remove nvim-config's own tooling files; cut the nested
+- [x] **Tooling.** Remove nvim-config's own tooling files; cut the nested
       `.gitignore`, `.gitattributes` and `.editorconfig` down.
-- [ ] **Toolchain.** Move the editor toolchain to
+- [x] **Toolchain.** Move the editor toolchain to
       `home/dot_config/mise/conf.d/nvim.toml`, dropping the superseded
       global entries.
-- [ ] **Deployment.** Remove the external; add `.chezmoiignore`.
-- [ ] **Write-back.** `util.checkout` and its template, used by the
+- [x] **Deployment.** Remove the external; add `.chezmoiignore`.
+- [x] **Write-back.** `util.checkout` and its template, used by the
       lockfile, `'spellfile'` and the markdownlint fallback; tests;
       regenerate `docs/` and `doc/`.
-- [ ] **Pruning.** The `.chezmoiremove` template, and the
+- [x] **Pruning.** The `.chezmoiremove` template, and the
       `run_before_retire-nvim-checkout` script with its test.
-- [ ] **Tests.** `test:nvim` and its runner; the chezmoi check's Neovim
+- [x] **Tests.** `test:nvim` and its runner; the chezmoi check's Neovim
       expectations.
-- [ ] **Headers.** Sync every header to this repository's slug and path;
+- [x] **Headers.** Sync every header to this repository's slug and path;
       the help generator's slug and path to match.
-- [ ] **Docs.** `README.md`, `AGENTS.md`, the skills, the nvim
+- [x] **Docs.** `README.md`, `AGENTS.md`, the skills, the nvim
       `AGENTS.md` and `README.md`, the moved records, the decision and the
       to-do list.
-- [ ] **Spell words.** Bring chewytop's uncommitted words into the source.
+- [x] **Spell words.** Bring chewytop's uncommitted words into the source.
 - [ ] **Verify.** `mise run check --all`; commitlint over the branch's
       range; a sandbox apply over a fixture checkout.
 

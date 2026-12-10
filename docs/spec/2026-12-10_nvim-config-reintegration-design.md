@@ -23,7 +23,8 @@ tags:
 
 # nvim-config Reintegration Design
 
-Status: proposed, 2026-12-10, on branch `chore/reintegrate-nvim`.
+Status: implemented, 2026-12-10, on branch `chore/reintegrate-nvim`, as the
+notes at the end record.
 
 ## Intent
 
@@ -146,15 +147,15 @@ first.
 
 ### Checks
 
-| Check                                     | Where                           |
-| ----------------------------------------- | ------------------------------- |
-| luafmt, selene on Neovim's Lua            | hk step `nvim`                  |
-| ts_query_ls format and lint on `queries/` | hk step `nvim-queries`          |
-| LuaLS typecheck, annotation coverage      | hk step `nvim-types`, CI only   |
-| `doc/` and `docs/` match the generators   | hk step `nvim-docs`, CI only    |
-| The mini.test suite                       | `mise run test:nvim`            |
-| Deployed paths, pruning                   | `mise run test:chezmoi`         |
-| Retiring a checkout                       | `mise run test:nvim-checkout`   |
+| Check                                     | Where                         |
+| ----------------------------------------- | ----------------------------- |
+| luafmt, selene on Neovim's Lua            | hk step `nvim`                |
+| ts_query_ls format and lint on `queries/` | hk step `nvim-queries`        |
+| LuaLS typecheck, annotation coverage      | hk step `nvim-types`, CI only |
+| `doc/` and `docs/` match the generators   | hk step `nvim-docs`, CI only  |
+| The mini.test suite                       | `mise run test:nvim`          |
+| Deployed paths, pruning                   | `mise run test:chezmoi`       |
+| Retiring a checkout                       | `mise run test:nvim-checkout` |
 
 The `lua` step, luafmt and luacheck, excludes `home/dot_config/nvim/`,
 which selene lints. The whole-project steps join `extraPreCommitSkip`, as
@@ -183,6 +184,29 @@ nvim-config on 2026-11-21. The two dated records in
 `repository-refactor/` move to `docs/spec/` and `docs/plan/`;
 `repository-refactor/establishment/` stays until nvim's documentation
 layout settles. File headers take this repository's slug and paths.
+
+## Implementation Notes
+
+Found while implementing, 2026-12-10:
+
+- hk 2.14's own Pkl evaluator resolves none of hk-config's hidden
+  properties, so `extraPreCommitSkip` cannot add `nvim-types` and
+  `nvim-docs` to the pre-commit hook's skip list. `.config/hk.pkl`
+  restates the hook, with hk-config's list written out.
+- `emmylua_doc_cli` 0.25.1 rendered Neovim's `Range` alias by name on
+  some runs and expanded on others, so `docs/` differed between runs.
+  `scripts/gendoc.lua` writes it by name.
+- nvim-config's `main` failed its own annotation coverage check, on an
+  `any[]` parameter in `util.treesitter`; it is typed as a tuple now.
+- The `nvim` step keeps selene off `types/`, as nvim-config's pre-commit
+  hook did, and `scripts/check-nvim-docs` regenerates in a copy of the
+  directory, so the check writes nothing.
+- Where hk-config pins a tool the editor also uses, the global
+  `conf.d/nvim.toml` takes its key and version: tombi rises from 1.5.5
+  to 1.11.3, and shuck from 0.2.3 to 0.2.7.
+- `home/dot_config/nvim/repository-refactor/establishment/github.md` and
+  `repo-metadata.md`, about nvim-config's workflows and repository
+  metadata, went with them.
 
 ## Out of Scope
 
