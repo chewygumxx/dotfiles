@@ -85,6 +85,11 @@ const scopes = [
         description: "Data-aware shell",
     },
     {
+        name: "skill",
+        fullName: "skill",
+        description: "agentic-library's skills, before their move here",
+    },
+    {
         name: "ssh",
         fullName: "OpenSSH",
         description: "Cryptographic Network Protocol",
