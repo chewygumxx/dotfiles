@@ -13,9 +13,10 @@ description: >-
 
 # Tests
 
-`mise run test` runs every test: the chezmoi checks in `.github/scripts/`
-and, in one Bun process, every `*.test.mts` under `tests/`. The
-`mapping-tests` skill sets out the rules below in full.
+`mise run test` runs every test: the chezmoi checks in `.github/scripts/`,
+the Neovim configuration's own mini.test suite, and, in one Bun process,
+every `*.test.mts` under `tests/`. The `mapping-tests` skill sets out
+the rules below in full.
 
 ## Layout
 
@@ -29,7 +30,9 @@ and, in one Bun process, every `*.test.mts` under `tests/`. The
 ## The map
 
 Each test file, and each chezmoi check, has exactly one mise task, so
-`mise tasks ls --tag covers:<path>` finds the tests of any path.
+`mise tasks ls --tag covers:<path>` finds the tests of any path. The
+Neovim suite, under `home/dot_config/nvim/tests/`, is one task,
+`test:nvim`; its own conventions are beside it.
 
 - `tests/tasks.toml` maps single files and the chezmoi checks;
   a directory's `tasks.toml` maps its parts, under a `test:<subject>`

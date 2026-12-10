@@ -21,5 +21,6 @@ extends = "cgxx:test"
 run     = [
     ".github/scripts/check-environment",
     ".github/scripts/check-chezmoi",
+    "scripts/test-nvim",
     "bun test ./tests/",
 ]

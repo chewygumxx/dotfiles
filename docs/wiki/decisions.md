@@ -147,6 +147,75 @@ verification results.
   `packages/*` exists.
 - **Sources**: [Shared config alignment][alignment].
 
+## Neovim Configuration
+
+### Deployed as Copies, Writing Back to the Checkout
+
+- **Context**: `chewygumxx/nvim-config` came back into the repository on
+  2026-12-10. Until then an external cloned it into `~/.config/nvim`,
+  and the configuration assumed `stdpath("config")` was a checkout:
+  lazy.nvim writes its lockfile there, and `zg` the spell word list.
+- **Weight**: chezmoi overwrites a pre-existing file without asking, and
+  prompts only for one it wrote and saw change, so a copy would lose
+  those writes. Writing back makes the live configuration read state
+  from the checkout, whatever branch it has.
+- **Choice**: chezmoi copies of `home/dot_config/nvim/`, under their
+  deployed names; the lockfile, `'spellfile'` and the markdownlint
+  fallback go to the checkout through `util.checkout`. A template prunes
+  what the source lacks. 2026-12-10, chewygumxx, from options an agent
+  set out.
+- **Reason**: Not recorded beyond the choice; the copies follow Zsh's
+  reintegration of 2026-11-09.
+- **Status**: Implemented on `chore/reintegrate-nvim`.
+- **Confidence**: Medium until both hosts have applied it.
+- **History**: None.
+- **Alternatives**: Plain copies, kept in step by `chezmoi re-add`;
+  `~/.config/nvim` as a symlink into the checkout, which makes the live
+  configuration follow the checkout's branch.
+- **Sources**: [Reintegration design][nvim].
+
+### The Editor Toolchain in the Global mise Configuration
+
+- **Context**: nvim-config's `mise.toml` pinned both its checks' tools
+  and the language servers, linters and formatters the editor starts,
+  which mason fetches elsewhere and Termux can only get through mise.
+- **Weight**: Their pins replace the global `latest` for the same
+  tools, so those stop moving on their own.
+- **Choice**: The checks' tools in `.config/mise/`; the editor's in
+  `home/dot_config/mise/conf.d/nvim.toml`, following hk-config's key and
+  version where it pins the same tool. 2026-12-10, chewygumxx, from
+  options an agent set out.
+- **Reason**: Not recorded beyond the choice.
+- **Status**: Implemented on `chore/reintegrate-nvim`.
+- **Confidence**: High.
+- **History**: None.
+- **Alternatives**: The editor's tools in a `mise.toml` beside the
+  configuration, active only inside `~/.config/nvim`; or that file whole.
+- **Sources**: [Reintegration design][nvim].
+
+### nvim-config's History Merged, Exempt From commitlint Once
+
+- **Context**: 350 of nvim-config's 699 commits fail this repository's
+  commitlint, mostly on scope, and CI lints every commit a pull request
+  or push brings.
+- **Weight**: Until it is retired, a message carrying the exact
+  `Imported-from` trailer skips commitlint.
+- **Choice**: All of it, rewritten under `home/dot_config/nvim/`, each
+  commit with an `Imported-from: chewygumxx/nvim-config@<id>` trailer
+  that `.commitlintrc.mts` skips until the merge is on main. 2026-12-10,
+  chewygumxx, from options an agent set out.
+- **Reason**: Not recorded beyond the choice; Zsh's history came the
+  same way.
+- **Status**: Implemented on `chore/reintegrate-nvim`; the exemption is
+  to be retired after the merge.
+- **Confidence**: High.
+- **History**: agentic-library's history came on 2026-12-10 under a
+  temporary `skill` scope, retired after its merge.
+- **Alternatives**: One squashed commit, leaving the history in
+  nvim-config alone.
+- **Sources**: [Reintegration design][nvim].
+
 [alignment]: ../report/2026-12-10_shared-config-alignment.md
+[nvim]: ../spec/2026-12-10_nvim-config-reintegration-design.md
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

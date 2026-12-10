@@ -1,0 +1,35 @@
+# vim:set expandtab shiftwidth=4 filetype=gitattributes:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/nvim/.gitattributes
+#
+#
+
+# The repository's .gitattributes holds the rest.
+
+# ---------------------
+# Sync Header Metadata
+# ---------------------
+
+# `doc/nvim-config.txt` is deliberately absent here: it carries the header
+# in `# %s`, and the action preserves whatever precedes a marker, so it
+# syncs like any other file. `doc/tags` cannot: it is strict
+# tag<TAB>file<TAB>pattern records with nowhere to put a comment, and
+# `helptags` rewrites it on every generator run regardless.
+/doc/tags   -sync-header-metadata
+
+# ---------------------
+# Spell
+# ---------------------
+
+# The compiled dictionary is 1.4 MB of binary, stored as it is: it lived in
+# Git LFS in chewygumxx/nvim-config, and came here as a plain blob. The
+# `.add` word list beside it is plain text on purpose, so a new word shows
+# up as a readable diff. Neither can carry a header: a `#` line in the
+# `.add` is legal but is rewritten by nothing that understands it, and the
+# `.spl` is opaque.
+spell/*.spl binary -sync-header-metadata
+spell/*.add -sync-header-metadata

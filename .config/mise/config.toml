@@ -38,8 +38,22 @@ chezmoi                                  = "2.74.1"
 "github:ewhauser/shuck"                  = "0.2.7"
 "github:EmmyLuaLs/emmylua-analyzer-rust" = { version = "0.25.1", matching = "luafmt-" }
 
+# Neovim's configuration: the release its tests run on, and its checks.
+# The editor's own toolchain is in the global configuration.
+"github:neovim/neovim"           = "0.12.5"
+"aqua:LuaLS/lua-language-server" = "3.19.1"
+"aqua:Kampfkarren/selene"        = "0.31.0"
+"github:ribru17/ts_query_ls"     = "3.16.0"
+emmylua_doc_cli                  = { version = "0.25.1", matching = "emmylua_doc_cli" }
+
 # Install the packages, then provision the repository: the tools the
 # packages pin, hk's Git hooks and the vendored sources. CI installs its own.
+# The release that holds luafmt also holds emmylua_doc_cli, and a [tools]
+# key is unique, so the second comes through an alias. `matching` picks
+# its asset, and only works on the [tools] entry.
+[tool_alias.emmylua_doc_cli]
+backend = "github:EmmyLuaLs/emmylua-analyzer-rust"
+
 [[hooks.postinstall]]
 run = 'test -n "${CI-}" || { bun ci && mise run setup; }'
 

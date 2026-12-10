@@ -1,0 +1,61 @@
+#!/usr/bin/env sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/scripts/nvim-deps
+#
+#
+
+#
+# Clones mini.test and lazy.nvim, at the versions the Neovim configuration
+# pins, into Neovim's data directory when either is absent. The headless
+# scripts in home/dot_config/nvim/scripts/ need them, and without mini.test
+# scripts/minimal_init.lua raises in a way that does not stop the run. A
+# copy that is already there, such as lazy.nvim's own, is left alone.
+#
+
+set -eu
+
+cd -- "$(dirname -- "$0")/../home/dot_config/nvim"
+
+# Evaluates a Lua expression in a bare Neovim and prints its value.
+lua_value() {
+    nvim --headless --clean -c "lua io.stdout:write($1)" -c 'qa!' 2>/dev/null
+}
+
+# Clones a ref of a repository into a directory, unless it exists. Checks
+# and tests run this at once, so each clones into its own directory and
+# renames it into place; a rename onto a directory another run has filled
+# fails, and that run's copy stands.
+clone() {
+    url=$1 ref=$2 dir=$3
+    [ -d "$dir" ] && return 0
+    mkdir -p -- "${dir%/*}"
+    tmp=$(mktemp -d -- "$dir.XXXXXX")
+    git -C "$tmp" init -q
+    git -C "$tmp" remote add origin "$url"
+    git -C "$tmp" fetch -q --depth 1 origin "$ref"
+    git -C "$tmp" checkout -q FETCH_HEAD
+    if mv -T -- "$tmp" "$dir" 2>/dev/null; then
+        printf 'nvim-deps: cloned %s at %s\n' "$url" "$ref" >&2
+    else
+        rm -rf -- "$tmp"
+    fi
+}
+
+data=$(lua_value 'vim.fn.stdpath("data")')
+tag=$(lua_value 'dofile("lua/spec/mini.test.lua").tag or ""')
+commit=$(lua_value \
+    'vim.json.decode(io.open("lazy-lock.json"):read("*a"))["lazy.nvim"].commit')
+
+[ -n "$data" ] && [ -n "$tag" ] && [ -n "$commit" ] || {
+    printf 'nvim-deps: cannot read the data directory or the pins\n' >&2
+    exit 1
+}
+
+clone https://github.com/nvim-mini/mini.test "refs/tags/$tag" \
+    "$data/lazy/mini.test"
+clone https://github.com/folke/lazy.nvim "$commit" "$data/lazy/lazy.nvim"

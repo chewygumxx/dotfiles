@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/scripts/test-nvim
+#
+#
+
+#
+# Runs the Neovim configuration's mini.test suite. MINITEST_PATTERN, a Lua
+# pattern, narrows it to the cases whose descriptions match.
+#
+
+set -eu
+
+here=$(dirname -- "$0")
+"$here/nvim-deps"
+cd -- "$here/../home/dot_config/nvim"
+exec nvim --headless -u scripts/minimal_init.lua -l scripts/minitest.lua

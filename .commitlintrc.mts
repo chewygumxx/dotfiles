@@ -91,6 +91,11 @@ const scopes = [
         description: "Data-aware shell",
     },
     {
+        name: "nvim",
+        fullName: "Neovim",
+        description: "Text Editor",
+    },
+    {
         name: "ssh",
         fullName: "OpenSSH",
         description: "Cryptographic Network Protocol",
@@ -130,5 +135,14 @@ const scopes = [
 ];
 
 const config = defineConfig({ scopes });
+
+// nvim-config's history came here with it, each commit marked with the id
+// it had there; its messages follow that repository's scopes. Retire this
+// once the merge is on main: no later range reaches those commits.
+const imported = /^Imported-from: chewygumxx\/nvim-config@[0-9a-f]{40}$/m;
+config.ignores = [
+    ...(config.ignores ?? []),
+    (message) => imported.test(message),
+];
 
 export default config;

@@ -1,0 +1,43 @@
+#!/usr/bin/env sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/scripts/check-nvim-types
+#
+#
+
+#
+# Checks the types of the whole Neovim configuration with LuaLS at Warning,
+# then fails on anything LuaLS can infer only as any or unknown. VIMRUNTIME
+# has to be exported for .luarc.json's $VIMRUNTIME/lua library to resolve,
+# and the summary line is asserted rather than the exit code, which some
+# releases leave at zero with problems found.
+#
+
+set -eu
+
+here=$(dirname -- "$0")
+"$here/nvim-deps"
+cd -- "$here/../home/dot_config/nvim"
+
+VIMRUNTIME=$(nvim --headless --clean \
+    -c 'lua io.stdout:write(vim.env.VIMRUNTIME or "")' -c 'qa!' 2>/dev/null)
+export VIMRUNTIME
+
+status=0
+out=$(lua-language-server --check=. --checklevel=Warning 2>&1) || status=1
+case $out in
+*"no problems found"*) ;;
+*)
+    printf '%s\n' "$out" | tail -n 60
+    status=1
+    ;;
+esac
+
+nvim --headless -u scripts/minimal_init.lua -l scripts/luals_untyped.lua ||
+    status=1
+
+exit "$status"
