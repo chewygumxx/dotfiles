@@ -11,8 +11,8 @@
 
 --
 -- Renders the LuaCATS annotations this repository already maintains into
--- the tracked `docs/` tree, using the `emmylua_doc_cli` that `mise.toml`
--- pins beside `luafmt`.
+-- the tracked `docs/` tree, using the `emmylua_doc_cli` that the dotfiles
+-- repository's `.config/mise/config.toml` pins beside `luafmt`.
 --
 -- Usage: `nvim --headless -u scripts/minimal_init.lua
 --         -l scripts/gendoc.lua`
@@ -26,8 +26,8 @@
 --
 -- `lua/spec/` is excluded rather than documented. Getting on for half the
 -- Lua files in this repository are declarative `LazySpec` tables with no
--- callable API, so including them would fill the tree that the `Docs` job
--- in `.github/workflows/lint-config.yaml` has to diff without describing
+-- callable API, so including them would fill the tree that the dotfiles
+-- repository's `scripts/check-nvim-docs` has to diff without describing
 -- anything a reader can call. Stated as a proportion rather than a count
 -- on purpose: a count here would be wrong by the next spec added.
 --
@@ -54,9 +54,10 @@
 -- is deliberately left in the staging directory. It carries trailing
 -- whitespace, and CI runs prettier over every `*.yml` that `git ls-files`
 -- reports, so tracking it would leave two tools rewriting one file: the
--- standoff `.prettierignore` describes for `lazy-lock.json`. The Markdown
--- itself needs no such exclusion, having neither trailing whitespace nor
--- a missing final newline, and no gate globs `*.md`.
+-- standoff the Prettier step's exclusion of `lazy-lock.json` is for. The
+-- Markdown itself needs no such exclusion, having neither trailing
+-- whitespace nor a missing final newline, and no step checks `*.md` under
+-- `home/`.
 --
 
 --- Prints msg and exits non-zero.
@@ -86,7 +87,7 @@ if vim.fn.filereadable(anchor) == 0 then
 end
 
 if vim.fn.executable("emmylua_doc_cli") == 0 then
-    fatal("emmylua_doc_cli is not on PATH; mise.toml pins the version")
+    fatal("emmylua_doc_cli is not on PATH; .config/mise pins the version")
 end
 
 local staging   = vim.fn.tempname()

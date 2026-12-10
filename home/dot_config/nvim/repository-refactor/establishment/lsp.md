@@ -64,7 +64,8 @@ A new file in `lsp/` is not self-sufficient. `tests/test_spec.lua` asserts that
 `lua/spec/mason-lspconfig.nvim.lua`'s `ensure_installed` holds _exactly_ the
 servers `lsp/` configures, so adding a server without adding it there fails the
 suite, and so does the reverse. Under Termux the whole mason trio is condemned
-from `lua/plugin.lua`, and `mise.toml` is where those same servers come from
-instead, so a server added to `lsp/` should be reachable by both routes.
+from `lua/plugin.lua`, and the global mise configuration's `conf.d/nvim.toml`,
+in the dotfiles repository, is where those same servers come from instead, so
+a server added to `lsp/` should be reachable by both routes.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

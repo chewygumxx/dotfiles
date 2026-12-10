@@ -15,10 +15,10 @@
 -- Usage: `nvim --headless -u scripts/minimal_init.lua
 --         -l scripts/typecheck_sensitive.lua`
 --
--- `.husky/pre-commit` and the "Typecheck" step of
--- `.github/workflows/lint-config.yaml` both run `--checklevel=Warning`,
--- which is what a commit has to pass. This runs the same check at
--- `Hint`, ie. everything those two deliberately ignore. It is a sweep to
+-- The dotfiles repository's `scripts/check-nvim-types`, which CI runs,
+-- checks at `--checklevel=Warning`, which is what a change has to pass.
+-- This runs the same check at `Hint`, ie. everything that deliberately
+-- ignores. It is a sweep to
 -- read rather than a gate to satisfy: nothing runs it automatically, and
 -- a Hint is not on its own a reason to change code that is already
 -- right.

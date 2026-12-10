@@ -29,7 +29,8 @@ resolves, so the stub looks like it is not doing anything. Removing one is only
 visibly wrong later, in a typecheck run against a different workspace
 configuration.
 
-`.husky/pre-commit` holds `selene` back from this directory, because a stub's
+The dotfiles repository's `nvim` hk step holds `selene` back from this
+directory, because a stub's
 intentional global declarations would otherwise read as real bugs. A lint that
 suddenly fires here means the exclusion was lost, not that the stub is wrong.
 

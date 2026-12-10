@@ -17,9 +17,9 @@ local M = {
     lazy = true, -- See M.cmd
 
     -- Pinned, and pinned *here*, because this is the one copy of mini.test
-    -- both entry points share. `.github/workflows/test.yaml` reads this tag
-    -- out of this file rather than naming its own: unpinned locally and
-    -- pinned in CI, the pre-commit gate and CI could disagree about the
+    -- both entry points share. The dotfiles repository's `scripts/nvim-deps`
+    -- reads this tag out of this file rather than naming its own: unpinned
+    -- locally and pinned in CI, a local run and CI could disagree about the
     -- test framework itself, which this machine already did (v0.18.0-5
     -- against CI's v0.18.0). https://github.com/nvim-mini/mini.test/tags
     tag = "v0.18.0",

@@ -31,7 +31,7 @@ records the `extends` state per file in a registry, so changing it is a
 deliberate edit there and not a silent one.
 
 `queries/comment/highlights.scm` is this repository's own, highlighting the file
-headers described under Conventions in `.claude/CLAUDE.md`, and is the sole user
+headers described under Conventions in `AGENTS.md`, and is the sole user
 of the three header predicates `lua/util/treesitter.lua` registers (`adjacent?`,
 `last-matching?`, `header-line?`). Renaming or removing one breaks both this
 file and the parity gate that asserts every predicate and directive resolves
@@ -59,8 +59,8 @@ When adding a predicate, note that `vim.treesitter.query.list_predicates()` and
 one yields `eq??` and reports every core predicate as missing.
 
 **Do not hand-indent anything in `queries/`.** `ts_query_ls format` owns the
-layout, the `Queries` CI job runs it as `--check`, and `.husky/pre-commit` runs
-it as a write. It indents at two spaces and offers no option to change that,
+layout: the dotfiles repository's `nvim-queries` hk step runs it as `--check`,
+and as a write when fixing. It indents at two spaces and offers no option to change that,
 which is why `.editorconfig` has a `[*.scm]` block and the modelines all say
 `shiftwidth=2`: they follow the formatter rather than the repository's usual 4.
 It also collapses every blank line in a leading comment run, so the header box
@@ -71,8 +71,8 @@ the width of a `.scm` file.
 
 One surprise worth knowing before you debug a failing gate: a single `format`
 pass is not a fixed point. Joining those predicate arguments is a change the
-tool's own `--check` demands but that one write pass will not make, so
-`.husky/pre-commit` runs it twice and then asserts with `--check`.
+tool's own `--check` demands but that one write pass will not make, so the
+`nvim-queries` step's fix runs it twice.
 
 `ts_query_ls lint` is the linter, chosen over `check` because it needs no parser
 objects and so reaches all query files, where `check` would silently cover only

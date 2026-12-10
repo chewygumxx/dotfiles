@@ -30,7 +30,6 @@ clone it, and it forces `install = { missing = false }` with `checker` and
 `rocks` both disabled, because all three of those fetch. Anything new here that
 touches plugin state owes the same three switches.
 
-The **`gates` skill** holds what each script is for, except `scripts/gendoc.lua`
-and `scripts/genhelp.lua`, which belong to the **`generated-output` skill**.
+Each script's header says what it is for.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

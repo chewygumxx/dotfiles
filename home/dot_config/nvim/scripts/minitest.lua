@@ -19,7 +19,7 @@
 -- Written to fail closed, for the same reason `scripts/luals_untyped.lua`
 -- is: `mini.test` ends a run with `cquit 0` whenever nothing failed, and
 -- a run that collected nothing has nothing to fail, so an empty
--- collection exits 0 and reports success to CI and `.husky/pre-commit`
+-- collection exits 0 and reports success to CI and to `mise run test`
 -- alike. Everything collection depends on is relative to the current
 -- directory (`find_files` globs "tests", the runtimepath surgery in
 -- `scripts/minimal_init.lua` prepends `getcwd()`), so the wrong directory

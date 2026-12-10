@@ -25,10 +25,10 @@ nvim --headless -u scripts/minimal_init.lua -l scripts/genhelp.lua
 
 Verify with `git status --porcelain -- doc/` rather than a diff.
 
-This tree holds `.txt`, so the Markdown reflow hook does not touch it and a hand
-edit survives the write to die silently at the next run.
-`.claude/hooks/block-generated.sh` refuses the write instead. The
-**`generated-output` skill** holds the rest.
+A hand edit here survives the write only to die silently at the next run.
+The dotfiles repository's `nvim-docs` hk step, which CI runs, fails on a
+tree that differs from what the generator makes of the source, and
+`scripts/check-nvim-docs --fix` regenerates it.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->
 

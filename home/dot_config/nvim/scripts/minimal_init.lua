@@ -97,7 +97,8 @@ keep[#keep + 1] = minitest
 -- elsewhere in the repo as a call on an undefined field
 vim.o.runtimepath = table.concat(keep, ",")
 
--- `.husky/pre-commit` starts this suite inside git's hook environment, and
+-- A Git hook that runs this suite, as nvim-config's pre-commit hook did,
+-- starts it inside git's hook environment, and
 -- a pathspec commit (`git commit -- <path>`) exports an absolute
 -- `GIT_INDEX_FILE` there. Every git process the suite spawned inherited
 -- it, so the fixture repositories under `vim.fn.tempname()`, and the

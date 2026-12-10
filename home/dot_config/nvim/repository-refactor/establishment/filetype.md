@@ -79,7 +79,7 @@ overlooked.
 `filetype.config`, the real dispatcher, rather than calling a module directly,
 so a module that declares the right options but is unreachable from `M.modmap`
 still fails. Whether `colorcolumn=51,73` lands where git's limits actually are
-is not something a headless run can see, and `.claude/CLAUDE.md` records it
-among the behaviours no gate covers.
+is not something a headless run can see, and `AGENTS.md` records it among the
+behaviours no gate covers.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

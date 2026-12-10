@@ -27,7 +27,7 @@ not. Nothing here takes effect in a running Neovim until that changes, which
 means an edit cannot be confirmed by trying the snippet: check the JSON against
 the manifest instead.
 
-The **`specs` skill** holds what elision is and the single place it survives
-lazy.nvim's merge.
+`lua/plugin.lua` holds what elision is: a spec whose plugin is listed there
+gets `cond = false`.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

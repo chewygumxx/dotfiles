@@ -32,8 +32,8 @@ nvim --headless -u scripts/minimal_init.lua -l scripts/gendoc.lua
 
 Verify with `git status --porcelain -- docs/` rather than a diff.
 
-`.claude/hooks/block-generated.sh` refuses the write outright, and the Markdown
-reflow hook would corrupt a page here besides. The **`generated-output` skill**
-holds the rest.
+The dotfiles repository's `nvim-docs` hk step, which CI runs, fails on a
+tree that differs from what the generator makes of the source, and
+`scripts/check-nvim-docs --fix` regenerates it.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

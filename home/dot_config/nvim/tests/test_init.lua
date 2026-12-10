@@ -176,7 +176,7 @@ end)
 
 describe("scripts/minimal_init.lua", function()
     it("clears the repository-local git variables a hook exports", function()
-        -- `.husky/pre-commit` starts the suite inside git's hook environment.
+        -- A Git hook that runs the suite starts it inside git's environment.
         -- `git commit -- <path>` exports an absolute `GIT_INDEX_FILE` there,
         -- which sent every fixture repository's writes, and those of the
         -- modules under test, to the committing repository's index. A second
