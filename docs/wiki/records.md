@@ -56,6 +56,14 @@ than one consumer needs.
 - [Design](../spec/2026-11-18_environment-variable-registry-design.md)
 - [Implementation plan](../plan/2026-11-18_environment-variable-registry.md)
 
+## Neovim Configuration
+
+`chewygumxx/nvim-config`, brought back as chezmoi source state under
+`home/dot_config/nvim`.
+
+- [Reintegration design](../spec/2026-12-10_nvim-config-reintegration-design.md)
+- [Reintegration plan](../plan/2026-12-10_nvim-config-reintegration.md)
+
 ## Repository Tooling
 
 How the repository is checked, built and worked on.
