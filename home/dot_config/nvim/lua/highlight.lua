@@ -37,8 +37,9 @@ local hlgroup_defs = {
 
     --
     -- The three parts of `util.statusline`'s repository notation, ie.
-    -- `~chewygumxx/nvim-config.git:main:/lua/highlight.lua`. The branch is
-    -- the part that changes under you, so it is the one emphasised.
+    -- `~chewygumxx/dotfiles.git:main:/home/dot_config/nvim/lua/highlight.lua`.
+    -- The branch is the part that changes under you, so it is the one
+    -- emphasised.
     --
     -- Foreground only, deliberately: each is drawn over whichever group the
     -- window's statusline already had, `StatusLine` or `StatusLineNC`, and

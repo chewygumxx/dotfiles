@@ -10,7 +10,7 @@
 ; Tree-sitter query for https://github.com/stsewd/tree-sitter-comment
 ;
 ; Header
-; ~chewygumxx/nvim-config.git
+; ~chewygumxx/dotfiles.git
 ("text" @comment.header.repo.owner
   "text" @comment.header.repo.solidus
   "text" @comment.header.repo.name

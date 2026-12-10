@@ -16,7 +16,7 @@
 -- repository notation this config writes into its own file headers (see
 -- `util.header`):
 --
---   ~chewygumxx/nvim-config.git:bufferline-git:/lua/util/statusline.lua
+--   ~chewygumxx/dotfiles.git:main:/home/dot_config/nvim/lua/util/statusline.lua
 --
 -- The path's tail alone is ambiguous across checkouts and worktrees of one
 -- project; the slug and branch disambiguate them.
