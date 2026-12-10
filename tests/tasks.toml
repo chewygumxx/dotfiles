@@ -10,8 +10,9 @@
 #
 
 #
-# The map of the single-file tests, and of the chezmoi checks in
-# .github/scripts/: see tests/AGENTS.md.
+# The map of the single-file tests, of the chezmoi checks in
+# .github/scripts/, and of the Neovim configuration's own suite: see
+# tests/AGENTS.md.
 #
 
 ["test:environment"]
@@ -47,3 +48,13 @@ tags        = [
     "covers:docs/spec",
 ]
 run         = "bun test ./tests/docs.test.mts"
+
+["test:nvim"]
+description = "Test the Neovim configuration with its mini.test suite"
+tags        = [
+    "test",
+    "covers:home/dot_config/nvim",
+    "covers:scripts/nvim-deps",
+    "covers:scripts/test-nvim",
+]
+run         = "scripts/test-nvim"
