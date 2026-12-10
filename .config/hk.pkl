@@ -57,7 +57,7 @@ local lua: Config.Step = new {
 
 local zsh: Config.Step = new {
     glob = "home/dot_config/zsh/**"
-    exclude = List("**/.chezmoiignore", "**/.shuck.toml", "**/*.tmpl")
+    exclude = List("**/.chezmoiignore", "**/.shuck.toml", "**/*.tmpl", "**/*.md")
     check = """
         status=0
         for file in {{files}}; do
