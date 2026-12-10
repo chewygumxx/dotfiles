@@ -1,0 +1,24 @@
+{
+    "name": "@chewygumxx/skill-configuring-code-environment",
+    "version": "0.0.1",
+    "private": true,
+    "description": "Configures environment variables for the Claude Code CLI (`claude`). Use when setting variables or debugging overrides for authentication, providers, models, limits, proxies, or telemetry.",
+    "keywords": [
+        "agent-skills"
+    ],
+    "homepage": "https://github.com/chewygumxx/agentic-library/blob/main/skills/configuring-code-environment/SKILL.md",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/chewygumxx/agentic-library.git",
+        "directory": "skills/configuring-code-environment"
+    },
+    "license": "GPL-3.0-only",
+    "files": [
+        "SKILL.md",
+        "references"
+    ],
+    "scripts": {
+        "prepack": "cp ../../LICENSE LICENSE",
+        "postpack": "rm LICENSE"
+    }
+}
