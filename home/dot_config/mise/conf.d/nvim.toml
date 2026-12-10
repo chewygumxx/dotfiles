@@ -1,0 +1,83 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://mise.jdx.dev/schema/mise.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/mise/conf.d/nvim.toml
+#
+#
+
+#
+# Neovim's toolchain: the language servers, linters, formatters and debug
+# adapters its configuration starts, which mason would otherwise fetch.
+# Termux has no toolchain for mason, so there this is the only route to
+# them. Neovim itself comes from the host's package manager.
+#
+# Where the repository's checks pin the same tool, as hk-config does tombi,
+# shellcheck, shfmt and yamllint, this file uses the same key and version,
+# so the editor and the checks agree.
+#
+
+# One release holds luafmt and emmylua_check, and a [tools] key is unique,
+# so each comes through an alias. `matching` picks its asset, and only
+# works on the [tools] entry.
+[tool_alias.luafmt]
+backend = "github:EmmyLuaLs/emmylua-analyzer-rust"
+
+[tool_alias.emmylua_check]
+backend = "github:EmmyLuaLs/emmylua-analyzer-rust"
+
+[tools]
+# Lua. luafmt formats and selene lints; emmylua_check is nvim-lint's second
+# opinion. selene comes through aqua, whose registry entry makes its
+# binary executable.
+"aqua:LuaLS/lua-language-server" = "3.19.1"
+"aqua:Kampfkarren/selene"        = "0.31.0"
+luafmt                           = { version = "0.25.1", matching = "luafmt" }
+emmylua_check                    = { version = "0.25.1", matching = "emmylua_check" }
+
+# TOML, JSON and YAML
+tombi                              = "1.11.3"
+"npm:vscode-langservers-extracted" = "4.10.0"  # jsonls
+"npm:yaml-language-server"         = "1.24.0"  # yamlls
+"npm:jsonlint"                     = "1.6.3"
+yamllint                           = "1.38.0"
+
+# Markdown: remark_ls lints, marksman follows links across files, and
+# markdown_oxide answers the note-taking queries.
+"npm:remark-language-server"        = "3.0.0"
+"github:artempyanykh/marksman"      = "2026-02-08"
+"github:Feel-ix-343/markdown-oxide" = "0.25.12"
+"npm:markdownlint-cli2"             = "0.23.3"
+
+# Tree-sitter queries
+"github:ribru17/ts_query_ls" = "3.16.0"
+
+# Shell. bashls owns bash and sh; shuck is lsp/shuck.lua's server for zsh.
+"npm:bash-language-server" = "5.8.1"
+shellcheck                 = "0.11.0"
+shfmt                      = "3.14.1"
+"github:ewhauser/shuck"    = "0.2.7"
+
+# Python. ruff lints and formats.
+"aqua:astral-sh/ruff" = "0.16.9"
+"npm:pyright"         = "1.1.414"
+
+# SQL. The nvim-lint and conform specs pin the dialect to sqlite.
+"github:sqls-server/sqls" = "0.2.48"
+"pipx:sqlfluff"           = "4.3.0"
+
+# TypeScript and JavaScript. biome stands in for eslint and prettier where
+# a project configures neither; lua/util/biome.lua decides.
+"npm:@vtsls/language-server" = "0.3.0"
+"npm:eslint"                 = "10.11.0"
+"npm:@biomejs/biome"         = "2.5.14"
+
+# Debug adapters, for lua/spec/nvim-dap.lua. Lua's runs inside Neovim.
+"pipx:debugpy"            = "1.8.22"
+"github:vadimcn/codelldb" = "1.12.3"
+
+# The symbol index for filetypes no language server covers.
+"github:universal-ctags/ctags" = "6.2.1"
