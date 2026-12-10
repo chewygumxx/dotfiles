@@ -15,13 +15,6 @@
       "version": "0.6.0",
       "computedHash": "1be45152897fbbf3835d2bbf7c0ec18fb2ccfc9269fa5b5ff3f60991f5f63497"
     },
-    "managing-dotfiles-with-chezmoi": {
-      "source": "chewygumxx/agentic-library",
-      "commit": "48bcf28f7295b55d25788cd9c2cd75d16c2cb066",
-      "sourceType": "github",
-      "skillPath": "skills/managing-dotfiles-with-chezmoi/SKILL.md",
-      "computedHash": "dcb0b5314787b7089b9dab9c1340309750b57032a73ba10ad434de8b3387bd81"
-    },
     "overlaying-shared-configs": {
       "source": "@chewygumxx/compose-config",
       "sourceType": "node_modules",

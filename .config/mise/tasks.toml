@@ -39,4 +39,4 @@ alias   = [ "exec-ci", "exec-gh-act", "exec-gh-actions" ]
 
 [test]
 extends = "cgxx:test"
-run     = [ ".github/scripts/check-environment", ".github/scripts/check-chezmoi" ]
+run     = [ ".github/scripts/check-environment", ".github/scripts/check-chezmoi", "bun test ./tests/" ]

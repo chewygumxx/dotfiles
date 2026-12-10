@@ -14,6 +14,7 @@
 // see. Files are globs; dependencies and binaries, regular expressions.
 {
     "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+    "entry": ["tests/**/*.test.mts"],
     "ignore": ["home/**", "root/**"],
     "ignoreDependencies": [
         // The shared configurations, named by path in the hk steps or the
