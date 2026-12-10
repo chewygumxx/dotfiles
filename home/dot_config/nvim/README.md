@@ -60,6 +60,13 @@ the word list `zg` adds to, goes to this checkout rather than to chezmoi's copy:
 `lua/util/checkout_dir.lua.tmpl` renders the source directory on deployment,
 and `util.checkout` reads it. Commit what `:Lazy update` or `zg` changes.
 
+A host whose `~/.config/nvim` is still a clone of nvim-config, as the old
+external left it, has it retired by the dotfiles repository's
+`home/.chezmoiscripts/run_before_retire-nvim-checkout` before an apply. It fails
+the apply while the clone holds an uncommitted change, an untracked file, a
+stash or a commit on no remote, and otherwise deletes its tracked files and
+`.git`; the next apply prunes the rest.
+
 ## Layout
 
 ```
@@ -95,7 +102,11 @@ colourscheme and Tree-sitter set.
 
 The dotfiles repository runs them, from its root, through mise and hk. The
 pre-commit hook lints the staged files; the whole-configuration checks and the
-tests are left to CI, which runs `mise run check --all`.
+tests are left to CI, which runs `mise run check --all`. The scripts named
+below are the repository's, in its root `scripts/`, not this directory's.
+Before the type check, the docs check and the tests, its `scripts/nvim-deps`
+clones the mini.test and lazy.nvim this configuration pins into Neovim's data
+directory, when either is absent, so the first run needs the network.
 
 | What                       | Command                                   |
 | -------------------------- | ----------------------------------------- |

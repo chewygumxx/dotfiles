@@ -1,6 +1,6 @@
 ---
 ctime: 2026-09-27
-mtime: 2026-10-05
+mtime: 2026-12-10
 spdx: GPL-3.0-only
 title: Shared helper modules
 paths:
@@ -58,7 +58,10 @@ it.
 
 The editor's live diagnostics are not the gate. A cold or mid-indexing LuaLS
 reports spurious `undefined-global` on `vim` and `undefined-doc-name` on real
-types; confirm against the repo-wide run before acting.
+types; confirm against the repo-wide run before acting. That run is not always
+steady either: it inferred a local read from `vim.bo.formatexpr` on some runs
+and reported `no-unknown` on others, until a `---@type` settled it. Type a local
+read from an option outright.
 
 `lua/util/spec.lua` is superseded by `lua/plugin.lua`'s import groups and
 required by nothing. Do not build on it.
