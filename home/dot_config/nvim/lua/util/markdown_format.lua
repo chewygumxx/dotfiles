@@ -175,6 +175,8 @@ end
 ---@param last  integer 1-indexed, inclusive
 ---@return nil
 local internal = function(first, last)
+    -- Typed outright: LuaLS infers it on some runs and not others
+    ---@type string
     local saved       = vim.bo.formatexpr
     vim.bo.formatexpr = ""
     local ok, err     = pcall(
