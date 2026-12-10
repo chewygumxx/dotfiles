@@ -185,7 +185,7 @@ function M.set_lang_from_shebang(
   match: table<integer,TSNode[]>,
   _pattern: integer,
   source: (string|integer),
-  predicate: any[],
+  predicate: (string,integer,string?),
   metadata: vim.treesitter.query.TSMetadata {
     range = Range?,
     offset = Range4?,
@@ -197,6 +197,8 @@ function M.set_lang_from_shebang(
 ) ->  nil
 ```
 @param `source` - Buffer number, or source text
+
+@param `predicate` - `{ "set-lang-from-shebang!", id, default }`
 
 
 

@@ -319,7 +319,7 @@ end
 ---@param match     table<integer, TSNode[]>
 ---@param _pattern  integer
 ---@param source    integer | string                Buffer number, or source text
----@param predicate any[]
+---@param predicate [string, integer, string?]      `{ "set-lang-from-shebang!", id, default }`
 ---@param metadata  vim.treesitter.query.TSMetadata
 ---@return nil
 M.set_lang_from_shebang = function(match, _pattern, source, predicate, metadata)
