@@ -38,6 +38,12 @@ than one consumer needs.
 - [Design](../spec/2026-11-18_environment-variable-registry-design.md)
 - [Implementation plan](../plan/2026-11-18_environment-variable-registry.md)
 
+## Repository Tooling
+
+How the repository is checked, built and worked on.
+
+- [Shared config alignment](../report/2026-12-10_shared-config-alignment.md)
+
 ## Yazi Plugins
 
 - [Conversation with ChatGPT on the plugin spec](../note/2026-11-06_chatgpt-conversation-yazi-plugin-spec-refactor.md)
@@ -91,6 +97,12 @@ than one consumer needs.
 
 - [Design](../spec/2026-11-18_environment-variable-registry-design.md)
 - [Implementation plan](../plan/2026-11-18_environment-variable-registry.md)
+
+## Repository Tooling
+
+How the repository is checked, built and worked on.
+
+- [Shared config alignment](../report/2026-12-10_shared-config-alignment.md)
 
 ## Yazi Plugins
 
