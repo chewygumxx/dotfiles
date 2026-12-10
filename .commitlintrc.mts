@@ -91,6 +91,11 @@ const scopes = [
         description: "Data-aware shell",
     },
     {
+        name: "nvim",
+        fullName: "Neovim",
+        description: "Text Editor",
+    },
+    {
         name: "ssh",
         fullName: "OpenSSH",
         description: "Cryptographic Network Protocol",
