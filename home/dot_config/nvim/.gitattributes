@@ -29,10 +29,11 @@
 # Spell
 # ---------------------
 
-# The compiled dictionary is 1.4 MB of binary, so it lives in Git LFS; the
-# `.husky/` LFS hooks exist for it. The `.add` word list beside it is plain
-# text on purpose, so a new word shows up as a readable diff. Neither can
-# carry a header: a `#` line in the `.add` is legal but is rewritten by
-# nothing that understands it, and the `.spl` is opaque.
-spell/*.spl filter=lfs diff=lfs merge=lfs -text -sync-header-metadata
+# The compiled dictionary is 1.4 MB of binary, stored as it is: it lived in
+# Git LFS in chewygumxx/nvim-config, and came here as a plain blob. The
+# `.add` word list beside it is plain text on purpose, so a new word shows
+# up as a readable diff. Neither can carry a header: a `#` line in the
+# `.add` is legal but is rewritten by nothing that understands it, and the
+# `.spl` is opaque.
+spell/*.spl binary -sync-header-metadata
 spell/*.add -sync-header-metadata
