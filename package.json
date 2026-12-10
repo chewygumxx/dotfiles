@@ -13,7 +13,6 @@
     "license": "GPL-3.0-only",
     "scripts": {
         "check": "mise run check --all",
-        "commit": "git-cz",
         "prepare": "! command -v mise > /dev/null || mise run --quiet skills"
     },
     "config": {
@@ -22,39 +21,11 @@
         }
     },
     "devDependencies": {
-        "@biomejs/biome": "2.6.10",
-        "@chewygumxx/biome-config": "^1.4.0",
-        "@chewygumxx/commitlint-config": "^1.4.0",
-        "@chewygumxx/compose-config": "0.1.0",
-        "@chewygumxx/cspell-config": "^1.1.1",
-        "@chewygumxx/editorconfig-checker-config": "^1.1.0",
-        "@chewygumxx/hk-config": "0.6.0",
-        "@chewygumxx/jactionlint-config": "0.1.0",
-        "@chewygumxx/markdownlint-cli2-config": "^1.1.0",
-        "@chewygumxx/mise-tasks-config": "0.5.0",
-        "@chewygumxx/prettier-config": "^1.0.1",
-        "@chewygumxx/remark-preset": "^1.1.0",
-        "@chewygumxx/secretlint-rule-preset": "^1.0.2",
-        "@chewygumxx/shellcheck-config": "^1.1.0",
-        "@chewygumxx/tombi-config": "0.0.2",
-        "@chewygumxx/tsconfig": "^1.0.1",
-        "@chewygumxx/worktrunk-config": "0.2.0",
-        "@chewygumxx/yamllint-config": "^1.0.1",
-        "@commitlint/cli": "^21.3.0",
-        "@commitlint/config-conventional": "^21.3.0",
-        "@types/bun": "^1.4.5",
-        "commitizen": "^6.0.0",
-        "cspell": "^10.7.0",
-        "cz-git": "^1.14.1",
-        "knip": "^6.53.0",
-        "markdownlint-cli2": "^0.24.2",
-        "prettier": "^3.10.2",
-        "remark-cli": "^12.0.1",
-        "secretlint": "^14.1.0",
-        "skills": "^1.10.1",
-        "sort-package-json": "^4.1.0",
-        "sync-header-metadata": "^2.4.3",
-        "typescript": "^7.0.2"
+        "@chewygumxx/agentic-library": "0.2.1",
+        "@chewygumxx/build-config": "0.3.1",
+        "@chewygumxx/common-config": "0.3.0",
+        "@chewygumxx/doc-config": "0.1.0",
+        "@chewygumxx/validate-config": "0.2.1"
     },
     "devEngines": {
         "runtime": {
