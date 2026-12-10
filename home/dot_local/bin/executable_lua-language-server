@@ -18,14 +18,13 @@ set -e
 # with no $VIMRUNTIME. A Neovim configuration's `.luarc.json` names
 # "$VIMRUNTIME/lua" in `workspace.library`; LuaLS expands that to nothing,
 # loads no Neovim runtime meta, and then reports every `vim.*` symbol as
-# undefined. In ~chewygumxx/nvim-config.git that is 3179 Warnings across 107
-# files, none of them real. The editor's own server never shows it, being a
+# undefined. In the Neovim configuration, then ~chewygumxx/nvim-config.git,
+# that was 3179 Warnings across 107 files, none of them real. The editor's own server never shows it, being a
 # child of `nvim` and so inheriting the variable, which is exactly what makes
 # the two disagree and the editor look correct.
 #
 # Probed from `nvim` rather than pinned, so a Neovim upgrade needs no edit
-# here, and derived the same way `.husky/pre-commit` and the `LuaCATS` CI job
-# in ~chewygumxx/nvim-config.git derive it.
+# here, and derived the same way scripts/check-nvim-types derives it.
 if [ -z "${VIMRUNTIME:-}" ]; then
     VIMRUNTIME=$(nvim --headless --clean \
         -c 'lua io.stdout:write(vim.env.VIMRUNTIME or "")' \
