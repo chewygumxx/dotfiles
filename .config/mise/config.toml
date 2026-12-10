@@ -20,11 +20,9 @@
 #
 
 [tools]
-bun  = "1.4.5"
-node = "24"
-npm  = "latest"
-gh   = "2.104.0"
-jq   = "1.8.2"
+bun = "1.4.5"
+gh  = "2.104.0"
+jq  = "1.8.2"
 
 # Local secrets tooling
 "aqua:getsops/sops"    = "3.13.3"
