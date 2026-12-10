@@ -3,7 +3,7 @@
 
 //
 //
-// ~chewygumxx/agentic-library.git
+// ~chewygumxx/dotfiles.git
 // ::: :/tests/coordinating-agents/job-stopped.test.mts
 //
 //

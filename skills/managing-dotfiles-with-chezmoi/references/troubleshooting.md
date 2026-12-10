@@ -1,6 +1,6 @@
 <!--
    -
-   - ~chewygumxx/agentic-library.git
+   - ~chewygumxx/dotfiles.git
    - ::: :/skills/managing-dotfiles-with-chezmoi/references/troubleshooting.md
    -
    -->

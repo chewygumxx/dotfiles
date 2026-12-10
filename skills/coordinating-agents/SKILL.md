@@ -17,7 +17,7 @@ license: GPL-3.0-only
 
 <!--
    -
-   - ~chewygumxx/agentic-library.git
+   - ~chewygumxx/dotfiles.git
    - ::: :/skills/coordinating-agents/SKILL.md
    -
    -->

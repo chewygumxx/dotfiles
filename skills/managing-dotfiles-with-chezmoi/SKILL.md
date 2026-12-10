@@ -13,7 +13,7 @@ license: GPL-3.0-only
 
 <!--
    -
-   - ~chewygumxx/agentic-library.git
+   - ~chewygumxx/dotfiles.git
    - ::: :/skills/managing-dotfiles-with-chezmoi/SKILL.md
    -
    -->

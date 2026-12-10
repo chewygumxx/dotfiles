@@ -8,7 +8,7 @@ description: >-
 
 <!--
    -
-   - ~chewygumxx/agentic-library.git
+   - ~chewygumxx/dotfiles.git
    - ::: :/skills/coordinating-agents/references/herdr.md
    -
    -->

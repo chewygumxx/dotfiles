@@ -1,6 +1,6 @@
 <!--
    -
-   - ~chewygumxx/agentic-library.git
+   - ~chewygumxx/dotfiles.git
    - ::: :/skills/configuring-code-environment/references/authentication-routing.md
    -
    -->
