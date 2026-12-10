@@ -1,11 +1,11 @@
 ---
 ctime: 2026-09-26
-mtime: 2026-10-05
+mtime: 2026-12-10
 spdx: GPL-3.0-only
-title: nvim-config
+title: Neovim configuration
 description: >-
-  A standalone Neovim configuration, plugin-managed by lazy.nvim, gated by a
-  mini.test suite and a repo-wide LuaLS typecheck.
+  The Neovim configuration chezmoi deploys to ~/.config/nvim, plugin-managed
+  by lazy.nvim, checked by a mini.test suite and a LuaLS typecheck.
 tags:
   - nvim
   - lua
@@ -19,39 +19,46 @@ tags:
    -
    -->
 
-# nvim-config
+# Neovim configuration
 
-A standalone Neovim configuration. It is its own repository rather than a
-directory inside a dotfiles tree: it has its own git history, its own commitlint
-and CI setup, and no chezmoi involvement.
+The Neovim configuration chezmoi deploys to `~/.config/nvim`. It was the
+repository `chewygumxx/nvim-config` until 2026-12-10, when it came back into the
+dotfiles with its history; its commits carry an `Imported-from` trailer naming
+their id there.
 
 Plugins are managed by [lazy.nvim](https://lazy.folke.io), language servers by
 Neovim's native `vim.lsp.config`, and every tool version by
 [mise](https://mise.jdx.dev). The test suite is
-[mini.test](https://github.com/nvim-mini/mini.test), currently 831 cases.
+[mini.test](https://github.com/nvim-mini/mini.test), currently 848 cases.
 
 ## Requirements
 
-- **Neovim 0.12.5 or later.** `mise.toml` pins the exact release CI runs, and
-  the configuration uses 0.11+ APIs throughout (`vim.lsp.config`,
-  `vim.lsp.enable`).
+- **Neovim 0.12.5 or later.** The dotfiles repository's `.config/mise/` pins
+  the exact release the tests run on, and the configuration uses 0.11+ APIs
+  throughout (`vim.lsp.config`, `vim.lsp.enable`). On a host, Neovim comes from
+  the package manager.
 - **git**, for the plugin manager, the statusline's repository notation, and the
   WIP snapshot feature.
-- **`mise`**, for everything else. One command installs every tool this
-  repository names:
+- **`mise`**, for the editor toolchain mason would otherwise fetch: language
+  servers, linters, formatters, debug adapters and `universal-ctags`, pinned in
+  the global configuration's `conf.d/nvim.toml`. Termux is why: `lua/plugin.lua`
+  switches the whole mason trio off there, because Termux has no toolchain for
+  it, so `mise` is that platform's only supported route to the same binaries.
 
-```sh
-mise install
-```
+## Deployment
 
-That covers two different sets in one file, deliberately. The first is the gates
-(`luafmt`, `selene`, `tombi`, `ts_query_ls`, `lua-language-server`, Neovim
-itself, and `bun`, which installs prettier and commitlint). The second
-is the editor toolchain mason would otherwise fetch: language servers, linters,
-formatters, debug adapters and `universal-ctags`. The editor half is listed for
-a specific reason, which is Termux: `lua/plugin.lua` switches the whole mason
-trio off there, because Termux has no toolchain for it, so `mise` is that
-platform's only supported route to the same binaries.
+chezmoi copies what Neovim reads into `~/.config/nvim`: `init.lua`, `lua/`,
+`lsp/`, `queries/`, `snippets/`, `spell/`, `doc/` and `lazy-lock.json`.
+`.chezmoiignore` keeps the rest here, and `.chezmoiremove` prunes from the host
+whatever the source no longer has, since a stale server in `lsp/` or spec in
+`lua/spec/` would still load. Every name here is its deployed name, never a
+chezmoi prefix, so this directory is itself a working configuration that the
+tests and tools run in.
+
+What the configuration writes at run time and tracks, lazy.nvim's lockfile and
+the word list `zg` adds to, goes to this checkout rather than to chezmoi's copy:
+`lua/util/checkout_dir.lua.tmpl` renders the source directory on deployment,
+and `util.checkout` reads it. Commit what `:Lazy update` or `zg` changes.
 
 ## Layout
 
@@ -74,9 +81,8 @@ tests/                   The mini.test suite, one file per module under test
 scripts/                 Headless entry points: test runner, typecheck sweeps
 docs/                    Generated LuaCATS reference; never edited by hand
 doc/                     Generated :help and its tags; never edited by hand
-spell/                   Compiled spell file
-repository-refactor/     Refactor designs, until the documentation layout settles
-.claude/                 Agent tooling: hooks, skills, rules, long-form reference
+spell/                   Compiled spell file, and the word list zg adds to
+repository-refactor/     Notes by subject, until the documentation layout settles
 ```
 
 `init.lua` loads those modules in a deliberate order, documented inline there:
@@ -87,51 +93,40 @@ colourscheme and Tree-sitter set.
 
 ## Checks
 
-Every gate below runs from the repository root. `.husky/pre-commit` runs the
-formatters and linters over staged files, then the Lua typecheck and the test
-suite over the whole repository regardless of what was staged. Annotation
-coverage and the generated documentation are checked by CI only, and the
-commitlint config's typecheck by neither.
+The dotfiles repository runs them, from its root, through mise and hk. The
+pre-commit hook lints the staged files; the whole-configuration checks and the
+tests are left to CI, which runs `mise run check --all`.
 
-| What                | Command                                                                      |
-| ------------------- | ---------------------------------------------------------------------------- |
-| Lua format          | `luafmt --check --verify <file>.lua`                                         |
-| Lua lint            | `selene <file>.lua`                                                          |
-| TOML                | `tombi format --check --offline && tombi lint --error-on-warnings --offline` |
-| JSON, YAML          | `bunx prettier --check <files>`                                              |
-| Query format        | `ts_query_ls format --check queries`                                         |
-| Query lint          | `ts_query_ls lint queries`                                                   |
-| Lua typecheck       | `lua-language-server --check=. --checklevel=Warning`                         |
-| Tests               | `nvim --headless -u scripts/minimal_init.lua -l scripts/minitest.lua`        |
-| Commitlint config   | `bun run typecheck`                                                          |
-| Annotation coverage | `nvim --headless -u scripts/minimal_init.lua -l scripts/luals_untyped.lua`   |
-| Generated docs      | `nvim --headless -u scripts/minimal_init.lua -l scripts/gendoc.lua`          |
-| Generated help      | `nvim --headless -u scripts/minimal_init.lua -l scripts/genhelp.lua`         |
+| What                       | Command                                   |
+| -------------------------- | ----------------------------------------- |
+| luafmt and selene          | `mise run lint --step nvim`               |
+| Query format and lint      | `mise run lint --step nvim-queries`       |
+| Typecheck and annotations  | `mise run lint --all --step nvim-types`   |
+| Generated docs and help    | `mise run lint --all --step nvim-docs`    |
+| Regenerate docs and help   | `mise run format --all --step nvim-docs`  |
+| Tests                      | `mise run test:nvim`                      |
 
-The typecheck needs `VIMRUNTIME` exported, so that `$VIMRUNTIME/lua` in
-`.luarc.json`'s `workspace.library` resolves. Neither the hook nor CI trusts its
-exit code, which some releases leave at zero with problems found; both read its
-`no problems found` summary line instead.
+The typecheck, `scripts/check-nvim-types`, exports `VIMRUNTIME`, so that
+`$VIMRUNTIME/lua` in `.luarc.json`'s `workspace.library` resolves, and reads
+LuaLS's `no problems found` summary line rather than its exit code, which some
+releases leave at zero with problems found.
 
-Query formatting is owned by the tool, not by you: drop the `--check` and it
-rewrites `queries/`, which is what `.husky/pre-commit` does. One write pass does
-not converge, so the hook runs it twice and then asserts with `--check`. Note it
+Query formatting is owned by the tool, not by you: the step's fix rewrites
+`queries/`, and runs twice, since one write pass does not converge. Note it
 indents at two spaces and offers no way to change that, which is why
 `.editorconfig` has a `[*.scm]` block.
 
-The last two rows regenerate rather than check. Nothing under `docs/` or `doc/`
-is written by hand; CI regenerates each and then fails if
-`git status --porcelain` reports anything against it, so a stale page cannot
-survive a pull request. Run the docs one after changing any annotation under
-`lua/`, `lsp/` or `init.lua`, and the help one after changing a mapping, a user
-command, an option, an autocommand or a plugin spec's `keys`.
+Nothing under `docs/` or `doc/` is written by hand. `scripts/check-nvim-docs`
+regenerates both in a copy of this directory and fails if either differs, so a
+stale page cannot survive a pull request. Regenerate after changing any
+annotation under `lua/`, `lsp/` or `init.lua`, a mapping, a user command, an
+option, an autocommand or a plugin spec's `keys`.
 
 To run part of the suite, set `MINITEST_PATTERN` to a Lua pattern matching the
 case descriptions you want:
 
 ```sh
-MINITEST_PATTERN='util%.header' \
-    nvim --headless -u scripts/minimal_init.lua -l scripts/minitest.lua
+MINITEST_PATTERN='util%.header' mise run test:nvim
 ```
 
 One sweep exists that no gate runs, because it is for reading rather than
@@ -167,8 +162,8 @@ git restore --source=refs/wip/main -- lua/util/wip.lua
 
 **Repository-aware statusline.** The leading `%f` of Neovim's default statusline
 is replaced with the same notation this repository writes into its file headers,
-ie. `~chewygumxx/nvim-config.git:main:/lua/util/statusline.lua`, coloured a part
-at a time. A path's tail alone is ambiguous across checkouts and worktrees of
+ie. `~chewygumxx/dotfiles.git:main:/home/dot_config/nvim/lua/util/statusline.lua`,
+coloured a part at a time. A path's tail alone is ambiguous across checkouts and worktrees of
 one project; the slug and branch disambiguate them. Nothing in the render path
 calls git.
 
@@ -197,31 +192,18 @@ step with the document.
 
 ## Contributing
 
-Commits are [Conventional Commits](https://www.conventionalcommits.org),
-enforced by commitlint through husky. Scopes come from a fixed list in
-`.commitlintrc.mts` (`hl`, `opt`, `ft`, `key`, `ucmd`, `acmd`, `lsp`, `spec`,
-`util`, `asset`, `claude`), and the whole `type(scope): Subject` header is
-capped at 50 characters, so subjects stay short. `bun run commit` walks through
-it interactively.
+Commits follow the dotfiles repository's rules, in its `AGENTS.md`: Conventional
+Commits with the `nvim` scope, headers within 50 characters, and
+`mise run commit` to compose one. The scopes of nvim-config's own history,
+`hl`, `opt`, `ft`, `key`, `ucmd`, `acmd`, `lsp`, `spec`, `util` and `asset`,
+are not accepted for new commits.
 
-`.claude/CLAUDE.md` holds only the repository-wide conventions, and a table
+[`AGENTS.md`](./AGENTS.md) holds this configuration's conventions, and a table
 saying where the reasoning for each subsystem lives. Start there before changing
-anything structural. `.claude/rules/` holds conventions specific to a directory,
-loaded on a read of a file there, and `.claude/skills/` holds the per-subsystem
-reasoning that only matters when you are in that subsystem.
-
-`.claude/settings.json` wires six hooks that run if you work here through Claude
-Code, and they are worth knowing about before one surprises you: writes into
-`doc/` and `docs/` are refused because both are regenerated wholesale, a commit
-is refused while any gate binary is missing from `PATH`, every file
-`.husky/pre-commit` would gate is format-checked and linted at write time, the
-one test file covering it runs straight after, a reminder fires when a change
-makes the generated `:help` stale, and whole-file reads of the wordlists and the
-compiled spell file are refused in favour of `head` or `wc`. None of them
-affects a normal editor session.
+anything structural.
 
 ## Licence
 
-GPL-3.0-only. See [LICENSE](./LICENSE).
+GPL-3.0-only, as the rest of the repository. See its `LICENSE`.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->
