@@ -14,6 +14,11 @@ import { defineConfig } from "@chewygumxx/commitlint-config";
 // are this repository's own.
 const scopes = [
     {
+        name: "agent",
+        fullName: "Agentic",
+        description: "Agent assets eg. instructions, skills, mcp",
+    },
+    {
         name: "btop",
         fullName: "Btop",
         description: "System Resource Monitor",
