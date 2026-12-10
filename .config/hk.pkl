@@ -77,7 +77,7 @@ hooks = (cgxx.hooks) {
     ["check"] {
         steps = (cgxx.lint) {
             ["biome"] = repositoryBiome
-            ["cspell"] = (cgxx.cspell) { exclude = repositoryTools + List("bun.lock", "skills-lock.json", "AGENTS.md") }
+            ["cspell"] = (cgxx.cspell) { exclude = repositoryTools + List("bun.lock", "skills-lock.json") }
             ["editorconfig"] = (cgxx.editorconfig) { exclude = repositoryTools }
             ["emdash"] = (cgxx.emdash) { exclude = proseArchives }
             ["lua"] = lua
