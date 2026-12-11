@@ -24,6 +24,7 @@ local M = {
         "debugloop/telescope-undo.nvim",
         "folke/lazydev.nvim",
         "folke/noice.nvim",
+        "folke/snacks.nvim",
         "jakewvincent/mkdnflow.nvim",
         "kndndrj/nvim-dbee",
         "m4xshen/hardtime.nvim",
