@@ -66,6 +66,10 @@ local M = function(lint)
     -- and otherwise hand it this repository's `.markdownlint-cli2.jsonc`,
     -- from the checkout `util.checkout` names: its `extends` resolves
     -- against the `node_modules` there, which chezmoi does not deploy.
+    -- Either way, where @chewygumxx/markdownlint-cli2-config is installed,
+    -- pass its base options with --config, as hk-config's markdownlint step
+    -- does: they load the custom rules that package ships, which a
+    -- `config.extends` cannot, beneath the project's own options.
     ---@type lint.Linter
     local mdlint         = vim.deepcopy(lint.linters["markdownlint-cli2"])
     local mdlint_markers = {
@@ -81,16 +85,39 @@ local M = function(lint)
         ".markdownlint.mjs",
     }
 
+    --- The base options of @chewygumxx/markdownlint-cli2-config as Node
+    --- resolves it from `dir`, in the nearest `node_modules` at or above
+    --- it, or `nil` where it is not installed.
+    ---@param dir string
+    ---@return string?
+    local function mdlint_base(dir)
+        local base = "node_modules/@chewygumxx/markdownlint-cli2-config"
+            .. "/base.markdownlint-cli2.jsonc"
+        local dirs = vim.iter(vim.fs.parents(dir)):totable()
+        table.insert(dirs, 1, dir)
+        for _, parent in ipairs(dirs) do
+            local path = vim.fs.joinpath(parent, base)
+            if vim.uv.fs_stat(path) then
+                return path
+            end
+        end
+    end
+
     -- nvim-lint resolves a linter given as a function on every run, but
     -- annotates the table as holding only `lint.Linter`
     ---@diagnostic disable-next-line: assign-type-mismatch
     lint.linters["markdownlint-cli2"] = function()
         local root = vim.fs.root(0, mdlint_markers)
         if root then
-            return vim.tbl_extend("force", mdlint, { cwd = root })
+            local base = mdlint_base(root)
+            return vim.tbl_extend("force", mdlint, {
+                cwd  = root,
+                args = base and { "--config", base, "-" } or nil,
+            })
         end
-        local fallback = require("util.checkout").dir()
-            .. "/.markdownlint-cli2.jsonc"
+        local checkout = require("util.checkout").dir()
+        local fallback = mdlint_base(checkout)
+            or checkout .. "/.markdownlint-cli2.jsonc"
         return vim.tbl_extend("force", mdlint, {
             args = { "--config", fallback, "-" },
         })
