@@ -215,7 +215,7 @@ verification results.
   nvim-config alone.
 - **Sources**: [Reintegration design][nvim].
 
-[alignment]: ../report/2026-12-10_shared-config-alignment.md
-[nvim]: ../spec/2026-12-10_nvim-config-reintegration-design.md
+[alignment]: ./../report/2026-12-10_shared-config-alignment.md
+[nvim]: ./../spec/2026-12-10_nvim-config-reintegration-design.md
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

@@ -22,7 +22,7 @@ tags:
 
 The records behind this repository's larger changes: what was researched,
 specified, planned and found. The repository's own description is its
-[README](../README.md).
+[README](./../README.md).
 
 ## Navigation
 

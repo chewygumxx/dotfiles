@@ -20,7 +20,7 @@ tags:
 
 # Questions
 
-[Docs Home](../README.md)
+[Docs Home](./../README.md)
 
 These are questions a reader of this repository asks, answered in a few
 sentences each. An answer here is short on purpose: the page it links
@@ -35,7 +35,7 @@ What goes wrong, and how to tell, is on
 
 In `home/dot_config/nvim/`, which chezmoi deploys to `~/.config/nvim`. It
 was `chewygumxx/nvim-config`, now archived, until it came back with its
-history on 2026-12-10. Its [README](../../home/dot_config/nvim/README.md)
+history on 2026-12-10. Its [README](./../../home/dot_config/nvim/README.md)
 describes it.
 
 ### Why do `:Lazy update` and `zg` change files in the checkout?

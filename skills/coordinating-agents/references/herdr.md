@@ -21,7 +21,7 @@ is not installed; this is how this skill uses it.
 ## Agents and panes
 
 Each agent runs in a pane under a name, given in
-[the roster](../SKILL.md#the-roster). Inside a pane, `$HERDR_PANE_ID`
+[the roster](./../SKILL.md#the-roster). Inside a pane, `$HERDR_PANE_ID`
 names your own, as it was when the pane started: moving the pane
 changes its id, and `herdr agent get` then no longer knows the old one.
 `agent-name.sh` prints your name wherever the pane has gone. An unnamed

@@ -5,7 +5,7 @@
       "source": "@chewygumxx/cspell-config",
       "sourceType": "node_modules",
       "skillPath": "skills/adding-spelling-words/SKILL.md",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "via": "@chewygumxx/validate-config",
       "computedHash": "17c565ba1331dddfb27bab2071e3f34a20df3b0d9011654a38c30e1eb6d75762"
     },
@@ -28,9 +28,9 @@
       "source": "@chewygumxx/hk-config",
       "sourceType": "node_modules",
       "skillPath": "skills/extending-hk-config/SKILL.md",
-      "version": "0.6.1",
+      "version": "0.7.0",
       "via": "@chewygumxx/validate-config",
-      "computedHash": "96ac9e11c07cd9ef987896d572763842a4917b48fad9d538c3a82729e870fd88"
+      "computedHash": "106609ef30db47d739f2e30b49ac64c3c614fa51ddcef5bc1fdb9edacc5880b8"
     },
     "maintaining-bun-repositories": {
       "source": "@chewygumxx/common-config",
@@ -43,7 +43,7 @@
       "source": "@chewygumxx/build-config",
       "sourceType": "node_modules",
       "skillPath": "skills/managing-git-worktrees/SKILL.md",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "computedHash": "7dbc1d31ddc247bff25835ccb8cb361e6e979c7c2ecd85d4a93c3a2d00946a06"
     },
     "managing-worktrunk-worktrees": {
@@ -82,7 +82,7 @@
       "source": "@chewygumxx/vendir-config",
       "sourceType": "node_modules",
       "skillPath": "skills/vendoring-dependency-sources/SKILL.md",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "via": "@chewygumxx/build-config",
       "computedHash": "5cec98d300d079b4b1e453c8bf392c0b52d2580abfeae88f4a85debf7706f449"
     },

@@ -42,11 +42,11 @@ affect the variables consumed by the `claude` process or its children.
 
 Read only the reference needed:
 
-- [Authentication and routing](references/authentication-routing.md)
+- [Authentication and routing](./references/authentication-routing.md)
   for keys, tokens, provider selectors, gateways, and separate accounts.
-- [Models and runtime](references/models-runtime.md) for model aliases,
+- [Models and runtime](./references/models-runtime.md) for model aliases,
   effort, token budgets, compaction, Bash, and MCP timeouts.
-- [Networking and telemetry](references/networking-telemetry.md) for
+- [Networking and telemetry](./references/networking-telemetry.md) for
   proxy/TLS variables, optional traffic, updates, and OpenTelemetry.
 
 ## Place the variables

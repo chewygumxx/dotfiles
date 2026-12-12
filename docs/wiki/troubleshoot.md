@@ -82,7 +82,7 @@ each include
 - **Solution**: Add the expansion to `unstable_aliases` in
   `home/dot_config/nvim/scripts/gendoc.lua`, which writes it by name.
 - **State**: Known Limitation, worked around; reporting it upstream is on
-  the [to-do list](../todo.md).
+  the [to-do list](./../todo.md).
 - **Evidence**: [Reintegration design][nvim-spec], implementation notes.
 
 ### The pre-commit hook runs a step `extraPreCommitSkip` names
@@ -95,7 +95,7 @@ each include
   which restates the hook with hk-config's list written out.
 - **Solution**: The same.
 - **State**: Known Limitation; reporting it to shared-config is on the
-  [to-do list](../todo.md).
+  [to-do list](./../todo.md).
 - **Evidence**: [Reintegration design][nvim-spec], implementation notes.
 
-[nvim-spec]: ../spec/2026-12-10_nvim-config-reintegration-design.md
+[nvim-spec]: ./../spec/2026-12-10_nvim-config-reintegration-design.md
