@@ -93,6 +93,7 @@ local M = function(lint)
     local function mdlint_base(dir)
         local base = "node_modules/@chewygumxx/markdownlint-cli2-config"
             .. "/base.markdownlint-cli2.jsonc"
+        ---@type string[]
         local dirs = vim.iter(vim.fs.parents(dir)):totable()
         table.insert(dirs, 1, dir)
         for _, parent in ipairs(dirs) do
