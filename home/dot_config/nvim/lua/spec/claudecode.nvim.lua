@@ -16,7 +16,6 @@
 local M = {
     "coder/claudecode.nvim",
     lazy = true,
-    dependencies = { "folke/snacks.nvim" },
 
     cmd = {
         "ClaudeCode",
@@ -85,9 +84,9 @@ local M = {
     -- Three decisions; everything else is upstream's default on purpose.
     --
     -- The provider is named rather than left as "auto" because `snacks.nvim`
-    -- is a declared dependency above and loads eagerly, so the discovery
-    -- "auto" performs can only ever reach the same answer, more slowly and
-    -- less visibly.
+    -- is elided in `lua/plugin.lua`, so the discovery "auto" performs can
+    -- only ever fall back to "native", more slowly and less visibly. Naming
+    -- "snacks" would fall back the same way, with a warning besides.
     --
     -- `focus_after_send` departs from the default: a selection sent from a
     -- buffer is almost always followed by reading the reply, and with an
@@ -97,7 +96,7 @@ local M = {
     --
     ---@type PartialClaudeCodeConfig
     opts = {
-        terminal         = { provider = "snacks" },
+        terminal         = { provider = "native" },
         focus_after_send = true,
         diff_opts        = { layout = "vertical" },
     },
