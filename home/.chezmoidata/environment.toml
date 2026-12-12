@@ -148,10 +148,10 @@ variables move them."""
 name  = "CARGO_HOME"
 value = "${XDG_DATA_HOME}/cargo"
 
-[[environment.variables]]
-name    = "CODEX_HOME"
-value   = "${XDG_DATA_HOME}/codex"
-comment = "Codex keeps config, credentials and state in one root."
+# [[environment.variables]]
+# name    = "CODEX_HOME"
+# value   = "${XDG_DATA_HOME}/codex"
+# comment = "Codex keeps config, credentials and state in one root."
 
 [[environment.variables]]
 name    = "DO_NOT_TRACK"
