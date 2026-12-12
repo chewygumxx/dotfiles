@@ -57,7 +57,6 @@ Plugins switched off in lua/plugin.lua are omitted.
 <C-n>                   Harpoon: select 3 (harpoon)
 <C-s>                   Harpoon: select 4 (harpoon)
 <C-t>                   Harpoon: select 2 (harpoon)
-<leader>.               Scratch buffer (count selects which) (snacks.nvim)
 <leader>?               Buffer-local keymaps (which-key) (which-key.nvim)
 <leader>HS              Herdr: send annotations to the agent (herdr-nvim)
 <leader>Ha              Herdr: queue a comment on the selection (herdr-nvim)
@@ -75,7 +74,6 @@ Plugins switched off in lua/plugin.lua are omitted.
 <leader>Ht              Herdr: choose which agent to ask (herdr-nvim)
 <leader>Hu              Herdr: undo the agent's edit under the cursor
                         (herdr-nvim)
-<leader>S               Select a scratch buffer (snacks.nvim)
 <leader>aC              Continue Claude (claudecode.nvim)
 <leader>aa              Accept diff (claudecode.nvim)
 <leader>ab              Add current buffer (claudecode.nvim)
