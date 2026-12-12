@@ -224,9 +224,9 @@ value = "${XDG_DATA_HOME}/parallel"
 name  = "PERL_CPANM_HOME"
 value = "${XDG_CACHE_HOME}/cpanm"
 
-[[environment.variables]]
-name  = "PI_CODING_AGENT_DIR"
-value = "${XDG_DATA_HOME}/pi/agent"
+# [[environment.variables]]
+# name  = "PI_CODING_AGENT_DIR"
+# value = "${XDG_DATA_HOME}/pi/agent"
 
 [[environment.variables]]
 name  = "PYTHONSTARTUP"
