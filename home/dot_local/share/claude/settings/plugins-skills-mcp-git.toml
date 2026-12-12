@@ -43,7 +43,8 @@ enableArtifact            = false
 # MCP
 # ----
 
-allowedMcpServers = []
+# Empty list disables all MCP
+# allowedMcpServers = []
 
 # ----
 # Git
