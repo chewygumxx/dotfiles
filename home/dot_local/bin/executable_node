@@ -4,8 +4,7 @@
 
 #
 #
-# ~chewygumxx/dotfiles.git
-# ::: :/home/dot_local/bin/executable_node
+# ~/.local/bin/node
 #
 #
 
@@ -52,6 +51,12 @@ for __dir in $PATH; do
         __past_self=1
         continue
     fi
+    case "$__candidate" in
+    */mise/shims/* | */mise/command-wrappers/*)
+        continue
+        ;;
+    *) ;;
+    esac
     [ -n "$__first" ] || __first="$__candidate"
     if [ -n "$__past_self" ]; then
         __real="$__candidate"
