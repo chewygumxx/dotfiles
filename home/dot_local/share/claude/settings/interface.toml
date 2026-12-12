@@ -53,7 +53,7 @@ respondToBashCommands = false
 # tool, found through its shim when the mise install dirs aren't on PATH).
 [statusLine]
 type                 = "command"
-command              = '"$HOME/.local/share/claude/bin/claude-statusline-proxy" ccstatusline'
+command              = '"$HOME/.local/share/claude/bin/claude-statusline-proxy" bunx ccstatusline'
 padding              = 0
 refreshInterval      = 10
 hideVimModeIndicator = true

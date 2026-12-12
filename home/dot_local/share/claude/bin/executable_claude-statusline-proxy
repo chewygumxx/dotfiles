@@ -36,15 +36,15 @@ if [[ ! -v CLAUDECODE ]] && [[ ! -v CLAUDE_CODE_CHILD_SESSION ]]; then
     log INFO "Running outside a Claude Code session"
 fi
 
-renderer="${1:-}"
-if [[ -n "$renderer" ]] && ! command -v -- "$renderer" >/dev/null 2>&1; then
-    log ERROR "Renderer not found: $renderer"
+renderer=("$@")
+if [[ -n "${renderer[*]}" ]] && ! command -v -- "${renderer[0]}" >/dev/null 2>&1; then
+    log ERROR "Renderer executable not found: ${renderer[0]}"
     renderer=""
 fi
 
 render_statusline() {
-    if [[ -n "$renderer" ]]; then
-        "$renderer" || log WARN "Renderer exited with status $?"
+    if [[ -n "${renderer[*]}" ]]; then
+        "${renderer[@]}" || log WARN "Renderer exited with status $?: ${renderer[*]}"
     else
         cat >/dev/null
     fi
@@ -56,7 +56,7 @@ render_without_capture() {
     exit 0
 }
 
-if [[ ! -d "$XDG_RUNTIME_DIR" ]]; then
+if [[ ! -d "${XDG_RUNTIME_DIR:-}" ]]; then
     render_without_capture "No runtime directory: XDG_RUNTIME_DIR=\"$XDG_RUNTIME_DIR\""
 fi
 
