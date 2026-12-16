@@ -5,7 +5,7 @@
 #
 #
 # ~chewygumxx/dotfiles.git
-# ::: :/home/dot_local/share/claude/bin/executable_claude
+# ::: :/home/dot_local/share/claude/common/bin/executable_claude
 #
 #
 
@@ -55,7 +55,7 @@ export CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME=1
 # Directories
 # ------------
 
-export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/claude}"
+export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/claude/common}"
 
 if [[ ! -d "$CLAUDE_CONFIG_DIR" ]]; then
     command mkdir -p -- "$CLAUDE_CONFIG_DIR" ||
