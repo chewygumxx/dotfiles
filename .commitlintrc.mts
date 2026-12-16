@@ -111,6 +111,11 @@ const scopes = [
         description: "Terminal Emulator for Android",
     },
     {
+        name: "tmux",
+        fullName: "tmux",
+        description: "Terminal Multiplexer",
+    },
+    {
         name: "waybar",
         fullName: "Waybar",
         description: "Wayland Status Bar",
