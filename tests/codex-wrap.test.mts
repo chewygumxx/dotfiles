@@ -58,6 +58,13 @@ describe("codex", () => {
         });
     });
 
+    it("under tmux, already told, gives the option once", () => {
+        expect(codex("--no-daemon resume x", { TMUX: "/tmp/s,1,0" })).toEqual({
+            code: 0,
+            out: "--no-daemon resume x",
+        });
+    });
+
     it("under herdr, runs as it is, even with $TMUX set", () => {
         expect(
             codex("resume x", { TMUX: "/tmp/s,1,0", HERDR_ENV: "1" }),

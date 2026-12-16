@@ -18,12 +18,13 @@
 # ignores a hook its pane's run did not start (herdr-to-tmux, D-23).
 # With --no-daemon, each Codex runs its own hooks, which also run the
 # version mise pins rather than the server's own updates. Under herdr,
-# and outside tmux, Codex runs as it is.
+# and outside tmux, Codex runs as it is, as it does when already told,
+# since Codex refuses the option twice: h2t's resume command gives it.
 #
 
 (($+commands[codex])) || return 127
 
-if [[ -n "${TMUX-}" && "${HERDR_ENV-}" != 1 ]]; then
+if [[ -n "${TMUX-}" && "${HERDR_ENV-}" != 1 && ${@[(Ie)--no-daemon]} -eq 0 ]]; then
     command codex --no-daemon "$@"
 else
     command codex "$@"
