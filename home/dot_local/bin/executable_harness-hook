@@ -1,0 +1,47 @@
+#!/bin/sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_local/bin/executable_harness-hook
+#
+#
+
+#
+# harness-hook <harness> [herdr-argument...]
+#
+# A harness's hook, sent to the host the harness runs under, and no other
+# (the herdr-to-tmux design's D-23):
+#
+# - Under herdr (HERDR_ENV=1), herdr's own herdr-agent-state.sh, with the
+#   arguments that follow the harness, unchanged. With none, herdr has no
+#   hook for the event, and nothing runs.
+# - Under tmux, with h2t installed, `h2t hook <harness>`, which reads the
+#   event from the payload and never fails the harness.
+# - Otherwise nothing.
+#
+# The payload on standard input passes to whichever runs. The harness is
+# claude or codex; Pi reports through h2t's extension instead.
+#
+
+harness=${1-}
+[ "$#" -gt 0 ] && shift
+
+if [ "${HERDR_ENV-}" = 1 ]; then
+    [ "$#" -gt 0 ] || exit 0
+    case $harness in
+    claude) script=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/herdr-agent-state.sh ;;
+    codex) script=${CODEX_HOME:-$HOME/.codex}/herdr-agent-state.sh ;;
+    *) exit 0 ;;
+    esac
+    exec bash "$script" "$@"
+fi
+
+if [ -n "${TMUX-}" ]; then
+    h2t=$(command -v h2t 2>/dev/null) || h2t=$HOME/.local/bin/h2t
+    [ -x "$h2t" ] && exec "$h2t" hook "$harness"
+fi
+
+exit 0

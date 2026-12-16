@@ -66,3 +66,13 @@ tags        = [
     "covers:home/.chezmoiscripts/run_before_retire-nvim-checkout",
 ]
 run         = "bun test ./tests/nvim-checkout.test.mts"
+
+["test:harness-hook"]
+description = "Test harness-hook: each harness's hook sent to its own host, herdr or tmux"
+tags        = [
+    "test",
+    "covers:home/dot_local/bin/executable_harness-hook",
+    "covers:home/dot_local/share/claude/common/settings/hooks.toml",
+    "covers:home/dot_local/share/codex/hooks.json",
+]
+run         = "bun test ./tests/harness-hook.test.mts"
