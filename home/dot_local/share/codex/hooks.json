@@ -11,6 +11,83 @@
                 ]
             }
         ],
+        "UserPromptSubmit": [
+            {
+                "hooks": [
+                    {
+                        "command": "H2T_EVENT=UserPromptSubmit \"$HOME/.local/bin/harness-hook\" codex",
+                        "timeout": 10,
+                        "type": "command"
+                    }
+                ]
+            }
+        ],
+        "PreToolUse": [
+            {
+                "hooks": [
+                    {
+                        "command": "H2T_EVENT=PreToolUse \"$HOME/.local/bin/harness-hook\" codex",
+                        "timeout": 5,
+                        "type": "command"
+                    }
+                ]
+            }
+        ],
+        "PermissionRequest": [
+            {
+                "hooks": [
+                    {
+                        "command": "H2T_EVENT=PermissionRequest \"$HOME/.local/bin/harness-hook\" codex",
+                        "timeout": 10,
+                        "type": "command"
+                    }
+                ]
+            }
+        ],
+        "PostToolUse": [
+            {
+                "hooks": [
+                    {
+                        "command": "H2T_EVENT=PostToolUse \"$HOME/.local/bin/harness-hook\" codex",
+                        "timeout": 5,
+                        "type": "command"
+                    }
+                ]
+            }
+        ],
+        "PreCompact": [
+            {
+                "hooks": [
+                    {
+                        "command": "H2T_EVENT=PreCompact \"$HOME/.local/bin/harness-hook\" codex",
+                        "timeout": 10,
+                        "type": "command"
+                    }
+                ]
+            }
+        ],
+        "PostCompact": [
+            {
+                "hooks": [
+                    {
+                        "command": "H2T_EVENT=PostCompact \"$HOME/.local/bin/harness-hook\" codex",
+                        "timeout": 10,
+                        "type": "command"
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "command": "H2T_EVENT=Stop \"$HOME/.local/bin/harness-hook\" codex",
+                        "timeout": 10,
+                        "type": "command"
+                    }
+                ]
+            }
+        ],
         "SessionEnd": [
             {
                 "hooks": [
