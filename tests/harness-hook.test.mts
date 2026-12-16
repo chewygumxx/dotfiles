@@ -118,6 +118,14 @@ describe("harness-hook", () => {
         ).toBe('h2t hook claude PreToolUse|{"hook_event_name":"SessionStart"}');
     });
 
+    it("under tmux, runs the h2t that $H2T_BIN names", () => {
+        const other = join(root, "other-h2t");
+        standIn(other, "other");
+        expect(
+            hook(["codex"], { TMUX: "/tmp/s,1,0", H2T_BIN: other }).log,
+        ).toBe('other hook codex|{"hook_event_name":"SessionStart"}');
+    });
+
     it("under tmux without h2t installed, does nothing", () => {
         rmSync(join(root, "home", ".local", "bin", "h2t"));
         expect(hook(["codex", "session"], { TMUX: "/tmp/s,1,0" })).toEqual({
