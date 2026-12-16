@@ -63,7 +63,7 @@ export CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME=1
 # An inherited CLAUDE_CONFIG_DIR is kept, as with-claude.sh and a child
 # session rely on. Unset, or naming common/ or the directory above it,
 # the flat layout before the accounts, it is vtracey's.
-__claude_dir="${__this_file:h3}"
+__claude_dir="${__this_file:h:h:h}"
 
 if [[ -z "${CLAUDE_CONFIG_DIR:-}" ||
     "${CLAUDE_CONFIG_DIR:A}" == ("$__claude_dir"|"$__claude_dir/common") ]]; then

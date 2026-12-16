@@ -13,4 +13,4 @@ emulate zsh
 
 __this_file="${0:A}"
 
-CLAUDE_CONFIG_DIR="${__this_file:h2}" exec "${__this_file:h3}/common/bin/claude"
+CLAUDE_CONFIG_DIR="${__this_file:h:h}" exec "${__this_file:h:h:h}/common/bin/claude" "$@"
