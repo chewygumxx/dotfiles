@@ -10,6 +10,7 @@
 
 # The herdr-to-tmux revision h2t is installed from, by
 # .chezmoiscripts/run_onchange_after_h2t-install: changing it here
-# reinstalls h2t.
+# reinstalls h2t. A release's commit, not its tag, which could move.
 [h2t]
-revision = "97d8d94c9d8d45d8e0370a324fc7650e01a1c954"
+# herdr-to-tmux-0.1.0
+revision = "b68be8034a055d3e76f90499146258fa12c5f4e6"
