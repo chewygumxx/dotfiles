@@ -1,0 +1,32 @@
+# vim:set expandtab shiftwidth=4 filetype=dosini:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/systemd/user/h2t-bootstrap.service
+#
+#
+
+#
+# h2t's bootstrap (the herdr-to-tmux design's D-22), at the start of the
+# user's session: after a planned restart (h2t stop --restart), the
+# default tmux server's topology and the agents whose policy allows it;
+# after a disorderly stop, the topology, fewer things each time it fails
+# again, until its circuit opens for a person; after a deliberate shutdown
+# (h2t stop --shutdown), nothing. Where no server has run, nothing starts.
+# Its record is in $XDG_STATE_HOME/h2t/recovery/.
+#
+
+[Unit]
+Description=Restore the tmux server after a stop (h2t)
+After=default.target
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/local/bin:/usr/bin
+ExecStart=-%h/.local/bin/h2t bootstrap
+TimeoutStartSec=10min
+
+[Install]
+WantedBy=default.target

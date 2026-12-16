@@ -1,0 +1,25 @@
+# vim:set expandtab shiftwidth=4 filetype=dosini:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/systemd/user/h2t-checkpoint.service
+#
+#
+
+#
+# h2t's checkpoint of the default tmux server's topology and agents, which
+# its bootstrap restores after a stop (the herdr-to-tmux design's D-21).
+# Run every five minutes by its timer, beside tmux's own hooks in h2t.conf;
+# it marks a recovery that has since run for its healthy interval. With no
+# server, or h2t not installed, nothing is written.
+#
+
+[Unit]
+Description=Checkpoint the tmux server's topology and agents (h2t)
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/local/bin:/usr/bin
+ExecStart=-%h/.local/bin/h2t checkpoint
