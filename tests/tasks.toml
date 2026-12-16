@@ -67,6 +67,11 @@ tags        = [
 ]
 run         = "bun test ./tests/nvim-checkout.test.mts"
 
+["test:codex-wrap"]
+description = "Test the zsh wrapper for Codex: no shared background server under tmux"
+tags        = [ "test", "covers:home/dot_config/zsh/wrap/codex" ]
+run         = "bun test ./tests/codex-wrap.test.mts"
+
 ["test:harness-hook"]
 description = "Test harness-hook: each harness's hook sent to its own host, herdr or tmux"
 tags        = [

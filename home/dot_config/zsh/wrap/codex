@@ -1,0 +1,30 @@
+#!/bin/false
+# vim:set expandtab shiftwidth=4 filetype=zsh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/zsh/wrap/codex
+#
+#
+
+#
+# Zsh wrapper function for Codex: under tmux, without its shared
+# background server.
+#
+# Codex runs its hooks in that server, with the environment of whichever
+# terminal started it, so their $TMUX_PANE may name another pane, and h2t
+# ignores a hook its pane's run did not start (herdr-to-tmux, D-23).
+# With --no-daemon, each Codex runs its own hooks, which also run the
+# version mise pins rather than the server's own updates. Under herdr,
+# and outside tmux, Codex runs as it is.
+#
+
+(($+commands[codex])) || return 127
+
+if [[ -n "${TMUX-}" && "${HERDR_ENV-}" != 1 ]]; then
+    command codex --no-daemon "$@"
+else
+    command codex "$@"
+fi
