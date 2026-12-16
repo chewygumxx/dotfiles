@@ -22,6 +22,40 @@ herdr worktree open \
     --label {{ branch }} \
     --no-focus >/dev/null
 '''
+# In tmux, the new worktree's session, unless `wt tmux:open` is opening it.
+tmux  = '''
+[ -n "${TMUX:-}" ] && [ -z "${WORKTRUNK_TMUX_OPEN:-}" ] || exit 0
+wt tmux:session {{ worktree_path }} {{ repo }}/{{ branch }} worktree
+'''
+
+# Removing a worktree under a live agent would leave the agent working in a
+# directory that is gone. Any Claude Code, Codex or Pi process whose
+# working directory is in the worktree stops the removal, before anything
+# is removed, until it ends (WTR-01.3). Under herdr, whose plugin closes a
+# removed worktree's workspaces itself, nothing changes until the
+# migration retires it. The migration's registry, once it exists, knows
+# its agents better than a process scan; until then this is the check.
+[pre-remove]
+live-agents = '''
+[ "${HERDR_ENV:-}" = 1 ] && exit 0
+dir={{ worktree_path }}
+found=
+for proc in /proc/[0-9]*; do
+    cwd=$(readlink "$proc/cwd" 2>/dev/null) || continue
+    case $cwd/ in
+        "$dir"/*) ;;
+        *) continue ;;
+    esac
+    comm=$(cat "$proc/comm" 2>/dev/null) || continue
+    case $comm in
+        claude|codex|pi) found="$found $comm (pid ${proc#/proc/})" ;;
+    esac
+done
+[ -z "$found" ] && exit 0
+printf 'Agents still run in %s:%s\n' "$dir" "$found" >&2
+printf '%s\n' 'End them, or move them elsewhere, before removing it.' >&2
+exit 1
+'''
 
 [post-remove]
 herdr = '''
@@ -37,6 +71,18 @@ for id in $ids; do
     herdr workspace close "$id" >/dev/null || exit
 done
 '''
+# In tmux, the removed worktree's sessions are kept, never destroyed with
+# it: their panes may hold work. Each is marked, and a message says so.
+tmux  = '''
+[ -n "${TMUX:-}" ] || exit 0
+tab=$(printf '\t')
+tmux list-sessions -F "#{session_id}$tab#{@h2t_worktree}" 2>/dev/null |
+    awk -F "$tab" -v path={{ worktree_path }} '$2 == path { print $1 }' |
+    while read -r session; do
+        tmux set-option -t "$session" @h2t_worktree_removed 1
+        tmux display-message "Worktree {{ branch }} removed; its session is kept"
+    done
+'''
 
 [post-merge]
 herdr = '''
@@ -46,4 +92,8 @@ herdr notification show Merged \
     --body "$content" \
     --sound done \
     >/dev/null
+'''
+tmux  = '''
+[ -n "${TMUX:-}" ] || exit 0
+tmux display-message "Merged {{ branch }} into {{ target }}"
 '''
