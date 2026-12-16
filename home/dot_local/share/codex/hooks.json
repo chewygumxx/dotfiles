@@ -16,7 +16,7 @@
                 "hooks": [
                     {
                         "command": "\"$HOME/.local/bin/harness-hook\" codex",
-                        "timeout": 10,
+                        "timeout": 3,
                         "type": "command"
                     }
                 ]
