@@ -14,7 +14,9 @@ disableAllHooks = false
 # Each event goes to the host Claude Code runs under, by harness-hook:
 # under herdr, herdr's herdr-agent-state.sh with the arguments given here,
 # as before; under tmux, h2t. An event with no arguments for herdr goes to
-# h2t alone.
+# h2t alone. H2T_EVENT names the event, so that h2t spools a tool's
+# events in its shell entry without starting Bun (herdr-to-tmux D-16);
+# h2t records every event as an observation of the agent's state.
 
 [[hooks.SessionStart]]
 matcher = "*"
@@ -33,5 +35,99 @@ matcher = "*"
 type    = "command"
 command = """
 "$HOME/.local/bin/harness-hook" claude
+"""
+timeout = 10
+
+[[hooks.UserPromptSubmit]]
+[[hooks.UserPromptSubmit.hooks]]
+type    = "command"
+command = """
+H2T_EVENT=UserPromptSubmit "$HOME/.local/bin/harness-hook" claude
+"""
+timeout = 10
+
+[[hooks.PreToolUse]]
+matcher = "*"
+
+[[hooks.PreToolUse.hooks]]
+type    = "command"
+command = """
+H2T_EVENT=PreToolUse "$HOME/.local/bin/harness-hook" claude
+"""
+timeout = 5
+
+[[hooks.PostToolUse]]
+matcher = "*"
+
+[[hooks.PostToolUse.hooks]]
+type    = "command"
+command = """
+H2T_EVENT=PostToolUse "$HOME/.local/bin/harness-hook" claude
+"""
+timeout = 5
+
+[[hooks.PostToolUseFailure]]
+matcher = "*"
+
+[[hooks.PostToolUseFailure.hooks]]
+type    = "command"
+command = """
+H2T_EVENT=PostToolUseFailure "$HOME/.local/bin/harness-hook" claude
+"""
+timeout = 5
+
+[[hooks.PermissionRequest]]
+matcher = "*"
+
+[[hooks.PermissionRequest.hooks]]
+type    = "command"
+command = """
+H2T_EVENT=PermissionRequest "$HOME/.local/bin/harness-hook" claude
+"""
+timeout = 10
+
+[[hooks.Notification]]
+matcher = "*"
+
+[[hooks.Notification.hooks]]
+type    = "command"
+command = """
+H2T_EVENT=Notification "$HOME/.local/bin/harness-hook" claude
+"""
+timeout = 10
+
+[[hooks.Stop]]
+[[hooks.Stop.hooks]]
+type    = "command"
+command = """
+H2T_EVENT=Stop "$HOME/.local/bin/harness-hook" claude
+"""
+timeout = 10
+
+[[hooks.StopFailure]]
+[[hooks.StopFailure.hooks]]
+type    = "command"
+command = """
+H2T_EVENT=StopFailure "$HOME/.local/bin/harness-hook" claude
+"""
+timeout = 10
+
+[[hooks.PreCompact]]
+matcher = "*"
+
+[[hooks.PreCompact.hooks]]
+type    = "command"
+command = """
+H2T_EVENT=PreCompact "$HOME/.local/bin/harness-hook" claude
+"""
+timeout = 10
+
+[[hooks.PostCompact]]
+matcher = "*"
+
+[[hooks.PostCompact.hooks]]
+type    = "command"
+command = """
+H2T_EVENT=PostCompact "$HOME/.local/bin/harness-hook" claude
 """
 timeout = 10
