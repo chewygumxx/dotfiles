@@ -11,15 +11,19 @@
 
 #
 # h2t, the herdr-to-tmux migration's command, as installed in
-# ~/.local/share/h2t by its chezmoi external, run by Bun from its source.
+# ~/.local/share/h2t by its install script, run by its shell entry, which
+# spools a harness's tool events without starting Bun, or, in a release
+# without one, by Bun from its source.
 #
 
 root=${H2T_ROOT:-${XDG_DATA_HOME:-$HOME/.local/share}/h2t}
+entry=$root/packages/h2t/bin/h2t.sh
 main=$root/packages/h2t/src/main.ts
 if [ ! -f "$main" ]; then
     printf 'h2t: not installed in %s\n' "$root" >&2
     exit 1
 fi
+[ -f "$entry" ] && exec sh "$entry" "$@"
 bun=$(command -v bun 2>/dev/null) ||
     bun=${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims/bun
 exec "$bun" "$main" "$@"

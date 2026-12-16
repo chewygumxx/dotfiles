@@ -18,8 +18,10 @@
 # - Under herdr (HERDR_ENV=1), herdr's own herdr-agent-state.sh, with the
 #   arguments that follow the harness, unchanged. With none, herdr has no
 #   hook for the event, and nothing runs.
-# - Under tmux, with h2t installed, `h2t hook <harness>`, which reads the
-#   event from the payload and never fails the harness.
+# - Under tmux, with h2t installed, `h2t hook <harness> [$H2T_EVENT]`,
+#   which never fails the harness. The hook's entry names its event in
+#   $H2T_EVENT, so that h2t's shell entry spools a tool's events without
+#   starting Bun (D-16); h2t reads it from the payload otherwise.
 # - Otherwise nothing.
 #
 # The payload on standard input passes to whichever runs. The harness is
@@ -41,7 +43,7 @@ fi
 
 if [ -n "${TMUX-}" ]; then
     h2t=$(command -v h2t 2>/dev/null) || h2t=$HOME/.local/bin/h2t
-    [ -x "$h2t" ] && exec "$h2t" hook "$harness"
+    [ -x "$h2t" ] && exec "$h2t" hook "$harness" ${H2T_EVENT:+"$H2T_EVENT"}
 fi
 
 exit 0
