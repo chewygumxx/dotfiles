@@ -5,7 +5,7 @@
 #
 #
 # ~chewygumxx/dotfiles.git
-# ::: :/home/dot_local/share/claude/hooks/wrapped-log.sh
+# ::: :/home/dot_local/share/claude/common/hooks/wrapped-log.sh
 #
 #
 

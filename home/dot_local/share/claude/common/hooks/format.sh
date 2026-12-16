@@ -5,7 +5,7 @@
 #
 #
 # ~chewygumxx/dotfiles.git
-# ::: :/home/dot_local/share/claude/hooks/format.sh
+# ::: :/home/dot_local/share/claude/common/hooks/format.sh
 #
 #
 
