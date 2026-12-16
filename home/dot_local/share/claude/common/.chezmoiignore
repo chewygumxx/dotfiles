@@ -42,25 +42,29 @@ history.jsonl
 mcp-needs-auth-cache.json
 stats-cache.json
 
+# The accounts link to the shared directories below, and Claude Code cannot
+# create a directory through a dangling link. So chezmoi creates each one,
+# from its .keep, and ignores only what is inside: `dir/*`, not `dir/`.
+
 # *May* dedicate a .chezmoiignore to this directory.
 # *May* be worthy of human attention.
 # ***Highly Unlikely***.
 # It's probably a module directory populated with repository data by a package manager.
-plugins/
+plugins/*
 
 # Most of these belong more in ~/.local/{share,cache,state} than ~/.config
 # They're not intended for end user edit
-backups/
-cache/
+backups/*
+cache/*
 daemon/
-file-history/
+file-history/*
 jobs/
-paste-cache/
+paste-cache/*
 plans/
-projects/
-session-env/
-sessions/
-shell-snapshots/
+projects/*
+session-env/*
+sessions/*
+shell-snapshots/*
 
 
 # -------
