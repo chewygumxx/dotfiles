@@ -84,6 +84,18 @@ describe("tmux.conf", () => {
         );
     });
 
+    it("AT-UI-01: shows an agent's name on its border, marked while ambiguous", () => {
+        const server = new Server(dir("work"));
+        const border = () =>
+            server.get("main:", "#{T:pane-border-format}").trim();
+        server.ok("set-option", "-p", "-t", "main:", "@h2t_name", "planner");
+        expect(border()).toBe("1 #[bold]planner#[nobold]");
+        server.ok("set-option", "-p", "-t", "main:", "@h2t_ambiguous", "1");
+        expect(border()).toBe(
+            "1 #[reverse]!!#[noreverse] #[bold]planner#[nobold]",
+        );
+    });
+
     it("titles a pane by its command until its program names it", () => {
         const server = new Server(dir("work"));
         const border = "#{T:pane-border-format}";
