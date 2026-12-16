@@ -35,6 +35,8 @@ jq  = "1.8.2"
 
 # Dotfiles checks. The host supplies zsh, luacheck and systemd.
 chezmoi                                  = "2.74.1"
+# tmux's configuration is tested on the release the migration validated.
+tmux                                     = "3.8a"
 "github:ewhauser/shuck"                  = "0.2.7"
 "github:EmmyLuaLs/emmylua-analyzer-rust" = { version = "0.25.1", matching = "luafmt-" }
 
