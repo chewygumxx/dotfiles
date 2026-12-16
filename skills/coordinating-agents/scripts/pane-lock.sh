@@ -68,3 +68,28 @@ own_name() {
     own=$(own_pane) || return 1
     agent_field "$own" '.name // .pane_id'
 }
+
+# The host the agents are under (herdr-to-tmux D-24): tmux, where the
+# caller runs in a tmux pane outside herdr and h2t is installed, else
+# herdr, as before; $COORDINATING_AGENTS_HOST settles it.
+host() {
+    case ${COORDINATING_AGENTS_HOST:-} in
+    herdr | tmux)
+        printf '%s\n' "$COORDINATING_AGENTS_HOST"
+        return 0
+        ;;
+    *) ;;
+    esac
+    if [ -z "${HERDR_PANE_ID:-}" ] && [ "${HERDR_ENV:-}" != 1 ] &&
+        [ -n "${TMUX:-}" ] && command -v h2t >/dev/null 2>&1; then
+        echo tmux
+    else
+        echo herdr
+    fi
+}
+
+# The name of the agent in the caller's own tmux pane: its label, else
+# its identifier.
+h2t_own_name() {
+    h2t agent self --json 2>/dev/null | jq -er '.label // .id'
+}

@@ -105,8 +105,14 @@ Each part works without the ones it does not name:
 | `send-prompt.sh`, `--at` and `--in` | those, and systemd            |
 | `compact-self.sh`                   | herdr, jq, flock, Claude Code |
 
-Outside herdr, with no `$HERDR_PANE_ID`, the budget and resume-note
-rules still hold, and the senders print their usage and touch nothing.
+Under tmux, outside herdr, with `h2t` installed, `agent-name.sh`,
+`send-prompt.sh` and `compact-self.sh` need `h2t` and jq instead, and
+hand delivery to it: agents are then named by their `h2t` labels, and
+the exit statuses add `h2t`'s (5 not ready, 6 sent but not acknowledged,
+7 pasted without its Enter, 8 an earlier delivery unresolved), none of
+which a sender retries by itself. Outside both, the budget and
+resume-note rules still hold, and the senders print their usage and
+touch nothing.
 
 ## References
 

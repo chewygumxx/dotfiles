@@ -1,0 +1,33 @@
+#!/bin/sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/tests/coordinating-agents/bin/h2t
+#
+#
+
+# A stand-in for h2t, the herdr-to-tmux migration's command: logs each
+# call, with what `send` and `schedule` read on stdin as a last argument
+# `stdin=<text>`; answers `agent self --json` from $STUB/h2t-self, absent
+# meaning no agent; and exits with the status in $STUB/h2t-status.
+
+STUB=${STUB:?}
+
+case $1 in
+send | schedule)
+    stdin=$(cat)
+    log-call h2t "$@" "stdin=$stdin"
+    ;;
+agent)
+    log-call h2t "$@"
+    [ -e "$STUB/h2t-self" ] || exit 4
+    cat "$STUB/h2t-self"
+    ;;
+*) log-call h2t "$@" ;;
+esac
+status=0
+[ ! -e "$STUB/h2t-status" ] || status=$(cat "$STUB/h2t-status")
+exit "$status"

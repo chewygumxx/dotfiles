@@ -28,7 +28,17 @@
 # delivery refused by a blocked or absent agent is tried again in five
 # minutes, twelve times at most.
 #
-# Exit: 2 usage, 3 agent blocked, 4 agent absent, 1 other failure.
+# Under tmux (pane-lock.sh's `host`), h2t delivers instead: at once by
+# `h2t send`, which refuses an agent not ready, holds its own lock to the
+# harness's acknowledgement, and never sends again; or later by `h2t
+# schedule`, whose timer retries a refusal as this script's does. --bind
+# conversation|agent chooses what a scheduled message is bound to, its
+# conversation by default (herdr-to-tmux DEC-21); <agent> is an h2t
+# label, identifier or prefix.
+#
+# Exit: 2 usage, 3 agent blocked, 4 agent absent, 1 other failure; and
+# under tmux, h2t's: 5 not ready, 6 sent but not acknowledged, 7 pasted
+# without its Enter, 8 an earlier delivery unresolved.
 
 set -eu
 
@@ -40,7 +50,7 @@ self=$here/$(basename "$0")
 
 usage() {
     printf '%s\n' \
-        "usage: ${0##*/} [--from <name>] [--at <time> | --in <span>] <agent>" \
+        "usage: ${0##*/} [--from <name>] [--at <time> | --in <span>] [--bind conversation|agent] <agent>" \
         "       ${0##*/} --deliver <id>" \
         'the message on stdin; --at needs a date, as in "2026-11-02 02:31"' >&2
     exit 2
@@ -74,15 +84,17 @@ from=
 at=
 span=
 deliver=
+bind=
 while [ $# -gt 0 ]; do
     case $1 in
-    --from | --at | --in | --deliver)
+    --from | --at | --in | --deliver | --bind)
         [ $# -ge 2 ] && [ -n "$2" ] || usage
         case $1 in
         --from) from=$2 ;;
         --at) at=$2 ;;
         --in) span=$2 ;;
         --deliver) deliver=$2 ;;
+        --bind) bind=$2 ;;
         *) ;;
         esac
         shift 2
@@ -146,8 +158,15 @@ fi
 agent=$1
 valid "$agent"
 [ -z "$at" ] || [ -z "$span" ] || usage
+case $bind in
+'' | conversation | agent) ;;
+*) usage ;;
+esac
+where=$(host)
 
-if [ -z "$from" ] && [ -n "${HERDR_PANE_ID:-}" ]; then
+if [ -z "$from" ] && [ "$where" = tmux ]; then
+    from=$(h2t_own_name) || from=
+elif [ -z "$from" ] && [ -n "${HERDR_PANE_ID:-}" ]; then
     from=$(own_name) || from=
 fi
 from=$(printf '%s' "$from" | tr -d '[:cntrl:]')
@@ -158,6 +177,22 @@ case $message in
 *[![:space:]]*) ;;
 *) usage ;;
 esac
+
+if [ "$where" = tmux ]; then
+    # h2t takes the message on stdin, so no message is in an argument.
+    if [ -z "$at$span" ]; then
+        printf '[from %s] %s' "$from" "$message" |
+            h2t send --sender "$from" -- "$agent" -
+        exit
+    fi
+    set -- --sender "$from"
+    [ -z "$bind" ] || set -- "$@" --bind "$bind"
+    if [ -n "$at" ]; then set -- "$@" --at "$at"; else set -- "$@" --in "$span"; fi
+    printf '[from %s, scheduled] %s' "$from" "$message" |
+        h2t schedule "$@" -- "$agent" -
+    exit
+fi
+[ -z "$bind" ] || die 2 '--bind is for agents under tmux'
 
 if [ -z "$at$span" ]; then
     # The pane is needed for its lock, and the status is read once the

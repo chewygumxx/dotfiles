@@ -21,8 +21,13 @@
 # Enter, apart and pausing between (COORDINATING_AGENTS_COMPACT_PAUSE seconds, 3 by
 # default), holding the pane's lock so no message falls in between.
 #
+# Under tmux, `h2t command` invokes `/compact` with the instructions as
+# one paste and Enter, once the agent is ready, retrying for
+# COORDINATING_AGENTS_COMPACT_WAIT (30min by default), and holds its lock
+# until Claude Code's PreCompact acknowledges it (herdr-to-tmux D-12).
+#
 # Exit: 2 usage, 4 no agent on the pane, 5 the agent was not idle once
-# the pane was locked, 1 other failure.
+# the pane was locked, 1 other failure; under tmux, h2t's (D-25).
 
 set -eu
 
@@ -31,13 +36,22 @@ here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 . "$here/pane-lock.sh"
 
 usage() {
-    printf 'usage: %s <instructions file>, within herdr\n' "${0##*/}" >&2
+    printf 'usage: %s <instructions file>, within herdr or tmux\n' "${0##*/}" >&2
     exit 2
 }
 
-[ $# -eq 1 ] && [ -r "$1" ] && [ -n "${HERDR_PANE_ID:-}" ] || usage
+[ $# -eq 1 ] && [ -r "$1" ] || usage
 instructions=$(cat "$1")
 [ -n "$instructions" ] || usage
+
+where=$(host)
+if [ "$where" = tmux ]; then
+    self=$(h2t agent self --json 2>/dev/null | jq -er .id) ||
+        die 4 "no agent in ${TMUX_PANE:-this pane}"
+    exec h2t command --wait "${COORDINATING_AGENTS_COMPACT_WAIT:-30min}" \
+        -- "$self" /compact "$instructions"
+fi
+[ -n "${HERDR_PANE_ID:-}" ] || usage
 # The pane may have moved since $HERDR_PANE_ID was set; send-prompt.sh
 # locks the pane herdr reports, so this does too.
 own=$(own_pane) || die 4 "no pane $HERDR_PANE_ID"
