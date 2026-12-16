@@ -21,7 +21,7 @@
 ["tmux:dev"]
 description = "Attach to the development tmux server, on this tree's configuration"
 raw         = true
-run         = "tmux -L h2t-dev -f home/dot_config/tmux/tmux.conf new-session -A -s dev"
+run         = 'tmux -L h2t-dev -f "$PWD/home/dot_config/tmux/tmux.conf" new-session -A -s dev'
 
 ["tmux:dev:stop"]
 description = "Stop the development tmux server and everything in it"
