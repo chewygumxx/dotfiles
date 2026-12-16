@@ -1,0 +1,28 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://mise.jdx.dev/schema/mise-task.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/.config/mise/tasks/tmux.task.toml
+#
+#
+
+#
+# https://mise.jdx.dev/tasks/task-configuration.html
+#
+# The development tmux server, on its own socket, h2t-dev, reading the
+# configuration from this tree rather than from the home: a change shows
+# on `P S-Escape` with nothing applied, and the live tmux, or herdr, is
+# never touched.
+#
+
+["tmux:dev"]
+description = "Attach to the development tmux server, on this tree's configuration"
+raw         = true
+run         = "tmux -L h2t-dev -f home/dot_config/tmux/tmux.conf new-session -A -s dev"
+
+["tmux:dev:stop"]
+description = "Stop the development tmux server and everything in it"
+run         = "tmux -L h2t-dev kill-server"
