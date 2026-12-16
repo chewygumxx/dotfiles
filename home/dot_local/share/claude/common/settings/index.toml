@@ -12,7 +12,8 @@
 #
 # [Source] Claude Code user settings, authored as TOML.
 # Not deployed itself `private_settings.json.tmpl` renders it to
-# `$CLAUDE_CONFIG_DIR/settings.json` upon `chezmoi apply`.
+# `common/settings.json` upon `chezmoi apply`, which each account's
+# `settings.json` links to.
 #
 # https://code.claude.com/docs/en/settings
 #
