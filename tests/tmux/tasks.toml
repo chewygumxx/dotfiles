@@ -1,0 +1,42 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://mise.jdx.dev/schema/mise-task.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/tests/tmux/tasks.toml
+#
+#
+
+#
+# The map of the tmux tests: see tests/AGENTS.md.
+#
+
+["test:tmux"]
+description = "Test the tmux configuration"
+depends     = [ "test:tmux:*" ]
+
+["test:tmux:config"]
+description = "Test that tmux.conf loads, reloads unchanged, and sets herdr's general settings"
+tags        = [
+    "test",
+    "covers:home/dot_config/tmux",
+]
+run         = "bun test ./tests/tmux/config.test.mts"
+
+["test:tmux:keys"]
+description = "Test each binding of keys.conf, typed into an attached client"
+tags        = [
+    "test",
+    "covers:home/dot_config/tmux",
+]
+run         = "bun test ./tests/tmux/keys.test.mts"
+
+["test:tmux:topology"]
+description = "Test moving and linking windows and panes between sessions"
+tags        = [
+    "test",
+    "covers:home/dot_config/tmux",
+]
+run         = "bun test ./tests/tmux/topology.test.mts"

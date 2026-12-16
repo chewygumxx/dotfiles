@@ -1,0 +1,94 @@
+// vim:set expandtab shiftwidth=4 filetype=typescript:
+// SPDX-License-Identifier: GPL-3.0-only
+
+//
+//
+// ~chewygumxx/dotfiles.git
+// ::: :/tests/tmux/config.test.mts
+//
+//
+
+// tmux.conf and its settings: that they load cleanly, reload without
+// change, and set what herdr's general settings set.
+
+import { describe, expect, it } from "bun:test";
+import { conf, dir, Server, sandbox } from "./harness.mts";
+
+sandbox();
+
+describe("tmux.conf", () => {
+    it("loads with no error", () => {
+        const server = new Server(dir("work"), "/dev/null");
+        const result = server.tmux("source-file", conf);
+        expect(result.err).toBe("");
+        expect(result.code).toBe(0);
+    });
+
+    it("AT-CFG-02: reloads twice and changes nothing", () => {
+        const server = new Server(dir("work"));
+        const first = server.snapshot();
+        server.ok("source-file", conf);
+        server.ok("source-file", conf);
+        expect(server.snapshot()).toBe(first);
+    });
+
+    it("records where it was read from, for reloading and editing", () => {
+        const server = new Server(dir("work"));
+        expect(server.ok("show-options", "-gv", "@tmux_conf")).toBe(conf);
+    });
+
+    it("opens windows at 76x40 while no client sizes them", () => {
+        const server = new Server(dir("work"));
+        expect(server.get("main:", "#{window_width}x#{window_height}")).toBe(
+            "76x40",
+        );
+    });
+
+    it("counts windows and panes from 1", () => {
+        const server = new Server(dir("work"));
+        expect(server.get("main:", "#{window_index}.#{pane_index}")).toBe(
+            "1.1",
+        );
+    });
+
+    it("starts each pane's shell at level 1, however nested the server's", () => {
+        const server = new Server(dir("work"));
+        server.ok("set-environment", "-g", "SHLVL", "3");
+        server.ok("source-file", conf);
+        expect(server.tmux("show-environment", "-g", "SHLVL").err).toBe(
+            "unknown variable: SHLVL",
+        );
+    });
+
+    it("keeps 50,000 lines of history and copies with vi keys", () => {
+        const server = new Server(dir("work"));
+        expect(server.ok("show-options", "-gv", "history-limit")).toBe("50000");
+        expect(server.ok("show-options", "-gwv", "mode-keys")).toBe("vi");
+    });
+
+    it("passes focus, the clipboard and extended keys through", () => {
+        const server = new Server(dir("work"));
+        expect(server.ok("show-options", "-sv", "focus-events")).toBe("on");
+        expect(server.ok("show-options", "-sv", "set-clipboard")).toBe("on");
+        expect(server.ok("show-options", "-sv", "extended-keys")).toBe("on");
+        const features = server.ok("show-options", "-sv", "terminal-features");
+        expect(features).toContain("wezterm*:RGB:clipboard");
+        expect(features).toContain("xterm-256color:RGB:clipboard");
+    });
+
+    it("shows the status line on top and titles on pane borders", () => {
+        const server = new Server(dir("work"));
+        expect(server.ok("show-options", "-gv", "status-position")).toBe("top");
+        expect(server.ok("show-options", "-gwv", "pane-border-status")).toBe(
+            "top",
+        );
+    });
+
+    it("titles a pane by its command until its program names it", () => {
+        const server = new Server(dir("work"));
+        const border = "#{T:pane-border-format}";
+        expect(server.get("main:", border).trim()).toBe("1 sh");
+        server.ok("select-pane", "-t", "main:", "-T", "build");
+        expect(server.get("main:", border).trim()).toBe("1 build");
+    });
+});
