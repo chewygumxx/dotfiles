@@ -4,24 +4,22 @@
 #
 #
 # ~chewygumxx/dotfiles.git
-# ::: :/home/dot_local/share/claude/.chezmoiignore
+# ::: :/home/dot_local/share/claude/vtracey/.chezmoiignore
 #
 #
 
 #
-# This directory will be extensively populated and configured. At some point.
-# Maybe. There may be better suited candidate directories and tooling for this.
+# An account's own CLAUDE_CONFIG_DIR. What every account shares, settings,
+# hooks, themes, skills and session state, lives in ../common and is
+# symlinked in here, and those links are managed.
 #
-# The documentation regarding '.chezmoiignore' hueristics demands improvement.
-# Involves trial and error. Footer has documentation. Good luck.
+# So never ignore a shared name here. chezmoi joins each pattern to this
+# directory and drops a trailing slash: `projects/` ignores the projects
+# link itself, and chezmoi never creates it.
 #
-
 
 # Safe, and worthwhile to track
 !settings.json
-
-# Source for settings.json, rendered by private_settings.json.tmpl
-settings/
 
 
 # -------------------
@@ -42,25 +40,10 @@ history.jsonl
 mcp-needs-auth-cache.json
 stats-cache.json
 
-# *May* dedicate a .chezmoiignore to this directory.
-# *May* be worthy of human attention.
-# ***Highly Unlikely***.
-# It's probably a module directory populated with repository data by a package manager.
-plugins/
-
-# Most of these belong more in ~/.local/{share,cache,state} than ~/.config
-# They're not intended for end user edit
-backups/
-cache/
+# The account's own, not shared through ../common
 daemon/
-file-history/
 jobs/
-paste-cache/
 plans/
-projects/
-session-env/
-sessions/
-shell-snapshots/
 
 
 # -------
@@ -76,5 +59,4 @@ shell-snapshots/
 # Handle different file locations on different systems with the same contentsL
 # https://www.chezmoi.io/user-guide/manage-machine-to-machine-differences/#handle-different-file-locations-on-different-systems-with-the-same-contents
 #
-
 
