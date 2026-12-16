@@ -62,4 +62,9 @@ downloads/
 .local/share/chromium/
 .local/share/mozilla/
 
+.chezmoiscripts/h2t-install          # h2t runs where tmux hosts the agents: the desktop
+.local/bin/h2t
+.local/bin/harness-hook
+.pi/agent/extensions/h2t.ts
+
 {{- end }}

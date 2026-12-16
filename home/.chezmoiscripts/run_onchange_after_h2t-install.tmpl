@@ -1,0 +1,45 @@
+#!/bin/sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/.chezmoiscripts/run_onchange_after_h2t-install.tmpl
+#
+#
+
+#
+# Installs h2t, the herdr-to-tmux migration's command, into
+# ~/.local/share/h2t at the revision .chezmoidata/h2t.toml pins, once for
+# each revision:
+#
+#   {{ .h2t.revision }}
+#
+# Its design (D-27) has a chezmoi external fetch it; the repository is
+# private, so a sparse clone over SSH, with the user's own key, fetches
+# just its Bun workspace instead. Then its own dependencies only
+# (--production), with no package's scripts (--ignore-scripts), at the
+# lockfile's versions. ~/.local/bin/h2t runs it.
+#
+
+set -eu
+
+repository=${H2T_REPOSITORY:-git@github.com:chewygumxx/herdr-to-tmux.git}
+revision={{ .h2t.revision | quote }}
+root=${XDG_DATA_HOME:-$HOME/.local/share}/h2t
+
+if ! command -v bun >/dev/null 2>&1; then
+    printf 'h2t-install: bun not found; h2t is not installed\n' >&2
+    exit 1
+fi
+
+if [ ! -d "$root/.git" ]; then
+    git clone --quiet --filter=blob:none --no-checkout "$repository" "$root"
+    git -C "$root" sparse-checkout set --no-cone \
+        /packages/ /package.json /bun.lock /bunfig.toml
+fi
+git -C "$root" fetch --quiet origin "$revision"
+git -C "$root" -c advice.detachedHead=false checkout --quiet --detach "$revision"
+cd "$root"
+bun install --production --ignore-scripts --frozen-lockfile

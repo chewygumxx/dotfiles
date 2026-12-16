@@ -1,0 +1,15 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/.chezmoidata/h2t.toml
+#
+#
+
+# The herdr-to-tmux revision h2t is installed from, by
+# .chezmoiscripts/run_onchange_after_h2t-install: changing it here
+# reinstalls h2t.
+[h2t]
+revision = "08a8e57d479d3786e030f5f99130ff7183ba64ba"

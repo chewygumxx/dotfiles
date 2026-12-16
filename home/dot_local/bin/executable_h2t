@@ -1,0 +1,25 @@
+#!/bin/sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_local/bin/executable_h2t
+#
+#
+
+#
+# h2t, the herdr-to-tmux migration's command, as installed in
+# ~/.local/share/h2t by its chezmoi external, run by Bun from its source.
+#
+
+root=${H2T_ROOT:-${XDG_DATA_HOME:-$HOME/.local/share}/h2t}
+main=$root/packages/h2t/src/main.ts
+if [ ! -f "$main" ]; then
+    printf 'h2t: not installed in %s\n' "$root" >&2
+    exit 1
+fi
+bun=$(command -v bun 2>/dev/null) ||
+    bun=${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims/bun
+exec "$bun" "$main" "$@"
