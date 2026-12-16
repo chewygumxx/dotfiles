@@ -77,6 +77,7 @@ fi
         [hypr]="$cfg_dir/hypr"
         [nvim]="$cfg_dir/nvim"
         [sysu]="$cfg_dir/systemd/user"
+        [tmux]="$cfg_dir/tmux"
         [wez]="$cfg_dir/wezterm"
         [yazi]="$cfg_dir/yazi"
         [zsh]="$cfg_dir/zsh"
