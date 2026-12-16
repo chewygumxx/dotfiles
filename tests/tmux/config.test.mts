@@ -12,7 +12,9 @@
 // change, and set what herdr's general settings set.
 
 import { describe, expect, it } from "bun:test";
-import { conf, dir, Server, sandbox } from "./harness.mts";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { conf, dir, Server, sandbox, until } from "./harness.mts";
 
 sandbox();
 
@@ -93,6 +95,52 @@ describe("tmux.conf", () => {
         server.ok("set-option", "-p", "-t", "main:", "@h2t_ambiguous", "1");
         expect(border()).toBe(
             "1 #[reverse]!!#[noreverse] #[bold]planner#[nobold]",
+        );
+    });
+
+    it("AT-UI-02: shows an agent's state, and what a blocked one waits on", () => {
+        const server = new Server(dir("work"));
+        const border = () =>
+            server.get("main:", "#{T:pane-border-format}").trim();
+        server.ok("set-option", "-p", "-t", "main:", "@h2t_name", "planner");
+        server.ok("set-option", "-p", "-t", "main:", "@h2t_state", "ready");
+        expect(border()).toBe("1 #[bold]planner#[nobold] #[dim]ready#[nodim]");
+        server.ok("set-option", "-p", "-t", "main:", "@h2t_state", "blocked");
+        server.ok("set-option", "-p", "-t", "main:", "@h2t_waits", "plan");
+        expect(border()).toBe(
+            "1 #[bold]planner#[nobold] #[dim]blocked:plan#[nodim]",
+        );
+    });
+
+    it("reports a pane that exited to h2t", async () => {
+        const server = new Server(dir("work"));
+        const bin = dir("bin");
+        const log = join(bin, "log");
+        writeFileSync(
+            join(bin, "h2t"),
+            `#!/bin/sh\nprintf '%s\\n' "$*" >> ${log}\n`,
+            { mode: 0o755 },
+        );
+        server.ok(
+            "set-environment",
+            "-g",
+            "PATH",
+            `${bin}:${process.env.PATH ?? "/usr/bin:/bin"}`,
+        );
+        const pane = server.ok(
+            "new-window",
+            "-d",
+            "-P",
+            "-F",
+            "#{pane_id}",
+            "exit 0",
+        );
+        await until(
+            () => (existsSync(log) ? readFileSync(log, "utf8") : ""),
+            (text) => text.includes("tmux-event"),
+        );
+        expect(readFileSync(log, "utf8").trim()).toBe(
+            `tmux-event pane-exited ${server.socket} ${pane}`,
         );
     });
 
