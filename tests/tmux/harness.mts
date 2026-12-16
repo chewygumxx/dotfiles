@@ -219,7 +219,17 @@ export class Client {
         await this.type(keys.prefix, ...chunks);
     }
 
+    // Expands a format as this client sees it: its session, window and
+    // pane. list-clients expands each line in its client's context, which
+    // display-message, run from outside, does not.
     get(format: string): string {
-        return this.server.ok("display-message", "-p", "-c", this.name, format);
+        const lines = this.server.lines(
+            "list-clients",
+            "-F",
+            `#{client_name}\t${format}`,
+        );
+        const line = lines.find((l) => l.startsWith(`${this.name}\t`));
+        if (line === undefined) throw new Error(`no client ${this.name}`);
+        return line.slice(this.name.length + 1);
     }
 }

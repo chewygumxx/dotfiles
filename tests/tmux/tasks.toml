@@ -40,3 +40,12 @@ tags        = [
     "covers:home/dot_config/tmux",
 ]
 run         = "bun test ./tests/tmux/topology.test.mts"
+
+["test:tmux:worktrunk"]
+description = "Test Worktrunk's tmux aliases and hooks on a scratch repository"
+tags        = [
+    "test",
+    "covers:home/dot_config/tmux",
+    "covers:home/dot_config/worktrunk",
+]
+run         = "bun test ./tests/tmux/worktrunk.test.mts"

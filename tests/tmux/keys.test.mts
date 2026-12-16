@@ -265,6 +265,9 @@ describe("general", () => {
             "Send C-s to the pane",
             "Split left and right",
             "Navigate",
+            "Worktree: switch or create",
+            "Worktree: remove",
+            "Worktree: merge into its target",
         ]) {
             expect(noted).toContain(note);
         }
