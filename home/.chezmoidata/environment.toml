@@ -148,10 +148,14 @@ variables move them."""
 name  = "CARGO_HOME"
 value = "${XDG_DATA_HOME}/cargo"
 
-# [[environment.variables]]
-# name    = "CODEX_HOME"
-# value   = "${XDG_DATA_HOME}/codex"
-# comment = "Codex keeps config, credentials and state in one root."
+[[environment.variables]]
+name    = "CODEX_HOME"
+value   = "${XDG_DATA_HOME}/codex"
+inherit = true
+comment = """
+Codex keeps config, credentials, hooks and state in one root. An inherited
+value wins, so a program that gives Codex a home of its own, as
+herdr-to-tmux's PRE-03 server does, keeps it in every shell it starts."""
 
 [[environment.variables]]
 name    = "DO_NOT_TRACK"
