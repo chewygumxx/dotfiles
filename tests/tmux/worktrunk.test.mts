@@ -21,7 +21,13 @@ import {
     expect,
     it,
 } from "bun:test";
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+    mkdirSync,
+    mkdtempSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { dir, Server, sandbox, until } from "./harness.mts";
@@ -58,9 +64,13 @@ const sessions = () =>
         "#{session_id} #{session_name} #{@h2t_class} #{@h2t_worktree}",
     );
 
-// Worktrunk's configuration, rendered once: chezmoi takes seconds over it,
-// reading the whole source state. An empty chezmoi configuration keeps the
+// Worktrunk's configuration, rendered once by chezmoi from its template.
+// The template reads the fragments in settings/ beside it, so a stand-in
+// source holding only a link to them renders it, offline and at once:
+// rendering from the whole source state would also evaluate externals,
+// which ask GitHub for releases. An empty chezmoi configuration keeps the
 // user's own out.
+const worktrunk = join(source, "home", "dot_config", "worktrunk");
 let rendered = "";
 let config = "";
 
@@ -68,21 +78,17 @@ beforeAll(() => {
     rendered = mkdtempSync(join(tmpdir(), "tmux-worktrunk."));
     const empty = join(rendered, "chezmoi.toml");
     writeFileSync(empty, "");
-    const result = Bun.spawnSync([
-        "chezmoi",
-        "--config",
-        empty,
-        "--source",
-        source,
-        "--destination",
-        rendered,
-        "cat",
-        join(rendered, ".config", "worktrunk", "config.toml"),
-    ]);
+    const stand = join(rendered, "source");
+    mkdirSync(stand);
+    symlinkSync(join(worktrunk, "settings"), join(stand, "settings"));
+    const result = Bun.spawnSync(
+        ["chezmoi", "--config", empty, "--source", stand, "execute-template"],
+        { stdin: Bun.file(join(worktrunk, "config.toml.tmpl")) },
+    );
     if (result.exitCode !== 0) throw new Error(result.stderr.toString());
     config = join(rendered, "worktrunk.toml");
     writeFileSync(config, result.stdout);
-}, 60_000);
+});
 
 afterAll(() => rmSync(rendered, { recursive: true, force: true }));
 
@@ -184,8 +190,17 @@ describe("Worktrunk's hooks under tmux", () => {
         );
         const tree = `${repo}.wt/busy`;
         const bin = dir("bin");
-        symlinkSync(Bun.which("sleep") ?? "/bin/sleep", join(bin, "claude"));
-        const agent = Bun.spawn([join(bin, "claude"), "60"], {
+        // A stand-in named as the harness is: a script, as the kernel names
+        // a process by the file it executes, and a multi-call coreutils
+        // refuses to run as `claude` through a link.
+        writeFileSync(
+            join(bin, "claude"),
+            "#!/bin/sh\nwhile :; do sleep 1; done\n",
+            {
+                mode: 0o755,
+            },
+        );
+        const agent = Bun.spawn([join(bin, "claude")], {
             cwd: tree,
             env,
         });
