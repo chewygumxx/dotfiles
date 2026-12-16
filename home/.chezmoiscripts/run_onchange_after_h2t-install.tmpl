@@ -40,6 +40,9 @@ if [ ! -d "$root/.git" ]; then
         /packages/ /package.json /bun.lock /bunfig.toml
 fi
 git -C "$root" fetch --quiet origin "$revision"
-git -C "$root" -c advice.detachedHead=false checkout --quiet --detach "$revision"
+# The clone is this script's alone, so its checkout overrides whatever
+# changed there, such as bun install marking a package's bin executable.
+git -C "$root" -c advice.detachedHead=false \
+    checkout --quiet --force --detach "$revision"
 cd "$root"
 bun install --production --ignore-scripts --frozen-lockfile
