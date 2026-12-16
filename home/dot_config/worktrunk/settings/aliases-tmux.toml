@@ -1,0 +1,216 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://worktrunk.dev/schema/user-config.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/worktrunk/settings/aliases-tmux.toml
+#
+#
+
+#
+# The herdr aliases' counterparts for tmux: a session per checkout, on the
+# server of the pane they run in ($TMUX), or else the default one. Each is
+# idempotent, takes no focus, labels the session and prints its
+# identifiers as JSON with --format=json.
+#
+# A session records its checkout in @h2t_worktree, and whether it is the
+# repository's primary checkout or a linked worktree in @h2t_class, so a
+# checkout is found again by its path, never by a name, which a person may
+# change.
+#
+
+[aliases]
+"tmux:session" = '''
+# wt tmux:session <path> <label> [repository|worktree] [--format=json]
+set -- {{ args }}
+format=text path= label= class=worktree n=0
+for arg; do
+    case $arg in
+        --format=json) format=json ;;
+        --format=text) format=text ;;
+        *)
+            n=$((n + 1))
+            case $n in
+                1) path=$arg ;;
+                2) label=$arg ;;
+                3) class=$arg ;;
+            esac
+            ;;
+    esac
+done
+if [ -z "$path" ] || [ -z "$label" ] || [ "$n" -gt 3 ]; then
+    printf '%s\n' 'Usage: wt tmux:session <path> <label> [repository|worktree] [--format=json]' >&2
+    exit 2
+fi
+if ! command -v tmux >/dev/null; then
+    printf '%s\n' 'tmux: command not found' >&2
+    exit 127
+fi
+
+tab=$(printf '\t')
+session=$(tmux list-sessions -F "#{session_id}$tab#{@h2t_worktree}" 2>/dev/null |
+    awk -F "$tab" -v path="$path" '$2 == path { print $1; exit }')
+if [ -n "$session" ]; then
+    opened=true
+else
+    opened=false
+    # tmux takes neither . nor : in a session's name. A name in use for
+    # another checkout gets a number.
+    base=$(printf '%s' "$label" | tr '.:' '__')
+    name=$base n=1
+    while tmux has-session -t "=$name" 2>/dev/null; do
+        n=$((n + 1))
+        name="$base-$n"
+    done
+    session=$(tmux new-session -d -P -F '#{session_id}' -s "$name" -n root -c "$path") || exit
+    tmux set-option -t "$session" @h2t_worktree "$path" || exit
+    tmux set-option -t "$session" @h2t_class "$class" || exit
+    tmux select-pane -t "$session:" -T root || exit
+fi
+if [ "$format" = json ]; then
+    ids=$(tmux display-message -p -t "$session:" '#{session_id} #{window_id} #{pane_id}') || exit
+    set -- $ids
+    jq -n --arg session "$1" --arg window "$2" --arg pane "$3" --argjson opened "$opened" \
+        '{session_id: $session, window_id: $window, pane_id: $pane, already_open: $opened}'
+fi
+'''
+
+"tmux:open" = '''
+# wt tmux:open [-c|--create] <branch> [--format=json]
+set -- {{ args }}
+create= branch= format=
+while [ "$#" -gt 0 ]; do
+    case $1 in
+        -c|--create) create=--create ;;
+        --format=json) format=--format=json ;;
+        --format=text) format= ;;
+        -h|--help)
+            printf '%s\n' 'Usage: wt tmux:open [-c|--create] <branch> [--format=json]'
+            exit 0
+            ;;
+        -?*)
+            printf 'Unknown option: %s\n' "$1" >&2
+            exit 2
+            ;;
+        *)
+            if [ -n "$branch" ]; then
+                printf 'Unexpected argument: %s\n' "$1" >&2
+                exit 2
+            fi
+            branch=$1
+            ;;
+    esac
+    shift
+done
+if [ -z "$branch" ]; then
+    printf '%s\n' 'Usage: wt tmux:open [-c|--create] <branch> [--format=json]' >&2
+    exit 2
+fi
+
+checkout=$(WORKTRUNK_TMUX_OPEN=1 wt switch ${create:+--create} --no-cd --format=json "$branch") || exit
+path=$(printf '%s\n' "$checkout" | jq -er '.path | strings') || exit
+{% if label is defined %}
+label={{ label }}
+{% else %}
+label={{ repo }}/$(printf '%s\n' "$checkout" | jq -er '.branch | strings') || exit
+{% endif %}
+{% if class is defined %}
+class={{ class }}
+{% else %}
+class=worktree
+{% endif %}
+exec wt tmux:session "$path" "$label" "$class" $format
+'''
+
+"tmux:wksp" = '''
+# wt tmux:wksp [--format=json]
+slug={{ repo }}
+{% if owner is defined and owner and remote_repo is defined and remote_repo %}
+owner={{ owner }}
+remote_repo={{ remote_repo }}
+case $owner in
+    chewygumxx) owner='~cgxx' ;;
+    xxdorothy) owner='~xxdy' ;;
+esac
+slug="$owner/$remote_repo"
+{% endif %}
+exec wt tmux:open --label="$slug" --class=repository {{ args }} {{ primary_worktree_path }}
+'''
+
+"tmux:fish" = '''
+# Open the primary checkout and its linked worktrees in tmux.
+wt tmux:wksp >/dev/null || exit
+trees=$(wt list --format=json) || exit
+rows=$(printf '%s\n' "$trees" | jq -r '
+    .items[]
+    | select(.worktree and (.worktree.main | not) and (.worktree.state != "prunable"))
+    | [.worktree.path, (.branch // (.worktree.path | split("/") | last))]
+    | @tsv
+') || exit
+
+tab=$(printf '\t')
+while IFS=$tab read -r path branch; do
+    [ -n "$path" ] || continue
+    wt tmux:session "$path" {{ repo }}/"$branch" worktree || exit
+done <<EOF
+$rows
+EOF
+'''
+
+"tmux:pick" = '''
+# wt tmux:pick open|remove|merge
+# A picker over the repository's worktrees, for tmux's popups (P S-g,
+# P M-g, P M-m), as herdr's worktrunk plugin offers. Opening switches the
+# client to the checkout's session; a name typed and not matched, or
+# forced with Alt+Enter, creates the branch. A failure waits to be read.
+set -- {{ args }}
+action=${1:-}
+fail() {
+    printf '\n%s\nPress Enter to close. ' "$1" >&2
+    read -r _
+    exit 1
+}
+trees=$(wt list --branches --format=json) || fail 'Not in a repository Worktrunk knows.'
+case $action in
+    open)
+        picked=$(printf '%s\n' "$trees" | jq -r '.items[] | .branch // empty' |
+            fzf --print-query --expect=alt-enter --prompt='switch or create> ')
+        [ "$?" -eq 130 ] && exit 0
+        query=$(printf '%s\n' "$picked" | sed -n 1p)
+        key=$(printf '%s\n' "$picked" | sed -n 2p)
+        match=$(printf '%s\n' "$picked" | sed -n 3p)
+        if [ "$key" = alt-enter ] || [ -z "$match" ]; then
+            branch=$(printf '%s' "$query" | tr ' ' '-')
+        else
+            branch=$match
+        fi
+        [ -n "$branch" ] || exit 0
+        if printf '%s\n' "$trees" | jq -e --arg b "$branch" 'any(.items[]; .branch == $b)' >/dev/null; then
+            opened=$(wt tmux:open "$branch" --format=json) || fail "Could not open $branch."
+        else
+            opened=$(wt tmux:open --create "$branch" --format=json) || fail "Could not create $branch."
+        fi
+        tmux switch-client -t "$(printf '%s\n' "$opened" | jq -r '.session_id')"
+        ;;
+    remove|merge)
+        row=$(printf '%s\n' "$trees" | jq -r '
+            .items[]
+            | select(.worktree and (.worktree.main | not))
+            | [.branch // "", .worktree.path] | @tsv
+        ' | fzf --delimiter='\t' --with-nth=1 --prompt="$action> ") || exit 0
+        branch=${row%%"$(printf '\t')"*}
+        path=${row#*"$(printf '\t')"}
+        if [ "$action" = remove ]; then
+            wt remove "$branch" || fail "Did not remove $branch."
+        else
+            (cd "$path" && wt merge) || fail "Did not merge $branch."
+        fi
+        ;;
+    *)
+        printf '%s\n' 'Usage: wt tmux:pick open|remove|merge' >&2
+        exit 2
+        ;;
+esac
+'''
