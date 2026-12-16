@@ -15,7 +15,10 @@
 # @description
 #     Reads text stdin, textwraps with markdown awareness at width of
 #     80 characters, sends it as text to a herdr pane hosting an agent, and
-#     successively sends the key 'enter'.
+#     successively sends the key 'enter'. Under tmux, outside herdr, h2t
+#     delivers it instead, at once (`h2t send`) or later (`h2t schedule`),
+#     refusing an agent not ready; the agent is then an h2t label,
+#     identifier or prefix (herdr-to-tmux D-24).
 #
 # @option -d<date> | --date=<date>
 #     `systemd-run --user --unit=herdr-send-<agent>-<stamp>
@@ -76,6 +79,14 @@ message="$(prettier --no-config --no-editorconfig --parser markdown \
     --prose-wrap always --print-width 80)" \
     || fatal 'failed to wrap message'
 [[ "$message" == *[^[:space:]]* ]] || fatal 'empty message on stdin'
+
+if [[ -n "$TMUX" && "$HERDR_ENV" != 1 && -z "$HERDR_PANE_ID" ]] \
+    && (( $+commands[h2t] )); then
+    if [[ -n "$date" ]]; then
+        print -rn -- "$message" | exec h2t schedule --at "$date" -- "$agent" -
+    fi
+    print -rn -- "$message" | exec h2t send -- "$agent" -
+fi
 
 # Deferred sends re-run this script from a transient timer, handing it the
 # already wrapped message back on stdin via StandardInputData=
