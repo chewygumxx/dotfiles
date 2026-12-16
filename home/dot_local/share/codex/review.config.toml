@@ -14,21 +14,26 @@
 #     codex -p review
 #     codex exec -p review --ephemeral -o <report> - < <brief>
 #
-# Composed from the Codex configuration trials of 2026-12-13
-# (harness-configuration-evaluation), arm X with a review policy in place of
-# the research one:
+# Composed from the Codex configuration trials of 2026-12-13, arm X with a
+# review policy in place of the research one, and tuned by the review
+# trials of 2026-12-16, both in harness-configuration-evaluation:
 #
 # - Instructions are the lever and inference settings add little, so the
 #   policy is the profile. It goes in as developer instructions, which keep
 #   Codex's own operational instructions and their updates.
+# - Stock Codex already reviews thoroughly: it found 71 of 72 seeded
+#   defects. The policy adds depth where no brief says what to check, about
+#   one more real issue a review, and a statement of what was checked, for
+#   about 40% more tokens. Given a full brief, stock Codex matched it. So
+#   the policy spends its words on scope, verification and the report, not
+#   on looking harder.
 # - personality "none" drops the stock Personality, Writing style,
-#   Intermediate commentary and Final answer sections, whose rules forbid
-#   unsolicited concerns, recommendations and comparisons. Developer
-#   instructions alone do not override them. The policy restates what a
-#   review needs from the dropped Final answer section.
-# - Codex's repository research was already thorough without instructions;
-#   they changed its exposition. So the policy spends its words on scope,
-#   verification and the report, not on looking harder.
+#   Intermediate commentary and Final answer sections. It added no
+#   findings, but it lets the policy's own style rules hold: no em dash in
+#   15 reports with it, 15 in one report without it. The policy restates
+#   what a review needs from the dropped Final answer section.
+# - model_verbosity stays at the model's default: "high" made reviews a
+#   fifth longer and found nothing more.
 # - A profile Codex cannot find is ignored without a warning: this file
 #   must sit in $CODEX_HOME, which is ~/.local/share/codex here.
 #
@@ -39,7 +44,7 @@
 # decides. approvals_reviewer "user" keeps the default auto-reviewer, a
 # model, from approving that on its own. `codex exec` rejects every such
 # request at once, so there the report is the final message: take it
-# with -o.
+# with -o. No trial asked to leave the sandbox, so this went untested.
 #
 # Model and reasoning effort come from config.toml. Codex's built-in
 # /review clones this configuration, developer instructions included, and
@@ -49,7 +54,6 @@
 
 
 personality        = "none"
-model_verbosity    = "high"
 web_search         = "live"
 sandbox_mode       = "read-only"
 approval_policy    = "on-request"
