@@ -13,7 +13,9 @@
 # Shadow wrapper as configuration
 #
 # Linked from ~/.local/bin/claude, which PATH puts ahead of the real
-# executable, so every caller gets it, not only interactive zsh.
+# executable, so every caller gets it, not only interactive zsh. Each
+# account's bin/claude, linked as ~/.local/bin/claude-<account>, runs it
+# too.
 #
 # `claude doctor`
 # https://code.claude.com/docs/en/settings
@@ -55,7 +57,21 @@ export CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME=1
 # Directories
 # ------------
 
-export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/claude/common}"
+# Each account is a directory beside this one, with its own credentials,
+# and its bin/claude sets CLAUDE_CONFIG_DIR to it before running this file.
+# common/ holds only what the accounts share, so it is never an account.
+# An inherited CLAUDE_CONFIG_DIR is kept, as with-claude.sh and a child
+# session rely on. Unset, or naming common/ or the directory above it,
+# the flat layout before the accounts, it is vtracey's.
+__claude_dir="${__this_file:h3}"
+
+if [[ -z "${CLAUDE_CONFIG_DIR:-}" ||
+    "${CLAUDE_CONFIG_DIR:A}" == ("$__claude_dir"|"$__claude_dir/common") ]]; then
+    [[ -n "${CLAUDE_CONFIG_DIR:-}" ]] &&
+        __info "Not an account, using vtracey: CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR"
+    CLAUDE_CONFIG_DIR="$__claude_dir/vtracey"
+fi
+export CLAUDE_CONFIG_DIR
 
 if [[ ! -d "$CLAUDE_CONFIG_DIR" ]]; then
     command mkdir -p -- "$CLAUDE_CONFIG_DIR" ||
