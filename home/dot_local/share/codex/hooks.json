@@ -1,0 +1,26 @@
+{
+    "hooks": {
+        "SessionStart": [
+            {
+                "hooks": [
+                    {
+                        "command": "\"$HOME/.local/bin/harness-hook\" codex session",
+                        "timeout": 10,
+                        "type": "command"
+                    }
+                ]
+            }
+        ],
+        "SessionEnd": [
+            {
+                "hooks": [
+                    {
+                        "command": "\"$HOME/.local/bin/harness-hook\" codex",
+                        "timeout": 10,
+                        "type": "command"
+                    }
+                ]
+            }
+        ]
+    }
+}

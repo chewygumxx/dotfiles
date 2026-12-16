@@ -11,12 +11,27 @@
 
 disableAllHooks = false
 
+# Each event goes to the host Claude Code runs under, by harness-hook:
+# under herdr, herdr's herdr-agent-state.sh with the arguments given here,
+# as before; under tmux, h2t. An event with no arguments for herdr goes to
+# h2t alone.
+
 [[hooks.SessionStart]]
 matcher = "*"
 
 [[hooks.SessionStart.hooks]]
 type    = "command"
 command = """
-sh -c "bash '${CLAUDE_CONFIG_DIR:=$HOME/.claude}/hooks/herdr-agent-state.sh' session"
+"$HOME/.local/bin/harness-hook" claude session
+"""
+timeout = 10
+
+[[hooks.SessionEnd]]
+matcher = "*"
+
+[[hooks.SessionEnd.hooks]]
+type    = "command"
+command = """
+"$HOME/.local/bin/harness-hook" claude
 """
 timeout = 10
