@@ -54,6 +54,13 @@
 .config/worktrunk/scripts/herdr-workspace
 .local/var/claude/settings.json                 # Now deployed to .local/share/claude
 .local/var/claude/themes/chewy-claude.json      # Now deployed to .local/share/claude
+.local/share/claude/bin/claude                  # Now deployed to .local/share/claude/common
+.local/share/claude/bin/claude-statusline-proxy
+.local/share/claude/hooks/format.sh
+.local/share/claude/hooks/wrapped-log.sh
+.local/share/claude/settings.json
+.local/share/claude/skills
+.local/share/claude/themes/chewy-claude.json
 
 # ------------------
 # Chewytop Removed
