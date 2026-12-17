@@ -12,10 +12,65 @@
 ## methods
 ---
 
-### M.adjacent
+### M.header_token_role
 ---
 ```lua
-function M.adjacent(
+function M.header_token_role(
+  node: TSNode {
+    parent = function,
+    next_sibling = function,
+    prev_sibling = function,
+    next_named_sibling = function,
+    prev_named_sibling = function,
+    iter_children = function,
+    field = function,
+    child_count = function,
+    child = function,
+    named_child_count = function,
+    named_children = function,
+    __has_ancestor = function,
+    named_child = function,
+    child_with_descendant = function,
+    start = function,
+    end_ = function,
+    range = function,
+    type = function,
+    symbol = function,
+    named = function,
+    missing = function,
+    extra = function,
+    has_changes = function,
+    has_error = function,
+    sexpr = function,
+    id = function,
+    tree = function,
+    descendant_for_range = function,
+    named_descendant_for_range = function,
+    equal = function,
+    byte_length = function,
+},
+  source: (string|integer)
+) -> role string?
+```
+
+
+
+
+
+The role a token plays in the header line it sits on, such as
+`"repo.owner"` or `"path.ext"`, or nil if it is on no header line.
+
+
+
+
+
+
+
+
+### M.header_role
+---
+```lua
+function M.header_role(
   match: table<integer,TSNode[]>,
   _: integer,
   source: (string|integer),
@@ -26,78 +81,19 @@ function M.adjacent(
 
 @param `_` - Pattern id (unused)
 
-@param `predicate` - `{ "adjacent?", "@a", "@b", ... }`
+@param `predicate` - `{ "header-role?", "@a", role }`
 
 
 
 
 
 
-Treesitter query predicate: `#adjacent? @a @b ...`
-True if every captured node is separated only by whitespace, in order.
-
-
-
-
-
-
-
-
-### M.last_matching
----
-```lua
-function M.last_matching(
-  match: table<integer,TSNode[]>,
-  _: integer,
-  source: (string|integer),
-  predicate: string[]
-) ->  boolean
-```
-@param `match` - Capture id -> matched nodes
-
-@param `_` - Pattern id (unused)
-
-@param `predicate` - `{ "last-matching?", "@a", pat }`
-
-
-
-
-
-
-Treesitter query predicate: `#last-matching? @a "pattern"`
-True unless some node's next sibling's text matches pattern.
-
-
-
-
-
-
-
-
-### M.header_line
----
-```lua
-function M.header_line(
-  match: table<integer,TSNode[]>,
-  _: integer,
-  source: (string|integer),
-  predicate: string[]
-) ->  boolean
-```
-@param `match` - Capture id -> matched nodes
-
-@param `_` - Pattern id (unused)
-
-@param `predicate` - `{ "header-line?", "@a", shape }`
-
-
-
-
-
-
-Treesitter query predicate: `#header-line? @capture ["repo"|"path"]`
-True if every captured node's expanded line matches one of
-`HEADER_LINE_PATTERNS` (optionally restricted to a given shape).
+Treesitter query predicate: `#header-role? @capture role`
+True if every captured node plays role on a file header line, as
+`M.header_token_role` names it. Each pattern captures a single node,
+whose role is read from its line: a pattern that sequenced the tokens
+instead would make a query cursor try every ordered choice of them from
+a comment, which is ruinous in a long one.
 
 
 

@@ -12,7 +12,7 @@
 --
 -- The predicates only ever call `:range()`/`:prev_sibling()`/
 -- `:next_sibling()` on nodes, plus the `:start()`/`:end_()` that
--- `vim.treesitter.get_node_text` needs for `M.last_matching`, and accept a
+-- `vim.treesitter.get_node_text` needs for `M.header_role`, and accept a
 -- raw source string in place of a bufnr, so a real parsed buffer isn't
 -- needed: a chain of duck-typed fake nodes exercises the same code paths.
 --
@@ -55,212 +55,151 @@ local function fake_chain(specs)
     return nodes
 end
 
-describe("util.treesitter.adjacent", function()
-    it("is true with fewer than two captured nodes", function()
-        local nodes = fake_chain(
-            { { row = 0, start_col = 0, end_col = 2 } }
-        )
-        eq(
-            treesitter.adjacent(
-                { ["@a"] = nodes },
-                0,
-                "ab",
-                { "adjacent?", "@a" }
-            ),
-            true
-        )
-    end)
-
-    it("is true when only whitespace separates same-row nodes", function()
-        local nodes = fake_chain({
-            { row = 0, start_col = 0, end_col = 2 },
-            { row = 0, start_col = 4, end_col = 6 },
-        })
-        local match = { ["@a"] = { nodes[1] }, ["@b"] = { nodes[2] } }
-        eq(
-            treesitter.adjacent(
-                match,
-                0,
-                "ab  cd",
-                { "adjacent?", "@a", "@b" }
-            ),
-            true
-        )
-    end)
-
-    it("is false when non-whitespace separates same-row nodes", function()
-        local nodes = fake_chain({
-            { row = 0, start_col = 0, end_col = 2 },
-            { row = 0, start_col = 3, end_col = 5 },
-        })
-        local match = { ["@a"] = { nodes[1] }, ["@b"] = { nodes[2] } }
-        eq(
-            treesitter.adjacent(
-                match,
-                0,
-                "ab-cd",
-                { "adjacent?", "@a", "@b" }
-            ),
-            false
-        )
-    end)
-
-    it("is false across different rows", function()
-        local nodes = fake_chain({
-            { row = 0, start_col = 0, end_col = 2 },
-            { row = 1, start_col = 0, end_col = 2 },
-        })
-        local match = { ["@a"] = { nodes[1] }, ["@b"] = { nodes[2] } }
-        eq(
-            treesitter.adjacent(
-                match,
-                0,
-                "ab\nab",
-                { "adjacent?", "@a", "@b" }
-            ),
-            false
-        )
-    end)
-
-    it("sorts captured nodes by position before checking gaps", function()
-        -- "@a" resolves after "@b" here, deliberately out of source order.
-        local nodes = fake_chain({
-            { row = 0, start_col = 0, end_col = 2 },
-            { row = 0, start_col = 4, end_col = 6 },
-        })
-        local match = { ["@a"] = { nodes[2] }, ["@b"] = { nodes[1] } }
-        eq(
-            treesitter.adjacent(
-                match,
-                0,
-                "ab  cd",
-                { "adjacent?", "@a", "@b" }
-            ),
-            true
-        )
-    end)
-end)
-
-describe("util.treesitter.last_matching", function()
-    -- `queries/comment/highlights.scm` uses this to find the extension of
-    -- a header's path: a word is the extension only if no later sibling
-    -- is a word as well. "a.lua" is three nodes, "a", "." and "lua".
-    local source = "a.lua"
-    local words  = "^[%w_]+$"
-
-    ---@return table[] nodes
-    local path = function()
-        return fake_chain({
-            { row = 0, start_col = 0, end_col = 1 },
-            { row = 0, start_col = 1, end_col = 2 },
-            { row = 0, start_col = 2, end_col = 5 },
-        })
-    end
-
-    --- Runs the predicate over one captured node.
-    ---@param node table
-    ---@return boolean
-    local last = function(node)
-        return treesitter.last_matching(
-            { ["@a"] = { node } },
-            0,
-            source,
-            { "last-matching?", "@a", words }
-        )
-    end
-
-    it("is true for the last node whose siblings match", function()
-        eq(last(path()[3]), true)
-    end)
-
-    it("is false when a later sibling matches too", function()
-        -- "." does not match, but "lua" after it does
-        eq(last(path()[1]), false)
-    end)
-
-    it("is true when the capture is absent", function()
-        eq(
-            treesitter.last_matching(
-                {},
-                0,
-                source,
-                { "last-matching?", "@a", words }
-            ),
-            true
-        )
-    end)
-end)
-
-describe("util.treesitter.header_line", function()
-    it("matches a repo-slug header line", function()
-        local source = "~chewygumxx/nvim-config.git"
-        local nodes  = fake_chain({
-            { row = 0, start_col = 0, end_col = 1 },
-            { row = 0, start_col = 1, end_col = #source },
-        })
-        local match  = { ["@a"] = { nodes[1] } }
-        eq(
-            treesitter.header_line(match, 0, source, { "header-line?", "@a" }),
-            true
-        )
-    end)
-
-    it("matches a repo-path header line", function()
-        local source = "::: :/lua/util/treesitter.lua"
-        local nodes  = fake_chain({
-            { row = 0, start_col = 0, end_col = #source },
-        })
-        local match  = { ["@a"] = { nodes[1] } }
-        eq(
-            treesitter.header_line(
-                match,
-                0,
-                source,
-                { "header-line?", "@a", "path" }
-            ),
-            true
-        )
-    end)
-
-    it(
-        "rejects a path-shaped line when restricted to the repo shape",
-        function()
-            local source = "::: :/lua/util/treesitter.lua"
-            local nodes  = fake_chain({
-                { row = 0, start_col = 0, end_col = #source },
-            })
-            local match  = { ["@a"] = { nodes[1] } }
-            eq(
-                treesitter.header_line(
-                    match,
-                    0,
-                    source,
-                    { "header-line?", "@a", "repo" }
-                ),
-                false
-            )
+--- Splits a one-line source into tokens the way tree-sitter-comment does:
+--- a run of word characters, optionally after a `~`, or one other
+--- non-blank character.
+---@param source string
+---@return table[] nodes
+local function tokenize(source)
+    ---@type { row: integer, start_col: integer, end_col: integer } []
+    local specs = {}
+    local pos   = 1
+    while pos <= #source do
+        local s, e = source:find("^~?[%w_]+", pos)
+        if not s then
+            s, e = source:find("^%S", pos)
         end
-    )
+        if s and e then
+            specs[#specs + 1] = { row = 0, start_col = s - 1, end_col = e }
+            pos               = e + 1
+        else
+            pos = pos + 1
+        end
+    end
+    return fake_chain(specs)
+end
 
-    it("rejects a line matching neither header shape", function()
-        local source = "just a regular comment"
-        local nodes  = fake_chain({
-            { row = 0, start_col = 0, end_col = #source },
+--- The role of every token in a one-line source, `false` for none.
+---@param source string
+---@return (string | false)[] roles
+local function roles_of(source)
+    ---@type (string | false)[]
+    local roles = {}
+    for i, node in ipairs(tokenize(source)) do
+        roles[i] = treesitter.header_token_role(node, source) or false
+    end
+    return roles
+end
+
+describe("util.treesitter.header_token_role", function()
+    it("reads a repo-slug line, a hyphenated name included", function()
+        eq(roles_of("- ~chewygumxx/herdr-to-tmux.git"), {
+            false,
+            "repo.owner",
+            "repo.solidus",
+            "repo.name",
+            "repo.name",
+            "repo.name",
+            "repo.name",
+            "repo.name",
+            "repo.dot",
+            "repo.ext",
         })
-        local match  = { ["@a"] = { nodes[1] } }
+    end)
+
+    it("reads a repo-path line", function()
+        eq(roles_of("- ::: :/home/dot_config/init.lua"), {
+            false,
+            "path.prepend",
+            "path.prepend",
+            "path.prepend",
+            "path.start",
+            "path.start",
+            "path.root_dir",
+            "path.sep",
+            "path.subdir",
+            "path.sep",
+            "path.base",
+            "path.dot",
+            "path.ext",
+        })
+    end)
+
+    it("names a file at the root its base, not the root directory", function()
+        eq(roles_of("::: :/PLAN.md"), {
+            "path.prepend",
+            "path.prepend",
+            "path.prepend",
+            "path.start",
+            "path.start",
+            "path.base",
+            "path.dot",
+            "path.ext",
+        })
+    end)
+
+    it("gives a dot file no extension", function()
+        eq(roles_of("::: :/.editorconfig"), {
+            "path.prepend",
+            "path.prepend",
+            "path.prepend",
+            "path.start",
+            "path.start",
+            "path.base",
+            "path.base",
+        })
+    end)
+
+    it("gives no role on a line that only mentions a header", function()
+        eq(roles_of("see ~chewygumxx/dotfiles.git for more"), {
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+        })
+        eq(roles_of("just a regular comment"), { false, false, false, false })
+    end)
+end)
+
+describe("util.treesitter.header_role", function()
+    local source = "~chewygumxx/dotfiles.git"
+    local nodes  = tokenize(source)
+
+    it("is true when every capture plays the role", function()
         eq(
-            treesitter.header_line(match, 0, source, { "header-line?", "@a" }),
+            treesitter.header_role(
+                { ["@a"] = { nodes[1] } },
+                0,
+                source,
+                { "header-role?", "@a", "repo.owner" }
+            ),
+            true
+        )
+    end)
+
+    it("is false when a capture plays another role", function()
+        eq(
+            treesitter.header_role(
+                { ["@a"] = { nodes[1], nodes[3] } },
+                0,
+                source,
+                { "header-role?", "@a", "repo.owner" }
+            ),
             false
         )
     end)
 
     it("is true when the capture is absent from match", function()
         eq(
-            treesitter.header_line(
+            treesitter.header_role(
                 {},
                 0,
                 "irrelevant",
-                { "header-line?", "@a" }
+                { "header-role?", "@a", "repo.owner" }
             ),
             true
         )

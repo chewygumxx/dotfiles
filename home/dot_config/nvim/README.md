@@ -29,7 +29,7 @@ their id there.
 Plugins are managed by [lazy.nvim](https://lazy.folke.io), language servers by
 Neovim's native `vim.lsp.config`, and every tool version by
 [mise](https://mise.jdx.dev). The test suite is
-[mini.test](https://github.com/nvim-mini/mini.test), currently 848 cases.
+[mini.test](https://github.com/nvim-mini/mini.test), currently 843 cases.
 
 ## Requirements
 

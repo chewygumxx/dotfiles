@@ -94,11 +94,8 @@ local expected = {
 --- valid only once `util.treesitter.setup()` has run.
 ---@type table<string, string>
 local provided = {
-    ["adjacent?"] = "matches captures that sit on one line with only "
-        .. "whitespace between them",
-    ["last-matching?"] = "matches only the last capture satisfying a "
-        .. "pattern",
-    ["header-line?"] = "matches captures on a repo-slug or path header line",
+    ["header-role?"] = "matches a token playing a given part of a repo-slug "
+        .. "or path header line",
     ["is-mise?"] = "restricts embedded run scripts to mise TOML files",
     ["set-lang-from-shebang!"] = "injects a run script as the language its "
         .. "shebang names",

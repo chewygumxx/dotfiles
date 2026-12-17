@@ -10,50 +10,59 @@
 ; Tree-sitter query for https://github.com/stsewd/tree-sitter-comment
 ;
 ; Header
+;
+; Each pattern captures one token and asks #header-role? which part of a
+; header line it is: a pattern sequencing the tokens instead would have the
+; query cursor try every ordered choice of them from a comment.
+;
 ; ~chewygumxx/dotfiles.git
 ("text" @comment.header.repo.owner
-  "text" @comment.header.repo.solidus
-  "text" @comment.header.repo.name
-  "text" @comment.header.repo.dot
-  "text" @comment.header.repo.ext
-  (#lua-match? @comment.header.repo.owner "^~[%w_]+$")
-  (#eq? @comment.header.repo.solidus "/")
-  (#lua-match? @comment.header.repo.name "^[%w_]+$")
-  (#eq? @comment.header.repo.dot ".")
-  (#eq? @comment.header.repo.ext "git")
-  (#adjacent? @comment.header.repo.owner
-    @comment.header.repo.solidus @comment.header.repo.name @comment.header.repo.dot
-    @comment.header.repo.ext))
+  (#header-role? @comment.header.repo.owner "repo.owner"))
 
-; ::: :/dot_config/nvim/queries/comment/highlights.scm
+("text" @comment.header.repo.solidus
+  (#eq? @comment.header.repo.solidus "/")
+  (#header-role? @comment.header.repo.solidus "repo.solidus"))
+
+("text" @comment.header.repo.name
+  (#header-role? @comment.header.repo.name "repo.name"))
+
+("text" @comment.header.repo.dot
+  (#eq? @comment.header.repo.dot ".")
+  (#header-role? @comment.header.repo.dot "repo.dot"))
+
+("text" @comment.header.repo.ext
+  (#eq? @comment.header.repo.ext "git")
+  (#header-role? @comment.header.repo.ext "repo.ext"))
+
+; ::: :/home/dot_config/nvim/queries/comment/highlights.scm
 ("text" @comment.header.path.prepend
-  "text" @comment.header.path.prepend
-  "text" @comment.header.path.prepend
-  "text" @comment.header.path.start
-  "text" @comment.header.path.start
-  "text" @comment.header.path.root_dir
   (#eq? @comment.header.path.prepend ":")
-  (#lua-match? @comment.header.path.start "^[:/]$")
-  (#lua-match? @comment.header.path.root_dir "^[%w_]+$")
-  (#adjacent? @comment.header.path.prepend @comment.header.path.start @comment.header.path.root_dir))
+  (#header-role? @comment.header.path.prepend "path.prepend"))
+
+("text" @comment.header.path.start
+  (#any-of? @comment.header.path.start ":" "/")
+  (#header-role? @comment.header.path.start "path.start"))
+
+("text" @comment.header.path.root_dir
+  (#header-role? @comment.header.path.root_dir "path.root_dir"))
 
 ("text" @comment.header.path.sep
-  (#any-of? @comment.header.path.sep "/")
-  (#header-line? @comment.header.path.sep))
+  (#eq? @comment.header.path.sep "/")
+  (#header-role? @comment.header.path.sep "path.sep"))
 
 ("text" @comment.header.path.subdir
-  (#lua-match? @comment.header.path.subdir "^[%w_]+$")
-  (#header-line? @comment.header.path.subdir))
+  (#header-role? @comment.header.path.subdir "path.subdir"))
 
 ("text" @comment.header.path.base
-  "text" @comment.header.path.dot
-  "text" @comment.header.path.ext
-  (#lua-match? @comment.header.path.base "^[%w_]+$")
-  (#header-line? @comment.header.path.base "path")
+  (#header-role? @comment.header.path.base "path.base"))
+
+("text" @comment.header.path.dot
   (#eq? @comment.header.path.dot ".")
+  (#header-role? @comment.header.path.dot "path.dot"))
+
+("text" @comment.header.path.ext
   (#lua-match? @comment.header.path.ext "^[%w_]+$")
-  (#last-matching? @comment.header.path.ext "^[%w_]+$")
-  (#adjacent? @comment.header.path.base @comment.header.path.dot @comment.header.path.ext))
+  (#header-role? @comment.header.path.ext "path.ext"))
 
 ; From https://github.com/nvim-treesitter/nvim-treesitter/blob/master/queries/comment/highlights.scm
 ; TODO(@chewygumxx): Yeet

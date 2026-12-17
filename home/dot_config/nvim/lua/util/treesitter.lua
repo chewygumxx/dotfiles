@@ -15,7 +15,7 @@
 
 local M = {}
 
--- #adjacent? @a @b ...
+-- #header-role? @capture role
 ---@type string?
 local cached_source
 ---@type string[]?
@@ -56,140 +56,220 @@ local function whitespace_only_gap(source, a, b)
     return not range_text(source, a_end_row, a_end_col, b_col):match("%S")
 end
 
---- Treesitter query predicate: `#adjacent? @a @b ...`
---- True if every captured node is separated only by whitespace, in order.
----@param match     table<integer, TSNode[]> Capture id -> matched nodes
----@param _         integer                  Pattern id (unused)
----@param source    integer | string
----@param predicate string[]                 `{ "adjacent?", "@a", "@b", ... }`
----@return boolean
-M.adjacent = function(match, _, source, predicate)
-    ---@type TSNode[]
-    local nodes = {}
-    for i = 2, #predicate do
-        ---@type TSNode[]?
-        local list = match[predicate[i]]
-        if list then
-            vim.list_extend(nodes, list)
-        end
-    end
-    if #nodes < 2 then
-        return true
-    end
-
-    table.sort(nodes, function(a, b)
-        local a_row, a_col = a:range()
-        local b_row, b_col = b:range()
-        return a_row < b_row or (a_row == b_row and a_col < b_col)
-    end)
-
-    for i = 1, #nodes - 1 do
-        if not whitespace_only_gap(source, nodes[i], nodes[i + 1]) then
-            return false
-        end
-    end
-
-    return true
-end
-
---- Treesitter query predicate: `#last-matching? @a "pattern"`
---- True unless some node's next sibling's text matches pattern.
----@param match     table<integer, TSNode[]> Capture id -> matched nodes
----@param _         integer                  Pattern id (unused)
----@param source    integer | string
----@param predicate string[]                 `{ "last-matching?", "@a", pat }`
----@return boolean
-M.last_matching = function(match, _, source, predicate)
-    ---@type TSNode[]?
-    local nodes   = match[predicate[2]]
-    local pattern = predicate[3]
-    if not nodes then
-        return true
-    end
-
-    for _, node in ipairs(nodes) do
-        ---@type TSNode?
-        local sibling = node:next_sibling()
-        while sibling do
-            if vim.treesitter.get_node_text(sibling, source):match(pattern) then
-                return false
-            end
-            ---@type TSNode?
-            sibling = sibling:next_sibling()
-        end
-    end
-
-    return true
-end
-
 --- Expands node to the widest run of same-line, whitespace-adjacent
---- siblings around it, and returns that run's source text.
+--- siblings around it.
 ---@param node   TSNode
 ---@param source integer | string
----@return string? text nil if the run spans more than one line
-local function maximal_adjacent_run(node, source)
-    local first, last = node, node
-
+---@return TSNode[] run  The siblings, in order
+---@return integer index node's position in run
+---@return string? text  The run's source text; nil if it spans lines
+local function adjacent_run(node, source)
+    ---@type TSNode[]
+    local before = {}
+    ---@type TSNode
+    local first = node
     ---@type TSNode?
     local prev = first:prev_sibling()
     while prev and whitespace_only_gap(source, prev, first) do
+        table.insert(before, 1, prev)
         first, prev = prev, prev:prev_sibling()
     end
 
+    ---@type TSNode[]
+    local run   = vim.list_extend(before, { node })
+    local index = #run
+    ---@type TSNode
+    local last = node
     ---@type TSNode?
     local nxt = last:next_sibling()
     while nxt and whitespace_only_gap(source, last, nxt) do
-        last, nxt = nxt, nxt:next_sibling()
+        run[#run + 1] = nxt
+        last, nxt     = nxt, nxt:next_sibling()
     end
 
     local first_row, first_col             = first:range()
     local _, _, last_end_row, last_end_col = last:range()
     if first_row ~= last_end_row then
-        return nil
+        return run, index, nil
     end
-    return range_text(source, first_row, first_col, last_end_col)
+    return run, index, range_text(source, first_row, first_col, last_end_col)
 end
 
-local HEADER_LINE_PATTERNS = {
-    { shape = "repo", pattern = "%s*~[%w_-]+/[%w_-]+%.git$" }, -- ~owner/name.git
-    { shape = "path", pattern = "%s*:::%s*:/[%w_/.-]+$" },     -- ::: :/path/to/file
+--- The roles of a repo-slug line's tokens, `~owner/name.git`, read from its
+--- end, since the run may open with a comment leader such as `-`.
+---@param texts string[] The run's token texts
+---@return table<integer, string>? roles Token index -> role
+local function repo_roles(texts)
+    local n = #texts
+    if texts[n] ~= "git" or texts[n - 1] ~= "." then
+        return nil
+    end
+    local solidus = n - 2
+    while solidus > 0 and texts[solidus] ~= "/" do
+        solidus = solidus - 1
+    end
+    local owner = solidus - 1
+    while owner > 0 and not vim.startswith(texts[owner], "~") do
+        owner = owner - 1
+    end
+    if owner < 1 or solidus == n - 2 then
+        return nil
+    end
+
+    ---@type table<integer, string>
+    local roles = {
+        [solidus] = "repo.solidus",
+        [n - 1] = "repo.dot",
+        [n] = "repo.ext",
+    }
+    for i = owner, solidus - 1 do
+        roles[i] = "repo.owner"
+    end
+    for i = solidus + 1, n - 2 do
+        roles[i] = "repo.name"
+    end
+    return roles
+end
+
+--- The roles of a repo-path line's tokens, `::: :/dir/sub/base.ext`: each
+--- path component is the root directory, a subdirectory or the base name,
+--- and the last `.` of the base name sets off its extension.
+---@param texts string[] The run's token texts
+---@return table<integer, string>? roles Token index -> role
+local function path_roles(texts)
+    local n = #texts
+    ---@type integer?
+    local k
+    for i = 1, n - 4 do
+        if texts[i] == ":" and texts[i + 1] == ":" and texts[i + 2] == ":"
+            and texts[i + 3] == ":" and texts[i + 4] == "/" then
+            k = i
+            break
+        end
+    end
+    if not k then
+        return nil
+    end
+
+    ---@type table<integer, string>
+    local roles = {
+        [k] = "path.prepend",
+        [k + 1] = "path.prepend",
+        [k + 2] = "path.prepend",
+        [k + 3] = "path.start",
+        [k + 4] = "path.start",
+    }
+
+    -- The components between the separators, as { first, last } indices.
+    ---@type [integer, integer][]
+    local components = {}
+    local start      = k + 5
+    for i = k + 5, n + 1 do
+        if i > n or texts[i] == "/" then
+            if i > start then
+                components[#components + 1] = { start, i - 1 }
+            end
+            if i <= n then
+                roles[i] = "path.sep"
+            end
+            start = i + 1
+        end
+    end
+
+    for c, range in ipairs(components) do
+        local role = c == #components and "path.base"
+            or c == 1 and "path.root_dir"
+            or "path.subdir"
+        for i = range[1], range[2] do
+            roles[i] = role
+        end
+    end
+
+    -- The extension: a word after the base name's last `.`, not its first.
+    local base = components[#components]
+    if base and base[2] - base[1] >= 2
+        and texts[n - 1] == "." and texts[n]:match("^[%w_]+$") then
+        roles[n - 1], roles[n] = "path.dot", "path.ext"
+    end
+    return roles
+end
+
+--- The header line shapes, each with the pattern its run's text must match
+--- and the function that assigns its tokens their roles.
+---@type { shape: string, pattern: string, roles: fun(texts: string[]): table<integer, string>? } []
+local HEADER_LINES = {
+    -- ~owner/name.git
+    {
+        shape = "repo",
+        pattern = "%s*~[%w_-]+/[%w_-]+%.git$",
+        roles = repo_roles,
+    },
+    -- ::: :/path/to/file
+    { shape = "path", pattern = "%s*:::%s*:/[%w_/.-]+$", roles = path_roles },
 }
 
---- Treesitter query predicate: `#header-line? @capture ["repo"|"path"]`
---- True if every captured node's expanded line matches one of
---- `HEADER_LINE_PATTERNS` (optionally restricted to a given shape).
+--- The role a token plays in the header line it sits on, such as
+--- `"repo.owner"` or `"path.ext"`, or nil if it is on no header line.
+---@param node   TSNode
+---@param source integer | string
+---@return string? role
+M.header_token_role = function(node, source)
+    -- Every token of every comment is asked, once per pattern, and nearly
+    -- none is on a header line: rule its line out before walking its run.
+    local row = node:range()
+    ---@type string?
+    local whole
+    if type(source) == "number" then
+        whole = vim.api.nvim_buf_get_lines(source, row, row + 1, false)
+            [1]
+    else
+        whole = range_text(source, row, 0, -1)
+    end
+    if not whole
+        or not (whole:find(".git", 1, true) or whole:find(":::", 1, true)) then
+        return nil
+    end
+
+    local run, index, line = adjacent_run(node, source)
+    if not line then
+        return nil
+    end
+    for _, header in ipairs(HEADER_LINES) do
+        if line:match(header.pattern) then
+            ---@type string[]
+            local texts = {}
+            for i, token in ipairs(run) do
+                texts[i] = vim.treesitter.get_node_text(token, source)
+            end
+            local roles = header.roles(texts)
+            return roles and roles[index]
+        end
+    end
+    return nil
+end
+
+--- Treesitter query predicate: `#header-role? @capture role`
+--- True if every captured node plays role on a file header line, as
+--- `M.header_token_role` names it. Each pattern captures a single node,
+--- whose role is read from its line: a pattern that sequenced the tokens
+--- instead would make a query cursor try every ordered choice of them from
+--- a comment, which is ruinous in a long one.
 ---@param match     table<integer, TSNode[]> Capture id -> matched nodes
 ---@param _         integer                  Pattern id (unused)
 ---@param source    integer | string
----@param predicate string[]                 `{ "header-line?", "@a", shape }`
+---@param predicate string[]                 `{ "header-role?", "@a", role }`
 ---@return boolean
-M.header_line = function(match, _, source, predicate)
+M.header_role = function(match, _, source, predicate)
     ---@type TSNode[]?
     local nodes = match[predicate[2]]
     if not nodes then
         return true
     end
-    local want_shape = predicate[3]
-
     for _, node in ipairs(nodes) do
-        local line = maximal_adjacent_run(node, source)
-        if not line then
-            return false
-        end
-
-        local matched = false
-        for _, entry in ipairs(HEADER_LINE_PATTERNS) do
-            if (not want_shape or entry.shape == want_shape)
-                and line:match(entry.pattern) then
-                matched = true
-                break
-            end
-        end
-        if not matched then
+        if M.header_token_role(node, source) ~= predicate[3] then
             return false
         end
     end
-
     return true
 end
 
@@ -340,13 +420,7 @@ end
 --- Registers this module's custom treesitter query predicates and directives.
 ---@return nil
 M.setup = function()
-    vim.treesitter.query.add_predicate("adjacent?", M.adjacent, {
-        force = true,
-    })
-    vim.treesitter.query.add_predicate("last-matching?", M.last_matching, {
-        force = true,
-    })
-    vim.treesitter.query.add_predicate("header-line?", M.header_line, {
+    vim.treesitter.query.add_predicate("header-role?", M.header_role, {
         force = true,
     })
     vim.treesitter.query.add_predicate("is-mise?", M.is_mise, {

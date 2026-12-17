@@ -32,12 +32,19 @@ deliberate edit there and not a silent one.
 
 `queries/comment/highlights.scm` is this repository's own, highlighting the file
 headers described under Conventions in `AGENTS.md`, and is the sole user
-of the three header predicates `lua/util/treesitter.lua` registers (`adjacent?`,
-`last-matching?`, `header-line?`). Renaming or removing one breaks both this
-file and the parity gate that asserts every predicate and directive resolves
-after `util.treesitter.setup()` has run.
+of the header predicate `lua/util/treesitter.lua` registers, `header-role?`.
+Renaming or removing it breaks both this file and the parity gate that asserts
+every predicate and directive resolves after `util.treesitter.setup()` has run.
 
-The fourth predicate, `is-mise?`, restricts TOML `run` injections to mise config
+Each header pattern captures a single token and lets `header-role?` read its
+part from the line around it. A pattern that sequences sibling tokens, as
+`("text" @a "text" @b "text" @c)` does, has the query cursor try every ordered
+choice of them from the comment, since the `.` anchor ignores anonymous nodes
+and so cannot pin them together. Neovim 0.12 hid the cost behind a default
+`match_limit` of 256; 0.13 dropped the default, and a five-token sequence over
+a header box froze the editor on drawing the first Markdown file.
+
+The other predicate, `is-mise?`, restricts TOML `run` injections to mise config
 paths, and the directive `set-lang-from-shebang!` picks their language. The
 mapping is Lua rather than a `#gsub!` because `resolve_lang` rejects a name with
 a `.`, so a query alone cannot read `python3.12` or skip `env -S`. Register
