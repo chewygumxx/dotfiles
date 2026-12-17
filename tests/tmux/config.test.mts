@@ -149,6 +149,25 @@ describe("tmux.conf", () => {
         );
     });
 
+    it("binds the agent views, the agent keys and the status summary", () => {
+        const server = new Server(dir("work"));
+        const key = (table: string, key: string) =>
+            server.ok("list-keys", "-T", table, key);
+        expect(key("prefix", "g")).toContain("h2t pick");
+        expect(key("prefix", "a")).toContain("h2t agents --profile");
+        expect(key("root", "C-M-S-Left")).toContain("--previous");
+        expect(key("root", "C-M-S-Right")).toContain("--next");
+        expect(key("root", "C-M-5")).toContain("--number 5");
+        expect(key("root", "C-M-Enter")).toContain("--attention");
+        expect(server.ok("show-options", "-gv", "status-right")).toContain(
+            "#(h2t status)",
+        );
+        // Focus runs h2t only where a pane shows attention.
+        expect(server.ok("show-hooks", "-g", "pane-focus-in")).toContain(
+            "#{@h2t_attention}",
+        );
+    });
+
     it("titles a pane by its command until its program names it", () => {
         const server = new Server(dir("work"));
         const border = "#{T:pane-border-format}";
