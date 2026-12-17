@@ -12,5 +12,5 @@
 # .chezmoiscripts/run_onchange_after_h2t-install: changing it here
 # reinstalls h2t. A release's commit, not its tag, which could move.
 [h2t]
-# herdr-to-tmux-0.3.0
-revision = "01e1e244869cbcfe4bbe8f2a787f0d960d2aceee"
+# herdr-to-tmux-0.4.0
+revision = "1e4cc9bd6e9d2e37d8c6194b70f293fc32b4d409"
