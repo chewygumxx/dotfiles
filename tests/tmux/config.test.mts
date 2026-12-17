@@ -154,6 +154,7 @@ describe("tmux.conf", () => {
         const key = (table: string, key: string) =>
             server.ok("list-keys", "-T", table, key);
         expect(key("prefix", "g")).toContain("h2t pick");
+        expect(key("prefix", "A")).toContain("--attention");
         expect(key("prefix", "a")).toContain("h2t agents --profile");
         expect(key("root", "C-M-S-Left")).toContain("--previous");
         expect(key("root", "C-M-S-Right")).toContain("--next");
@@ -165,6 +166,32 @@ describe("tmux.conf", () => {
         // Focus runs h2t only where a pane shows attention.
         expect(server.ok("show-hooks", "-g", "pane-focus-in")).toContain(
             "#{@h2t_attention}",
+        );
+    });
+
+    it("gives the picker its client and server, expanded", async () => {
+        const server = new Server(dir("work"));
+        const bin = dir("bin");
+        const log = join(bin, "log");
+        writeFileSync(
+            join(bin, "h2t"),
+            `#!/bin/sh\nprintf '%s\\n' "$*" >> ${log}\n`,
+            { mode: 0o755 },
+        );
+        server.ok(
+            "set-environment",
+            "-g",
+            "PATH",
+            `${bin}:${process.env.PATH ?? "/usr/bin:/bin"}`,
+        );
+        const client = await server.attach();
+        await client.press("g");
+        await until(
+            () => (existsSync(log) ? readFileSync(log, "utf8") : ""),
+            (text) => text.includes("pick"),
+        );
+        expect(readFileSync(log, "utf8")).toContain(
+            `pick --client ${client.name} --socket ${server.socket}`,
         );
     });
 
