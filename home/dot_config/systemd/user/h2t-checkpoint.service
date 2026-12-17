@@ -9,15 +9,16 @@
 #
 
 #
-# h2t's checkpoint of the default tmux server's topology and agents, which
-# its bootstrap restores after a stop (the herdr-to-tmux design's D-21).
-# Run every five minutes by its timer, beside tmux's own hooks in h2t.conf;
-# it marks a recovery that has since run for its healthy interval. With no
-# server, or h2t not installed, nothing is written.
+# h2t's checkpoint of each tmux server's topology and agents, of every
+# server h2t has known, which its bootstrap restores after a stop (the
+# herdr-to-tmux design's D-21). Run every five minutes by its timer,
+# beside tmux's own hooks in h2t.conf; it marks a recovery that has since
+# run for its healthy interval. With no server, or h2t not installed,
+# nothing is written.
 #
 
 [Unit]
-Description=Checkpoint the tmux server's topology and agents (h2t)
+Description=Checkpoint the tmux servers' topology and agents (h2t)
 
 [Service]
 Type=oneshot

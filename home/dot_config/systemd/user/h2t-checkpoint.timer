@@ -9,7 +9,7 @@
 #
 
 [Unit]
-Description=Checkpoint the tmux server every five minutes (h2t)
+Description=Checkpoint the tmux servers every five minutes (h2t)
 
 [Timer]
 OnBootSec=5min
