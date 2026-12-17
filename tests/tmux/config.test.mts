@@ -139,8 +139,13 @@ describe("tmux.conf", () => {
             () => (existsSync(log) ? readFileSync(log, "utf8") : ""),
             (text) => text.includes("tmux-event"),
         );
-        expect(readFileSync(log, "utf8").trim()).toBe(
+        const calls = readFileSync(log, "utf8").trim().split("\n");
+        expect(calls.filter((call) => call.startsWith("tmux-event"))).toEqual([
             `tmux-event pane-exited ${server.socket} ${pane}`,
+        ]);
+        // Its window's closing changed the topology: a checkpoint is due.
+        expect(calls).toContain(
+            `checkpoint --debounce 10 --socket ${server.socket}`,
         );
     });
 
