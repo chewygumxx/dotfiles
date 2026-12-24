@@ -14,10 +14,11 @@
 -- done, each with its grammar's repository. A commented-out entry is a
 -- parser considered and not installed.
 --
+-- https://github.com/nvim-treesitter/nvim-treesitter/blob/main/SUPPORTED_LANGUAGES.md
+--
 
 ---@type string[]
 local M = {
-    -- https://github.com/nvim-treesitter/nvim-treesitter/blob/main/SUPPORTED_LANGUAGES.md
     "awk",
     -- https://github.com/Beaglefoot/tree-sitter-awk
 
@@ -75,7 +76,7 @@ local M = {
     --"go",
     -- https://github.com/tree-sitter/tree-sitter-go
 
-    --"gotmpl",
+    "gotmpl",
     -- https://github.com/ngalaiko/tree-sitter-go-template
     -- Golang text/template
 
@@ -193,7 +194,7 @@ local M = {
     "printf",
     -- https://github.com/tree-sitter-grammars/tree-sitter-printf
 
-    --"pymanifest",
+    "pymanifest",
     -- https://github.com/tree-sitter-grammars/tree-sitter-pymanifest
 
     "python",
@@ -206,7 +207,7 @@ local M = {
     "regex",
     -- https://github.com/tree-sitter/tree-sitter-regex
 
-    --"requirements",
+    "requirements",
     -- https://github.com/tree-sitter-grammars/tree-sitter-requirements
     -- pip requirements file
 
