@@ -34,7 +34,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-export const script = join(
+const script = join(
     import.meta.dir,
     "..",
     "..",
@@ -86,7 +86,7 @@ export const sandbox = () => {
 
 // The environment every command runs in: isolated from the user's Git
 // configuration, with SSH sent to the stand-in.
-export const env = (extra: Record<string, string> = {}) => ({
+const env = (extra: Record<string, string> = {}) => ({
     PATH: process.env.PATH ?? "/usr/bin:/bin",
     HOME: join(root, "home"),
     XDG_CACHE_HOME: join(root, "cache"),
