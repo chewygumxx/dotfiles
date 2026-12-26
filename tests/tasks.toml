@@ -81,3 +81,11 @@ tags        = [
     "covers:home/dot_local/share/codex/hooks.json",
 ]
 run         = "bun test ./tests/harness-hook.test.mts"
+
+["test:ssh-agent-status"]
+description = "Test ssh-agent-status: the Proton Pass agent's failure shown in Waybar and on screen, and the login that restores it"
+tags        = [
+    "test",
+    "covers:home/dot_local/bin/executable_ssh-agent-status",
+]
+run         = "bun test ./tests/ssh-agent-status.test.mts"

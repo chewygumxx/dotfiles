@@ -1,0 +1,251 @@
+#!/usr/bin/env bash
+# vim:set expandtab shiftwidth=4 filetype=bash:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_local/bin/executable_ssh-agent-status
+#
+#
+
+#
+# ssh-agent-status: tells you when the Proton Pass SSH agent,
+# ssh-agent-protonpass.service, is down, and why, and brings it back.
+#
+# The agent can only serve keys while pass-cli is logged in, and a boot
+# logs it out: after the LUKS passphrase and the login password, the agent
+# fails until `pass-cli login` and a restart of the service. This script
+# makes that failure visible instead of leaving it to the next `git push`:
+#
+#   ssh-agent-status waybar
+#       Print the state of the agent as JSON for Waybar's custom/ssh-agent
+#       module: nothing (the module hides) while it runs, a warning while it
+#       has failed, with the reason in the tooltip.
+#   ssh-agent-status notify
+#       Show the failure on screen with `hyprctl notify`, and refresh the
+#       Waybar module. Run by ssh-agent-protonpass-failed.service, the
+#       agent's OnFailure= unit.
+#   ssh-agent-status login
+#       Log pass-cli in if it is not, then restart the agent and report
+#       whether it came up. Run in a terminal by clicking the module.
+#   ssh-agent-status reason
+#       Print why the agent last failed, from its journal.
+#
+# Exit status: 0 on success, 1 on a failure, 2 on a usage error.
+#
+
+set -euo pipefail
+
+# ---------------
+# Configuration
+# ---------------
+
+readonly unit=ssh-agent-protonpass.service
+readonly socket=ssh-agent-protonpass.socket
+
+# pass-cli, as installed by the chezmoi external of the same name.
+readonly pass_cli="${PASS_CLI:-$HOME/.local/bin/pass-cli}"
+
+# The real-time signal Waybar's custom/ssh-agent module refreshes on: its
+# `signal` is 8, which Waybar maps to SIGRTMIN+8.
+readonly waybar_signal=8
+
+# How long `hyprctl notify` shows the failure, in milliseconds.
+readonly notify_ms=20000
+
+# ----------
+# Utilities
+# ----------
+
+# warn <message>...: report a problem on standard error.
+warn() {
+    printf 'ssh-agent-status: %s\n' "$*" >&2
+}
+
+# usage: print the command summary from this file's header and exit 2.
+usage() {
+    sed -n '/^#   ssh-agent-status waybar$/,/^# Exit status/p' "${BASH_SOURCE[0]}" |
+        sed -e '$d' -e 's/^# \{0,1\}//' >&2
+    exit 2
+}
+
+# state: print the agent's ActiveState: active, activating, failed,
+# inactive, and so on. `systemctl show` succeeds for any unit name, so an
+# unreachable user manager is the only failure, printed as `unknown`.
+state() {
+    systemctl --user show --property=ActiveState --value "$unit" 2>/dev/null ||
+        echo unknown
+}
+
+# reason: print, in a few words, why the agent last failed, from the error
+# lines pass-cli wrote to the journal in the agent's most recent run.
+reason() {
+    local log
+    # Only this boot, and only pass-cli's own lines: systemd's own say
+    # nothing more than that it failed.
+    log=$(journalctl --user --unit="$unit" --boot --identifier=pass-cli \
+        --lines=40 --output=cat --no-pager 2>/dev/null || true)
+    case $log in
+    *"requires an authenticated client"* | *"there is no session"* | *"Forcing logout"*)
+        echo "pass-cli is not logged in"
+        ;;
+    *"Failed to open encrypted database"* | *"database disk image is malformed"*)
+        # pass-cli's own advice for this: the local state is unreadable.
+        echo "pass-cli's local database is unreadable: run 'pass-cli logout --force', then log in"
+        ;;
+    *"Error:"*)
+        # Anything else: pass-cli's last error line, as it wrote it.
+        printf '%s\n' "$log" | grep -F 'Error:' | tail -n 1
+        ;;
+    *)
+        echo "see 'journalctl --user -u $unit'"
+        ;;
+    esac
+}
+
+# refresh_waybar: have Waybar run its custom/ssh-agent module again now,
+# rather than at its next interval. No Waybar is no error.
+refresh_waybar() {
+    pkill "-RTMIN+$waybar_signal" -x waybar 2>/dev/null || true
+}
+
+# hyprland_signature: print the instance signature hyprctl needs. A unit
+# started by the user manager may not have HYPRLAND_INSTANCE_SIGNATURE in
+# its environment, so fall back on the newest instance directory under
+# $XDG_RUNTIME_DIR/hypr/ that has a live socket.
+hyprland_signature() {
+    if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE-} ]]; then
+        printf '%s\n' "$HYPRLAND_INSTANCE_SIGNATURE"
+        return
+    fi
+    local dir newest=""
+    for dir in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/hypr/*/; do
+        [[ -S $dir.socket.sock ]] || continue
+        [[ -z $newest || $dir -nt $newest ]] && newest=$dir
+    done
+    [[ -n $newest ]] || return 1
+    newest=${newest%/}
+    printf '%s\n' "${newest##*/}"
+}
+
+# json <string>: print <string> as a JSON string, quotes included.
+json() {
+    local s=$1
+    s=${s//\\/\\\\}
+    s=${s//\"/\\\"}
+    s=${s//$'\n'/\\n}
+    s=${s//$'\t'/\\t}
+    printf '"%s"' "$s"
+}
+
+# ---------
+# Commands
+# ---------
+
+# ssh-agent-status waybar
+cmd_waybar() {
+    local active text class tooltip
+    active=$(state)
+    case $active in
+    active | inactive)
+        # Running, or stopped on purpose: nothing to say. An empty text
+        # hides the module.
+        printf '{"text":"","class":"%s"}\n' "$active"
+        return
+        ;;
+    activating | deactivating | reloading)
+        text="SSH …"
+        class=pending
+        tooltip="The Proton Pass SSH agent is $active"
+        ;;
+    failed)
+        text="SSH ✗"
+        class=failed
+        tooltip="The Proton Pass SSH agent has failed: $(reason).
+Click to log in to Proton Pass and restart it."
+        ;;
+    *)
+        text="SSH ?"
+        class=unknown
+        tooltip="The state of $unit is unknown ($active)"
+        ;;
+    esac
+    printf '{"text":%s,"class":%s,"tooltip":%s}\n' \
+        "$(json "$text")" "$(json "$class")" "$(json "$tooltip")"
+}
+
+# ssh-agent-status notify
+cmd_notify() {
+    refresh_waybar
+    # Only a failure is worth a notice: by the time this runs, a restart
+    # may already have brought the agent back.
+    [[ $(state) == failed ]] || return 0
+    local signature
+    signature=$(hyprland_signature) || {
+        warn "no Hyprland instance to notify"
+        return 1
+    }
+    # Icon 3 is hyprctl's error icon; a colour of 0 is the icon's own.
+    HYPRLAND_INSTANCE_SIGNATURE=$signature hyprctl notify 3 "$notify_ms" 0 \
+        "Proton Pass SSH agent failed: $(reason). Click SSH in Waybar to log in and restart it." \
+        >/dev/null
+}
+
+# ssh-agent-status login
+cmd_login() {
+    # `pass-cli info` succeeds only with a live session; it asks the
+    # server, so it takes a moment.
+    echo "Checking the Proton Pass session..."
+    if "$pass_cli" info >/dev/null 2>&1; then
+        echo "pass-cli is logged in."
+    else
+        "$pass_cli" login || {
+            warn "pass-cli login failed; the agent is left as it was"
+            return 1
+        }
+    fi
+
+    # A failed agent keeps its failure, and its start limit, until reset.
+    # Its socket may have failed too, once a client found the agent down,
+    # and stopped listening, so bring that back first.
+    echo "Restarting $unit..."
+    systemctl --user reset-failed "$unit" "$socket" 2>/dev/null || true
+    systemctl --user start "$socket"
+    systemctl --user restart "$unit"
+
+    # The agent is a simple service, so `restart` returns once it is
+    # forked. Give pass-cli time to load the keys, or fail.
+    local i
+    for ((i = 0; i < 30; i++)); do
+        case $(state) in
+        active)
+            # Active from the start: wait until it has stayed so, as a
+            # failing pass-cli exits within a second or two.
+            ((i >= 3)) && break
+            ;;
+        failed | inactive) break ;;
+        esac
+        sleep 1
+    done
+    refresh_waybar
+    if [[ $(state) == active ]]; then
+        echo "The Proton Pass SSH agent is running."
+    else
+        warn "the agent did not come up: $(reason)"
+        return 1
+    fi
+}
+
+# -----
+# Main
+# -----
+
+(($# == 1)) || usage
+case $1 in
+waybar) cmd_waybar ;;
+notify) cmd_notify ;;
+login) cmd_login ;;
+reason) reason ;;
+*) usage ;;
+esac
