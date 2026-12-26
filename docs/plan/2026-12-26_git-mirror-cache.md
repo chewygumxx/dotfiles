@@ -91,13 +91,13 @@ also have rewritten the address a consumer clones from.)
 
 ### Task 1: Ignore the cache in chezmoi
 
-- [ ] Add `git/` to the "Ignored Everywhere" list of
+- [x] Add `git/` to the "Ignored Everywhere" list of
   `home/dot_cache/.chezmoiignore`, in order.
-- [ ] Commit: `feat(git): Leave the git cache unmanaged`.
+- [x] Commit: `feat(git): Leave the git cache unmanaged`.
 
 ### Task 2: `git-mirror`: identity, creation, fetch, clone
 
-- [ ] Write the test harness and tests first, in `tests/git-mirror/`:
+- [x] Write the test harness and tests first, in `tests/git-mirror/`:
   - `identity.test.mts`: every row of the spec's identity table, the
     `insteadOf` expansion, each host's segment count, and the rejections
     (local path, `file://`, unknown host, `..`, empty segment) printing
@@ -115,16 +115,16 @@ also have rewritten the address a consumer clones from.)
   - `tests/git-mirror/tasks.toml`: `test:git-mirror:<part>` per file, and
     `test:git-mirror` depending on them, tagged
     `covers:home/dot_local/bin/executable_git-mirror`.
-- [ ] Write `executable_git-mirror` until they pass: `path`, `fetch`,
+- [x] Write `executable_git-mirror` until they pass: `path`, `fetch`,
   `clone`, with `flock` on a lock file under `.locks/` in the root, apart
   from the mirrors, so removing a mirror never removes a lock in use.
-- [ ] Run `mise run test:git-mirror`, then ShellCheck and shfmt on the
+- [x] Run `mise run test:git-mirror`, then ShellCheck and shfmt on the
   script.
-- [ ] Commit: `feat(git): Add git-mirror`, with a body naming the spec.
+- [x] Commit: `feat(git): Add git-mirror`, with a body naming the spec.
 
 ### Task 3: `git-mirror`: absorb, refresh, evict
 
-- [ ] Tests first:
+- [x] Tests first:
   - `absorb.test.mts`: from a clone with an unpushed local branch and tag,
     the mirror gains `refs/remotes/origin/*` as branches and neither the
     branch nor the tag; no network is used (the upstream is removed first).
@@ -135,35 +135,35 @@ also have rewritten the address a consumer clones from.)
     `pinned` mirror left with no tag is removed; a `full` mirror older than
     90 days goes after a successful fetch and stays when the upstream is
     unreachable; `--dry-run` removes nothing and prints what it would.
-- [ ] Implement until they pass, then ShellCheck and shfmt.
-- [ ] Commit: `feat(git): Absorb, refresh and evict mirrors`.
+- [x] Implement until they pass, then ShellCheck and shfmt.
+- [x] Commit: `feat(git): Absorb, refresh and evict mirrors`.
 
 ### Task 4: Daily timer on chewytop
 
-- [ ] `git-mirror.service` (`Type=oneshot`, `GIT_TERMINAL_PROMPT=0`,
+- [x] `git-mirror.service` (`Type=oneshot`, `GIT_TERMINAL_PROMPT=0`,
   `ExecStart` of `refresh` then `evict`, `Nice=10`,
   `IOSchedulingClass=idle`) and `git-mirror.timer` (`OnCalendar=daily`,
   `Persistent=true`, `RandomizedDelaySec=1h`), headers copied from
   `h2t-checkpoint.*`.
-- [ ] `timers.target.wants/symlink_git-mirror.timer` holding
+- [x] `timers.target.wants/symlink_git-mirror.timer` holding
   `../git-mirror.timer`.
-- [ ] List all three under the chewytele section of `home/.chezmoiignore`.
-- [ ] `mise run test:chezmoi`, then a sandbox apply for both hosts with the
+- [x] List all three under the chewytele section of `home/.chezmoiignore`.
+- [x] `mise run test:chezmoi`, then a sandbox apply for both hosts with the
   `chezmoi-sandbox` skill; `systemd-analyze --user verify` on the units.
-- [ ] Commit: `feat(systemd): Refresh and evict git mirrors daily`.
+- [x] Commit: `feat(systemd): Refresh and evict git mirrors daily`.
 
 ### Task 5: Record the decision
 
-- [ ] Add a "Git Mirror Cache" subject to `docs/wiki/decisions.md` with one
+- [x] Add a "Git Mirror Cache" subject to `docs/wiki/decisions.md` with one
   entry, in that page's fields, for the cache depended on by nothing and
   evicted only once confirmed upstream. The choices were the user's, stated
   in conversation on 2026-12-26 and recorded in the spec's Resolved
   Questions; cite the spec and this plan.
-- [ ] `mise run test:docs`; commit: `docs(git): Record the mirror cache`.
+- [x] `mise run test:docs`; commit: `docs(git): Record the mirror cache`.
 
 ### Task 6: `cgxx-vendir` serves `vendor/` from the mirror (shared-config)
 
-- [ ] Tests first, in `packages/vendir-config/test.js`, with a stand-in
+- [x] Tests first, in `packages/vendir-config/test.js`, with a stand-in
   `git-mirror` on `PATH` that records its arguments and answers from files:
   - no `git-mirror` on `PATH`, or `CGXX_VENDIR_MIRROR=0`: vendir's
     environment carries no `GIT_CONFIG_*`;
@@ -172,13 +172,17 @@ also have rewritten the address a consumer clones from.)
     `url.file://<path>.insteadOf = <url>`, numbered from any
     `GIT_CONFIG_COUNT` already in the environment; one whose fetch fails
     gets none, and the sync still runs.
-- [ ] Implement in `vendir.js`: a `mirrors(sources)` step before `run`,
+- [x] Implement in `vendir.js`: a `mirrors(sources)` step before `run`,
   passing `env` to `spawnSync` for vendir only.
-- [ ] Document it in the package's README and skill: the opt-in, the
+- [x] Document it in the package's README and skill: the opt-in, the
   switch, and that the lock is unaffected.
-- [ ] That repository's checks, then commit:
+- [x] That repository's checks, then commit:
   `feat(vendir): Serve sources from git-mirror`.
 - [ ] Release by that repository's runbook.
+- [x] Also, in that package: vendir's own source, which it pinned but did
+  not declare, and a full sync when `vendor/` lacks a source's checkout,
+  where vendir's lazy sync failed with "Lazy content missing" in every
+  fresh worktree.
 
 ### Task 7: Adopt the release here
 
