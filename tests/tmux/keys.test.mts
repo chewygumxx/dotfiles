@@ -237,9 +237,11 @@ describe("general", () => {
     it("P S-Escape reloads the configuration", async () => {
         const server = new Server(dir("work"));
         const client = await server.attach();
-        server.ok("set-option", "-g", "status-position", "bottom");
+        server.ok("set-option", "-g", "status-position", "top");
         await client.press(keys.shiftEscape);
-        expect(server.ok("show-options", "-gv", "status-position")).toBe("top");
+        expect(server.ok("show-options", "-gv", "status-position")).toBe(
+            "bottom",
+        );
     });
 
     it("AT-SES-01: P q detaches, and every process lives on to reattach", async () => {

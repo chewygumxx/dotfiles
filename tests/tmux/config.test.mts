@@ -78,9 +78,11 @@ describe("tmux.conf", () => {
         expect(features).toContain("xterm-256color:RGB:clipboard");
     });
 
-    it("shows the status line on top and titles on pane borders", () => {
+    it("shows the status line at the bottom and titles on pane borders", () => {
         const server = new Server(dir("work"));
-        expect(server.ok("show-options", "-gv", "status-position")).toBe("top");
+        expect(server.ok("show-options", "-gv", "status-position")).toBe(
+            "bottom",
+        );
         expect(server.ok("show-options", "-gwv", "pane-border-status")).toBe(
             "top",
         );
