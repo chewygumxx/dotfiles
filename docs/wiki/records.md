@@ -78,6 +78,7 @@ A cache of bare repositories that supplies objects to clones and vendored
 sources, and that nothing depends on.
 
 - [Design](./../spec/2026-12-26_git-mirror-cache-design.md)
+- [Implementation plan](./../plan/2026-12-26_git-mirror-cache.md)
 
 ## Yazi Plugins
 
