@@ -1,0 +1,726 @@
+#!/usr/bin/env bash
+# vim:set expandtab shiftwidth=4 filetype=bash:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_local/bin/executable_git-mirror
+#
+#
+
+#
+# git-mirror: a cache of bare Git repositories that supplies objects to new
+# clones and to vendored sources, so the same repository is not downloaded
+# again and again. Git runs it as `git mirror`, as it is on PATH. See
+# docs/spec/2026-12-26_git-mirror-cache-design.md in the dotfiles source.
+#
+# The cache is never a dependency. A clone made with its help owns every
+# object it needs, nothing links back into the cache, and deleting the cache,
+# or any mirror in it, at any time costs only bandwidth. Every failure of the
+# cache is a warning; a consumer then proceeds exactly as it would without it.
+#
+# Layout, under ${XDG_CACHE_HOME:-$HOME/.cache}/git/mirror/:
+#
+#   CACHEDIR.TAG                   so backup tools skip the tree
+#   <host>/<path>.git/             one bare mirror per repository
+#   .locks/<host>/<path>.lock      its flock(1) lock file, never deleted
+#
+# <host>/<path> is the repository's identity: every spelling of its address
+# (SSH or HTTPS, with or without `.git`, a user, a port or capitals) gives the
+# same one. Four hosts are provided for: github.com, gist.github.com,
+# gitlab.com and codeberg.org. Any other address gets no mirror.
+#
+# A mirror has one of two profiles, kept as `mirror.profile` in its config:
+#
+#   full     all branches and tags, full history; refreshed by `refresh`.
+#            For one's own repositories.
+#   pinned   only the release tags ever asked for, each at depth 1, and never
+#            refreshed, since a release tag does not move. For the DevTool
+#            repositories that vendir vendors.
+#
+# Commands:
+#
+#   git mirror path <url>
+#       Print the path the mirror of <url> has, or would have.
+#   git mirror fetch [--pinned] <url> [<tag>...]
+#       Create the mirror if it is missing (as `pinned` with --pinned, else
+#       `full`), make sure it holds each <tag>, and print its path. A `full`
+#       mirror is refreshed unless every <tag> named is already in it.
+#   git mirror clone <url> [<dir>] [<git-clone-option>...]
+#       Fetch into the mirror, best effort, then `git clone` <url> borrowing
+#       the mirror's objects and copying them in (--dissociate).
+#   git mirror absorb <dir>
+#       Seed the mirror of a local clone's origin with what the clone records
+#       of that remote, without the network: never its local branches.
+#   git mirror refresh
+#       Fetch every `full` mirror. Run daily by git-mirror.service.
+#   git mirror evict [--dry-run]
+#       Remove each mirror, and each `pinned` tag, unused for 90 days, but
+#       only once upstream is confirmed to still have what it holds.
+#
+# Exit status: 0 on success, 1 on a failure (reported on standard error),
+# 2 on a usage error.
+#
+# Every network fetch goes over SSH, never prompts, and gives up after a
+# time limit: see `net` below.
+#
+
+set -euo pipefail
+
+# ---------------
+# Configuration
+# ---------------
+
+# The cache's root. Only this script needs to know it; anything else asks
+# `git mirror path`.
+readonly root="${XDG_CACHE_HOME:-$HOME/.cache}/git/mirror"
+
+# Days without use after which `evict` considers a mirror or a tag.
+readonly max_age_days=90
+
+# Seconds a network operation may take, and seconds to wait for another
+# process's lock on a mirror before giving up on it.
+readonly net_timeout=300
+readonly lock_timeout=300
+
+# Now, as a Unix time, for the use records and for eviction.
+now=$(date +%s)
+readonly now
+
+# ---------
+# Messages
+# ---------
+
+# warn <message>...: report a problem on standard error, prefixed with the
+# command's name, and carry on.
+warn() {
+    printf 'git-mirror: %s\n' "$*" >&2
+}
+
+# usage [<status>]: print the command summary from this file's header and
+# exit, by default with 2 and on standard error, as for a usage error.
+usage() {
+    local status=${1:-2}
+    sed -n '/^# Commands:$/,/^# Exit status/p' "${BASH_SOURCE[0]}" |
+        sed -e '$d' -e 's/^# \{0,1\}//' >&$((status ? 2 : 1))
+    exit "$status"
+}
+
+# ---------
+# Identity
+# ---------
+
+# identity <url>: print the repository identity of <url>, as <host>/<path>
+# without `.git`, or return 1 if it gets no mirror.
+identity() {
+    local url rest host path
+
+    # Expand the address as Git itself would, so a `url.<base>.insteadOf`
+    # shorthand such as `gh:owner/repo` resolves to the address it stands
+    # for. Inside a repository this also resolves a remote's name.
+    url=$(git ls-remote --get-url "$1" 2>/dev/null) || return 1
+
+    # Split the address into its host and path, in the two forms Git accepts
+    # for a remote address: a URL with a scheme, and the scp-like
+    # `[user@]host:path`. Git reads an address as scp-like only when a colon
+    # comes before any slash, which the second pattern mirrors.
+    if [[ $url =~ ^([A-Za-z][A-Za-z0-9+.-]*)://([^/]*)(/.*)?$ ]]; then
+        case ${BASH_REMATCH[1],,} in
+        ssh | git+ssh | ssh+git | https | http | git) ;;
+        *) return 1 ;; # file://, and anything else, is not a hosted remote
+        esac
+        rest=${BASH_REMATCH[2]}
+        path=${BASH_REMATCH[3]-}
+        rest=${rest##*@} # drop a user, and a password with it
+        host=${rest%%:*} # drop a port
+    elif [[ $url =~ ^([^/@:]+@)?([^/:]+):(.*)$ ]]; then
+        host=${BASH_REMATCH[2]}
+        path=${BASH_REMATCH[3]}
+    else
+        return 1 # a local path
+    fi
+
+    # Drop a query and a fragment, then the slashes at either end, then a
+    # single `.git`, and lowercase what is left: each of the four hosts
+    # matches names case-insensitively.
+    path=${path%%[?#]*}
+    while [[ $path == /* ]]; do path=${path#/}; done
+    while [[ $path == */ ]]; do path=${path%/}; done
+    path=${path%.git}
+    host=${host,,}
+    path=${path,,}
+
+    # Every segment must be a plain name: no empty segment, no `.` or `..`,
+    # and no `-`, which GitLab uses in its web addresses (`/-/tree/...`).
+    local -a segments
+    IFS=/ read -r -a segments <<<"$path"
+    ((${#segments[@]} > 0)) || return 1
+    local segment
+    for segment in "${segments[@]}"; do
+        [[ $segment =~ ^[a-z0-9._~-]+$ ]] || return 1
+        [[ $segment != . && $segment != .. && $segment != - ]] || return 1
+    done
+
+    # Each host has its own shape of path.
+    case $host in
+    github.com | codeberg.org)
+        ((${#segments[@]} == 2)) || return 1
+        ;;
+    gitlab.com)
+        # A group may hold subgroups, so any depth from owner/repo down.
+        ((${#segments[@]} >= 2)) || return 1
+        ;;
+    gist.github.com)
+        # A gist's web address names its owner, `<user>/<id>`; its Git
+        # address does not, and the identifier alone is the gist.
+        case ${#segments[@]} in
+        1) ;;
+        2) path=${segments[1]} ;;
+        *) return 1 ;;
+        esac
+        [[ $path =~ ^[0-9a-f]+$ ]] || return 1
+        ;;
+    *)
+        return 1
+        ;;
+    esac
+
+    printf '%s/%s\n' "$host" "$path"
+}
+
+# ssh_url <identity>: print the SSH address a mirror fetches from. Every
+# mirror fetches over SSH, whichever address it was reached by.
+ssh_url() {
+    printf 'git@%s:%s.git\n' "${1%%/*}" "${1#*/}"
+}
+
+# mirror_of <identity>: print the mirror's directory.
+mirror_of() {
+    printf '%s/%s.git\n' "$root" "$1"
+}
+
+# lock_of <identity>: print the mirror's lock file. Locks live apart from the
+# mirrors, so that removing a mirror never removes a lock another process is
+# waiting on.
+lock_of() {
+    printf '%s/.locks/%s.lock\n' "$root" "$1"
+}
+
+# ------------
+# The network
+# ------------
+
+# net <command>...: run a Git command that may reach a remote. It never
+# prompts: no terminal prompt for a credential, and SSH in batch mode, so a
+# key that is not in the agent fails at once. A remote that does not answer
+# fails after ConnectTimeout, and anything else after $net_timeout seconds.
+# An SSH command the user has set, in the environment or as core.sshCommand,
+# is kept, with the options appended.
+net() {
+    local ssh=${GIT_SSH_COMMAND:-$(git config --get core.sshCommand || echo ssh)}
+    GIT_TERMINAL_PROMPT=0 \
+        GIT_SSH_COMMAND="$ssh -o BatchMode=yes -o ConnectTimeout=10" \
+        timeout "$net_timeout" "$@"
+}
+
+# --------
+# Locking
+# --------
+
+# locked <mode> <identity> <command>...: run <command> holding the mirror's
+# lock, `exclusive` to change the mirror or `shared` to read from it. The
+# lock is held on file descriptor 9 for the command's duration. Returns 1,
+# without running <command>, if the lock cannot be had in $lock_timeout.
+locked() {
+    local mode=$1 id=$2 lock
+    shift 2
+    lock=$(lock_of "$id")
+    mkdir -p "${lock%/*}" || return 1
+    (
+        flock "--$mode" -w "$lock_timeout" 9 || {
+            warn "$id: timed out waiting for its lock"
+            exit 1
+        }
+        "$@"
+    ) 9>>"$lock"
+}
+
+# ---------------
+# Mirror records
+# ---------------
+
+# ensure_root: create the cache's root, private to the user since a mirror
+# of a private repository is as private as the repository, and tag it as a
+# cache directory (https://bford.info/cachedir/) so that backup tools such
+# as restic and borg skip it with --exclude-caches.
+ensure_root() {
+    [[ -d $root ]] || (umask 077 && mkdir -p "$root") || return 1
+    [[ -f $root/CACHEDIR.TAG ]] && return 0
+    printf '%s\n' \
+        'Signature: 8a477f597d28d172789f06886806bc55' \
+        '# This file is a cache directory tag created by git-mirror.' \
+        '# For information about cache directory tags, see:' \
+        '#	https://bford.info/cachedir/' >"$root/CACHEDIR.TAG"
+}
+
+# profile_of <dir>: print a mirror's profile, `full` or `pinned`.
+profile_of() {
+    git -C "$1" config --get mirror.profile
+}
+
+# mark_used <dir> [<tag>...]: record now as the last use of the mirror and of
+# each <tag>, as `mirror.used` and `mirror.<tag>.used`, which `evict` reads.
+# The timer's refresh is not a use, and does not call this.
+mark_used() {
+    local dir=$1 tag
+    shift
+    git -C "$dir" config mirror.used "$now"
+    for tag; do
+        git -C "$dir" config "mirror.$tag.used" "$now"
+    done
+}
+
+# create <identity> <profile>: create the mirror, if it is missing. It is
+# built beside its final path and moved into place only once complete, so an
+# interrupted creation never leaves a half-made mirror behind.
+#
+# It is a bare repository made by `git init --bare`, not `git clone
+# --mirror`: --mirror would fetch every ref, GitHub's refs/pull/* included,
+# and set remote.origin.mirror, so that a push from the mirror would force
+# every one of its refs upstream.
+create() {
+    local id=$1 profile=$2 dir tmp
+    dir=$(mirror_of "$id")
+    [[ -d $dir ]] && return 0
+    mkdir -p "${dir%/*}" || return 1
+    tmp=$dir.tmp.$$
+    rm -rf -- "$tmp"
+    if ! {
+        git init --quiet --bare -- "$tmp" &&
+            git -C "$tmp" config remote.origin.url "$(ssh_url "$id")" &&
+            # An address no transport accepts, so nothing can push from it.
+            git -C "$tmp" config remote.origin.pushurl "no-push://git-mirror" &&
+            git -C "$tmp" config mirror.profile "$profile" &&
+            git -C "$tmp" config mirror.used "$now" &&
+            if [[ $profile == full ]]; then
+                # Branches and tags under their own names, and nothing else;
+                # pruned, so the mirror holds what upstream holds.
+                git -C "$tmp" config remote.origin.fetch \
+                    '+refs/heads/*:refs/heads/*' &&
+                    git -C "$tmp" config --add remote.origin.fetch \
+                        '+refs/tags/*:refs/tags/*' &&
+                    git -C "$tmp" config fetch.prune true &&
+                    git -C "$tmp" config fetch.pruneTags true
+            else
+                # No fetch refspec: a pinned mirror only ever fetches the
+                # tags it is asked for, by name.
+                true
+            fi &&
+            mv -T -- "$tmp" "$dir"
+    }; then
+        rm -rf -- "$tmp"
+        warn "$id: could not create the mirror"
+        return 1
+    fi
+}
+
+# has_tag <dir> <tag>: whether the mirror holds <tag>.
+has_tag() {
+    git -C "$1" rev-parse --quiet --verify "refs/tags/$2" >/dev/null
+}
+
+# fetch_tags <identity> <tag>...: fetch each <tag> the mirror lacks, at depth
+# 1 and without following any other tag, in one fetch.
+fetch_tags() {
+    local id=$1 dir tag
+    shift
+    dir=$(mirror_of "$id")
+    local -a refspecs=()
+    for tag; do
+        has_tag "$dir" "$tag" || refspecs+=("+refs/tags/$tag:refs/tags/$tag")
+    done
+    ((${#refspecs[@]} == 0)) && return 0
+    net git -C "$dir" fetch --quiet --depth 1 --no-tags \
+        --no-write-fetch-head origin "${refspecs[@]}" || {
+        warn "$id: could not fetch ${refspecs[*]}"
+        return 1
+    }
+}
+
+# refresh_full <identity>: fetch a `full` mirror's branches and tags, pruning
+# what upstream no longer has. On success, every ref the mirror holds is one
+# upstream holds, at the same object.
+refresh_full() {
+    local id=$1
+    net git -C "$(mirror_of "$id")" fetch --quiet --prune --prune-tags \
+        --no-write-fetch-head origin || {
+        warn "$id: could not refresh"
+        return 1
+    }
+}
+
+# mirrors: print the identity of every mirror in the cache.
+mirrors() {
+    [[ -d $root ]] || return 0
+    local dir
+    # A mirror is a directory named *.git with a config naming its profile;
+    # one being created (*.tmp.<pid>) is not one yet.
+    find "$root" -mindepth 1 \( -path "$root/.locks" -prune \) -o \
+        \( -type d -name '*.git' -prune -print \) |
+        while IFS= read -r dir; do
+            [[ -f $dir/config ]] || continue
+            git -C "$dir" config --get mirror.profile >/dev/null || continue
+            dir=${dir#"$root"/}
+            printf '%s\n' "${dir%.git}"
+        done
+}
+
+# remove <identity>: delete a mirror, and the directories above it that are
+# left empty. The caller holds its exclusive lock.
+remove() {
+    local id=$1 dir parent
+    dir=$(mirror_of "$id")
+    # Out of sight first, in one rename, so no reader finds it half-deleted.
+    mv -T -- "$dir" "$dir.evict.$$" && rm -rf -- "$dir.evict.$$"
+    parent=${dir%/*}
+    while [[ $parent != "$root" ]] && rmdir -- "$parent" 2>/dev/null; do
+        parent=${parent%/*}
+    done
+}
+
+# ---------
+# Commands
+# ---------
+
+# git mirror path <url>
+cmd_path() {
+    (($# == 1)) || usage
+    local id
+    id=$(identity "$1") || {
+        warn "no mirror for $1"
+        return 1
+    }
+    mirror_of "$id"
+}
+
+# git mirror fetch [--pinned] <url> [<tag>...]
+cmd_fetch() {
+    local profile=full
+    if [[ ${1-} == --pinned ]]; then
+        profile=pinned
+        shift
+    fi
+    (($# >= 1)) || usage
+    local url=$1 id tag
+    shift
+
+    # Accept refs/tags/<tag> as well as <tag>, and refuse anything that is
+    # not a valid tag name before it reaches a refspec or a config key.
+    local -a tags=()
+    for tag; do
+        tag=${tag#refs/tags/}
+        git check-ref-format "refs/tags/$tag" || {
+            warn "not a tag name: $tag"
+            return 1
+        }
+        tags+=("$tag")
+    done
+
+    id=$(identity "$url") || {
+        warn "no mirror for $url"
+        return 1
+    }
+    ensure_root || {
+        warn "cannot create $root"
+        return 1
+    }
+    locked exclusive "$id" fetch_locked "$id" "$profile" "${tags[@]}"
+}
+
+# fetch_locked <identity> <profile> [<tag>...]: `fetch`'s work, under the
+# mirror's exclusive lock.
+fetch_locked() {
+    local id=$1 profile=$2 dir tag
+    shift 2
+    dir=$(mirror_of "$id")
+    create "$id" "$profile" || return 1
+
+    # A mirror keeps the profile it was created with, whatever it is asked
+    # for later. A `full` one holds every tag anyway, at full depth.
+    case $(profile_of "$dir") in
+    pinned)
+        fetch_tags "$id" "$@" || return 1
+        ;;
+    full)
+        # Refresh, unless the request names tags and all of them are here
+        # already: a tag does not move, so then there is nothing to fetch.
+        local missing=$(($# == 0))
+        for tag; do
+            has_tag "$dir" "$tag" || missing=1
+        done
+        if ((missing)); then
+            refresh_full "$id" || return 1
+        fi
+        for tag; do
+            has_tag "$dir" "$tag" || {
+                warn "$id: upstream has no tag $tag"
+                return 1
+            }
+        done
+        ;;
+    *)
+        warn "$id: not a mirror git-mirror made"
+        return 1
+        ;;
+    esac
+    mark_used "$dir" "$@"
+    printf '%s\n' "$dir"
+}
+
+# git mirror clone <url> [<dir>] [<git-clone-option>...]
+cmd_clone() {
+    (($# >= 1)) || usage
+    local url=$1 id dir
+    shift
+    local -a target=()
+    if (($# >= 1)) && [[ $1 != -* ]]; then
+        target=("$1")
+        shift
+    fi
+
+    # No identity: an ordinary clone, as though this script were not here.
+    if ! id=$(identity "$url"); then
+        git clone "$@" -- "$url" "${target[@]}"
+        return
+    fi
+
+    # Bring the mirror up to date first, best effort: a failure here, from
+    # an unwritable cache to a refused key, only means fewer local objects.
+    cmd_fetch "$url" >/dev/null || warn "$id: cloning without a fresh mirror"
+    dir=$(mirror_of "$id")
+
+    # Clone under the mirror's shared lock, so that no refresh or eviction
+    # prunes an object while the clone is reading it.
+    #
+    # --reference-if-able borrows the mirror's objects when it exists, and
+    # clones normally when it does not. --dissociate then copies the borrowed
+    # objects into the clone and drops its objects/info/alternates, so the
+    # clone owns everything and shares no file with the mirror. The clone's
+    # remote is <url>, never the mirror. A shallow (`pinned`) mirror is not
+    # offered: it cannot supply a full history.
+    local -a reference=()
+    if [[ -d $dir && $(profile_of "$dir" 2>/dev/null) == full ]]; then
+        reference=(--reference-if-able "$dir" --dissociate)
+    fi
+    if ((${#reference[@]})) &&
+        locked shared "$id" git clone "${reference[@]}" "$@" -- "$url" "${target[@]}"; then
+        return 0
+    elif ((${#reference[@]})); then
+        # Clone again with no mirror at all, unless the clone itself made its
+        # target, in which case its own error is the one that matters.
+        [[ ${#target[@]} -eq 0 || ! -e ${target[0]} ]] || return 1
+        warn "$id: cloning without the mirror"
+    fi
+    git clone "$@" -- "$url" "${target[@]}"
+}
+
+# git mirror absorb <dir>
+cmd_absorb() {
+    (($# == 1)) || usage
+    local clone=$1 url id
+    # `remote get-url` expands insteadOf, and, unlike `ls-remote --get-url`,
+    # fails when there is no origin rather than echoing the name back.
+    url=$(git -C "$clone" remote get-url origin 2>/dev/null) || {
+        warn "$clone: not a clone with an origin"
+        return 1
+    }
+    id=$(identity "$url") || {
+        warn "no mirror for $url"
+        return 1
+    }
+    ensure_root || {
+        warn "cannot create $root"
+        return 1
+    }
+    clone=$(cd -- "$clone" && git rev-parse --absolute-git-dir) || return 1
+    locked exclusive "$id" absorb_locked "$id" "$clone"
+}
+
+# absorb_locked <identity> <git-dir>: `absorb`'s work, under the mirror's
+# exclusive lock.
+absorb_locked() {
+    local id=$1 clone=$2 dir
+    dir=$(mirror_of "$id")
+    create "$id" full || return 1
+    [[ $(profile_of "$dir") == full ]] || {
+        warn "$id: a pinned mirror takes no clone's history"
+        return 1
+    }
+
+    # Fetch from the clone's own repository, a local path, so no network is
+    # involved; a fetch, unlike a local clone, never hardlinks. Only the
+    # clone's record of its remote comes across, refs/remotes/origin/* as
+    # the mirror's branches: never a local branch or tag, which upstream may
+    # lack, so that eviction never loses anything. The remote's HEAD is a
+    # pointer, not a branch, and stays out. --no-prune, since the clone's
+    # record may lack branches the mirror rightly has.
+    git -C "$dir" fetch --quiet --no-tags --no-prune --no-write-fetch-head \
+        "$clone" '+refs/remotes/origin/*:refs/heads/*' \
+        '^refs/remotes/origin/HEAD' || {
+        warn "$id: could not absorb $clone"
+        return 1
+    }
+    mark_used "$dir"
+}
+
+# git mirror refresh
+cmd_refresh() {
+    (($# == 0)) || usage
+    local id status=0
+    while IFS= read -r id; do
+        [[ $(profile_of "$(mirror_of "$id")") == full ]] || continue
+        locked exclusive "$id" refresh_full "$id" || status=1
+    done < <(mirrors)
+    return "$status"
+}
+
+# git mirror evict [--dry-run]
+cmd_evict() {
+    local dry_run=0
+    case $# in
+    0) ;;
+    1)
+        [[ $1 == --dry-run ]] || usage
+        dry_run=1
+        ;;
+    *) usage ;;
+    esac
+    local id status=0
+    while IFS= read -r id; do
+        locked exclusive "$id" evict_locked "$id" "$dry_run" || status=1
+    done < <(mirrors)
+    return "$status"
+}
+
+# stale <dir> <key>: whether the use recorded under <key> is older than
+# $max_age_days. A missing record falls back on the mirror's own.
+stale() {
+    local used
+    used=$(git -C "$1" config --get "$2" ||
+        git -C "$1" config --get mirror.used || echo 0)
+    ((now - used > max_age_days * 86400))
+}
+
+# evict_locked <identity> <dry-run>: `evict`'s work on one mirror, under its
+# exclusive lock. Nothing goes unless upstream is confirmed to have it; an
+# unreachable remote, a refused key or a differing object confirms nothing,
+# and the next run tries again.
+evict_locked() {
+    local id=$1 dry_run=$2 dir
+    dir=$(mirror_of "$id")
+    # Another process may have removed it since it was listed.
+    [[ -d $dir ]] || return 0
+    case $(profile_of "$dir") in
+    pinned) evict_pinned "$id" "$dry_run" ;;
+    full) evict_full "$id" "$dry_run" ;;
+    *) ;; # not one git-mirror made: leave it be
+    esac
+}
+
+# evict_full <identity> <dry-run>: a `full` mirror unused for too long goes
+# after a successful pruning fetch, which leaves it holding only refs that
+# upstream holds at the same objects.
+evict_full() {
+    local id=$1 dry_run=$2 dir
+    dir=$(mirror_of "$id")
+    stale "$dir" mirror.used || return 0
+    if ((dry_run)); then
+        printf 'would remove %s, once refreshed\n' "$id"
+        return 0
+    fi
+    refresh_full "$id" || {
+        warn "$id: unused, but kept: upstream could not confirm it"
+        return 1
+    }
+    remove "$id"
+    printf 'removed %s\n' "$id"
+}
+
+# evict_pinned <identity> <dry-run>: each tag unused for too long goes once
+# upstream reports it at the object the mirror holds; a mirror left with no
+# tag goes too.
+evict_pinned() {
+    local id=$1 dry_run=$2 dir tag oid status=0
+    dir=$(mirror_of "$id")
+
+    # The tags unused for too long, with the objects the mirror holds.
+    local -A held=()
+    while read -r oid tag; do
+        tag=${tag#refs/tags/}
+        stale "$dir" "mirror.$tag.used" && held[$tag]=$oid
+    done < <(git -C "$dir" for-each-ref --format='%(objectname) %(refname)' refs/tags)
+
+    if ((${#held[@]})); then
+        # What upstream has for them, in one round trip. --refs leaves out
+        # the peeled `^{}` lines, so an annotated tag is compared by its tag
+        # object, which is what the mirror's ref holds.
+        local listing
+        local -a patterns=()
+        for tag in "${!held[@]}"; do patterns+=("refs/tags/$tag"); done
+        if listing=$(net git -C "$dir" ls-remote --refs origin "${patterns[@]}"); then
+            local -A upstream=()
+            while read -r oid tag; do
+                [[ -n $tag ]] && upstream[${tag#refs/tags/}]=$oid
+            done <<<"$listing"
+            for tag in "${!held[@]}"; do
+                if [[ ${upstream[$tag]-} != "${held[$tag]}" ]]; then
+                    warn "$id: tag $tag unused, but kept: upstream differs"
+                    status=1
+                elif ((dry_run)); then
+                    printf 'would remove %s tag %s\n' "$id" "$tag"
+                else
+                    git -C "$dir" update-ref -d "refs/tags/$tag" "${held[$tag]}"
+                    git -C "$dir" config --remove-section "mirror.$tag" 2>/dev/null || true
+                    printf 'removed %s tag %s\n' "$id" "$tag"
+                fi
+            done
+        else
+            warn "$id: unused tags kept: upstream could not confirm them"
+            status=1
+        fi
+    fi
+    ((dry_run)) && return "$status"
+
+    # A mirror with no tag left holds nothing worth keeping. One that lost
+    # tags drops their objects now, along with the shallow boundaries that
+    # only they needed.
+    if [[ -z $(git -C "$dir" for-each-ref --count=1 refs/tags) ]]; then
+        remove "$id"
+        printf 'removed %s\n' "$id"
+    elif ((${#held[@]})); then
+        git -C "$dir" gc --quiet --prune=now || true
+    fi
+    return "$status"
+}
+
+# -----
+# Main
+# -----
+
+(($# >= 1)) || usage
+command=$1
+shift
+case $command in
+path) cmd_path "$@" ;;
+fetch) cmd_fetch "$@" ;;
+clone) cmd_clone "$@" ;;
+absorb) cmd_absorb "$@" ;;
+refresh) cmd_refresh "$@" ;;
+evict) cmd_evict "$@" ;;
+-h | --help | help) usage 0 ;;
+*)
+    warn "unknown command: $command"
+    usage
+    ;;
+esac

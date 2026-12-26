@@ -1,0 +1,42 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://mise.jdx.dev/schema/mise-task.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/tests/git-mirror/tasks.toml
+#
+#
+
+#
+# The map of the git-mirror tests: see tests/AGENTS.md.
+#
+
+["test:git-mirror"]
+description = "Test git-mirror, the cache of bare repositories"
+depends     = [ "test:git-mirror:*" ]
+
+["test:git-mirror:identity"]
+description = "Test that every address of a repository gives one mirror, and others none"
+tags        = [
+    "test",
+    "covers:home/dot_local/bin/executable_git-mirror",
+]
+run         = "bun test ./tests/git-mirror/identity.test.mts"
+
+["test:git-mirror:fetch"]
+description = "Test fetching pinned tags at depth 1, and full mirrors pruned"
+tags        = [
+    "test",
+    "covers:home/dot_local/bin/executable_git-mirror",
+]
+run         = "bun test ./tests/git-mirror/fetch.test.mts"
+
+["test:git-mirror:clone"]
+description = "Test clones that borrow a mirror's objects and depend on nothing"
+tags        = [
+    "test",
+    "covers:home/dot_local/bin/executable_git-mirror",
+]
+run         = "bun test ./tests/git-mirror/clone.test.mts"
