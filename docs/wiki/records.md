@@ -1,6 +1,6 @@
 ---
 ctime: 2026-11-05
-mtime: 2026-12-10
+mtime: 2026-12-26
 spdx: GPL-3.0-only
 title: Record Index
 description: >-
@@ -71,6 +71,13 @@ than one consumer needs.
 How the repository is checked, built and worked on.
 
 - [Shared config alignment](./../report/2026-12-10_shared-config-alignment.md)
+
+## Git Mirror Cache
+
+A cache of bare repositories that supplies objects to clones and vendored
+sources, and that nothing depends on.
+
+- [Design](./../spec/2026-12-26_git-mirror-cache-design.md)
 
 ## Yazi Plugins
 
