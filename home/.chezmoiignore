@@ -67,4 +67,8 @@ downloads/
 .local/bin/harness-hook
 .pi/agent/extensions/h2t.ts
 
+.config/systemd/user/git-mirror.service   # Termux has no systemd; its mirrors are deferred
+.config/systemd/user/git-mirror.timer
+.config/systemd/user/timers.target.wants/git-mirror.timer
+
 {{- end }}

@@ -105,6 +105,10 @@ expect_managed "$desktop" \
     .local/bin/crx-unpack \
     .local/share/chromium/extensions \
     .config/systemd/user/ungoogled-chromium.service \
+    .local/bin/git-mirror \
+    .config/systemd/user/git-mirror.service \
+    .config/systemd/user/git-mirror.timer \
+    .config/systemd/user/timers.target.wants/git-mirror.timer \
     .local/share/mozilla/firefox/chewyfox/user.js
 expect_ignored "$desktop" \
     .config/termux/termux.properties \
@@ -126,6 +130,9 @@ expect_ignored "$termux" \
     .local/bin/crx-unpack \
     .local/share/chromium \
     .config/systemd/user/ungoogled-chromium.service \
+    .config/systemd/user/git-mirror.service \
+    .config/systemd/user/git-mirror.timer \
+    .config/systemd/user/timers.target.wants/git-mirror.timer \
     .local/share/mozilla/firefox/chewyfox/user.js
 
 make_fixture "$without_zsh"

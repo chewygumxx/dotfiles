@@ -1,0 +1,30 @@
+# vim:set expandtab shiftwidth=4 filetype=dosini:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/systemd/user/git-mirror.service
+#
+#
+
+#
+# Refreshes every full mirror in ~/.cache/git/mirror, then evicts what has
+# gone unused for 90 days and that upstream confirms it still has (the git
+# mirror cache design). Run daily by its timer. Every fetch is over SSH and
+# never prompts, so a key not in the agent fails that mirror and the rest go
+# on; a failed refresh still lets eviction run, which keeps what it cannot
+# confirm.
+#
+
+[Unit]
+Description=Refresh and evict the git mirror cache (git-mirror)
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+Environment=GIT_TERMINAL_PROMPT=0
+ExecStart=-%h/.local/bin/git-mirror refresh
+ExecStart=%h/.local/bin/git-mirror evict
+Nice=10
+IOSchedulingClass=idle
