@@ -34,8 +34,6 @@ Living task list file. Items are deleted upon completion.
   - hk's own Pkl evaluator resolves none of hk-config's hidden
     properties, so `extraPreCommitSkip` adds nothing; then drop the
     restated pre-commit hook from `.config/hk.pkl`
-  - `mise run setup` fails in a new worktree: vendir reports "Lazy
-    content missing" for `vendor/`
 - Finish the
   [nvim-config reintegration](./plan/2026-12-10_nvim-config-reintegration.md)
   on chewytele: leave its `~/.config/nvim` checkout with nothing its

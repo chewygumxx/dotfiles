@@ -23,9 +23,9 @@ tags:
 
 # Git Mirror Cache Design
 
-Status: `git-mirror` and its timer implemented, 2026-12-26; `cgxx-vendir`'s
-use of it in progress, by the
-[implementation plan](./../plan/2026-12-26_git-mirror-cache.md). Where this
+Status: implemented, 2026-12-26, by the
+[implementation plan](./../plan/2026-12-26_git-mirror-cache.md), with
+`cgxx-vendir`'s use of it in `@chewygumxx/vendir-config` 0.3.0. Where this
 document and the script's annotations differ, the script wins.
 
 ## Intent

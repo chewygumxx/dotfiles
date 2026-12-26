@@ -237,8 +237,9 @@ verification results.
 - **Reason**: The mirrors may be deleted at any time, as a cache should
   be; one repository by every spelling of its address has one mirror;
   no `:` in a path; SSH for simplicity.
-- **Status**: `git-mirror` and its timer implemented, `e0731a9a` to
-  `ade2d501`; `cgxx-vendir`'s use of it pending.
+- **Status**: Implemented: `git-mirror` and its timer, `e0731a9a` to
+  `a2aaf788`; `cgxx-vendir`'s use of it in `@chewygumxx/vendir-config`
+  0.3.0, adopted in `6184b9ef`.
 - **Confidence**: High.
 - **History**: Eviction weighed by storage use, a frecency model, was
   raised and set aside for now.

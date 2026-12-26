@@ -178,7 +178,8 @@ also have rewritten the address a consumer clones from.)
   switch, and that the lock is unaffected.
 - [x] That repository's checks, then commit:
   `feat(vendir): Serve sources from git-mirror`.
-- [ ] Release by that repository's runbook.
+- [x] Release by that repository's runbook: `@chewygumxx/vendir-config`
+  0.3.0, in `@chewygumxx/build-config` 0.3.5 (#129).
 - [x] Also, in that package: vendir's own source, which it pinned but did
   not declare, and a full sync when `vendor/` lacks a source's checkout,
   where vendir's lazy sync failed with "Lazy content missing" in every
@@ -186,13 +187,17 @@ also have rewritten the address a consumer clones from.)
 
 ### Task 7: Adopt the release here
 
-- [ ] Bump `@chewygumxx/vendir-config` in `package.json`, `mise run install`,
+- [x] Bump `@chewygumxx/vendir-config` in `package.json`, `mise run install`,
   then `mise run skills` if its skill changed; commit the lock files.
-- [ ] Verify end to end: with `vendor/` removed, `mise run vendir` twice. The
+- [x] Verify end to end: with `vendor/` removed, `mise run vendir` twice. The
   first fills the `pinned` mirrors over SSH; the second, with HTTPS sent to a
   dead proxy, still syncs and leaves `.config/vendir.lock.yml` unchanged.
-- [ ] `mise run check --all`; commit:
+- [x] `mise run check --all`; commit:
   `chore: Serve vendor/ from the git mirrors`.
+- [x] Verified 2026-12-26: the first sync filled seven `pinned` mirrors
+  over SSH (121 MB) in 68 s; the second, with `vendor/` removed and HTTPS
+  sent to a dead proxy, synced from them in 5 s, the lock unchanged and
+  every tree identical outside `.git`.
 
 ## Review Focus
 
