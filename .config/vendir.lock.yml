@@ -1,6 +1,20 @@
 apiVersion: vendir.k14s.io/v1alpha1
 directories:
     - contents:
+          - configDigest: f050483b1a277a246a5678718e12cdee033a6dabeed000e1c089b644cf88cc95
+            git:
+                commitTitle: prep v7.0.1 release (#2531)...
+                sha: 3d3c42e5aac5ba805825da76410c181273ba90b1
+                tags:
+                    - v7
+            path: checkout
+          - configDigest: 8b11c9cf2144dc6c11285c7cacc52d08cef8cd2bde46851b758662307e1c8800
+            git:
+                commitTitle: "chore: release 1.2.0 (#21)"
+                sha: 4c39927d889e7eb9ff45dcff0f86562c64b927c2
+                tags:
+                    - v1
+            path: chewygumxx-github
           - configDigest: 843e1eb251954095f3ed22ab0e65e2487b24a26e4e8efdc9698ddca52d4a17b9
             git:
                 commitTitle: "chore: Update dependencies"
@@ -22,6 +36,13 @@ directories:
                 tags:
                     - v2.14.0
             path: hk
+          - configDigest: 66fe0694ef03c25d28a2213ffe1c6a85c862149adc4db50f22f9b51be28507bf
+            git:
+                commitTitle: "chore(main): release 2.7.1 (#372)..."
+                sha: 78d575f30adb2ba976bff105df28d1c152f2b14e
+                tags:
+                    - v2.7.1
+            path: jactionlint
           - configDigest: 9d77f94283aa6f09e432d949f2f8a733e8eabef2225cbcdfdece37b04ff20ab3
             git:
                 commitTitle: "chore: release 2026.11.11 (#15873)..."
@@ -29,6 +50,13 @@ directories:
                 tags:
                     - v2026.11.11
             path: mise
+          - configDigest: 9359aa007a0ff690fe292cce0b3a4a55607f6e3be0df74076ee6a56bd73f1226
+            git:
+                commitTitle: "chore: release v5.7.0 (#788)..."
+                sha: c722c743dbd892aaee8cd40b27c07c71f159aa28
+                tags:
+                    - v5
+            path: mise-action
           - configDigest: a1de667658f2e3d2f36ab190f9c818d08bf3fb759ce4d95b9fff2c2c3e6e8cff
             git:
                 commitTitle: "chore: release v7.4.1 (#1660)..."
