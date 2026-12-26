@@ -18,17 +18,32 @@
 # Both are rendered from SSH_AUTH_SOCK in the environment variable registry,
 # home/.chezmoidata/environment.toml.
 #
+# Started with the Hyprland session, not only when a client first connects,
+# so that a pass-cli that a boot logged out fails at once, while there is
+# still someone to tell: ssh-agent-protonpass-failed.service shows it, and
+# Waybar's custom/ssh-agent module keeps it in view until `ssh-agent-status
+# login`, a click on that module, logs in and restarts the agent.
+#
+# A failure is retried every 5 seconds, five times in a minute, to ride out
+# a network not yet up at login, before the unit is left failed.
+#
 
 [Unit]
 Description=Proton Pass SSH key agent
 ConditionEnvironment=!SSH_AGENT_PID
 ConditionEnvironment=SSH_AUTH_SOCK
 Requires=ssh-agent-protonpass.socket
+After=ssh-agent-protonpass.socket
+OnFailure=ssh-agent-protonpass-failed.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
 
 [Service]
 Type=simple
 ExecStart=%h/.local/bin/pass-cli ssh-agent start --socket-path '%t/ssh-agent-protonpass.socket' --vault-name pass-cli
 Restart=on-failure
+RestartSec=5
 
 [Install]
+WantedBy=hyprland-post.target
 Also=ssh-agent-protonpass.socket

@@ -1,0 +1,23 @@
+# vim:set expandtab shiftwidth=4 filetype=dosini:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/dot_config/systemd/user/ssh-agent-protonpass-failed.service
+#
+#
+
+#
+# ssh-agent-protonpass.service's OnFailure= unit: shows on screen why the
+# Proton Pass SSH agent failed, most often that pass-cli is not logged in
+# since the boot, and refreshes Waybar's custom/ssh-agent module, which
+# stays in view until the agent runs again.
+#
+
+[Unit]
+Description=Tell that the Proton Pass SSH key agent has failed
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/ssh-agent-status notify

@@ -71,4 +71,9 @@ downloads/
 .config/systemd/user/git-mirror.timer
 .config/systemd/user/timers.target.wants/git-mirror.timer
 
+# The Proton Pass agent's notice and its start with the session are Hyprland's
+.config/systemd/user/ssh-agent-protonpass-failed.service
+.config/systemd/user/hyprland-post.target.wants/ssh-agent-protonpass.service
+.local/bin/ssh-agent-status
+
 {{- end }}
