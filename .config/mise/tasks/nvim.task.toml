@@ -1,0 +1,31 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://mise.jdx.dev/schema/mise-task.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/.config/mise/tasks/nvim.task.toml
+#
+#
+
+#
+# https://mise.jdx.dev/tasks/task-configuration.html
+#
+# Neovim's `zg` appends to the spellfile in this tree. This commits that
+# file alone; anything else staged is left staged and out of the commit.
+#
+
+["commit:nvim:spell"]
+description = "Commit the words appended to Neovim's spellfile"
+alias       = "vspell"
+tags        = [ "nvim", "commit" ]
+quiet       = true
+run         = '''
+spellfile=home/dot_config/nvim/spell/en.utf-8.add
+if git diff --quiet HEAD -- "$spellfile"; then
+    echo "No new spell words to commit" >&2
+    exit 0
+fi
+git commit --message "feat(nvim): Add spell words" -- "$spellfile"
+'''
