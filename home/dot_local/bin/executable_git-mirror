@@ -35,9 +35,10 @@
 #
 #   full     all branches and tags, full history; refreshed by `refresh`.
 #            For one's own repositories.
-#   pinned   only the release tags ever asked for, each at depth 1, and never
-#            refreshed, since a release tag does not move. For the DevTool
-#            repositories that vendir vendors.
+#   pinned   only the release tags ever asked for, each at depth 1. For the
+#            DevTool repositories that vendir vendors. A request for a tag
+#            already held makes no connection; `refresh` brings forward a
+#            tag that upstream has moved, as a floating `v5` moves.
 #
 # Commands:
 #
@@ -54,7 +55,8 @@
 #       Seed the mirror of a local clone's origin with what the clone records
 #       of that remote, without the network: never its local branches.
 #   git mirror refresh
-#       Fetch every `full` mirror. Run daily by git-mirror.service.
+#       Fetch every `full` mirror, and every tag that upstream has moved in
+#       a `pinned` one. Run daily by git-mirror.service.
 #   git mirror evict [--dry-run]
 #       Remove each mirror, and each `pinned` tag, unused for 90 days, but
 #       only once upstream is confirmed to still have what it holds.
@@ -360,6 +362,56 @@ refresh_full() {
     }
 }
 
+# refresh_pinned <identity>: bring forward each tag of a `pinned` mirror
+# that upstream has moved, at depth 1. Most release tags never move, but a
+# floating one, such as GitHub Actions' `v5`, follows each release. One
+# listing finds the moved tags, so a mirror with none makes no fetch, and a
+# tag upstream has deleted is left as it is, where eviction will keep it.
+refresh_pinned() {
+    local id=$1 dir oid tag listing
+    dir=$(mirror_of "$id")
+
+    local -A held=()
+    while read -r oid tag; do
+        [[ -n $tag ]] && held[${tag#refs/tags/}]=$oid
+    done < <(git -C "$dir" for-each-ref --format='%(objectname) %(refname)' refs/tags)
+    ((${#held[@]})) || return 0
+
+    local -a patterns=()
+    for tag in "${!held[@]}"; do patterns+=("refs/tags/$tag"); done
+    # --refs: the tag object of an annotated tag, which is what the mirror's
+    # ref holds, not the commit it peels to.
+    listing=$(net git -C "$dir" ls-remote --refs origin "${patterns[@]}") || {
+        warn "$id: could not refresh"
+        return 1
+    }
+    local -a refspecs=()
+    while read -r oid tag; do
+        [[ -n $tag ]] || continue
+        tag=${tag#refs/tags/}
+        # ls-remote matches patterns by their tail, so ignore any ref that
+        # is not one of the mirror's own tags.
+        [[ -n ${held[$tag]-} && ${held[$tag]} != "$oid" ]] &&
+            refspecs+=("+refs/tags/$tag:refs/tags/$tag")
+    done <<<"$listing"
+    ((${#refspecs[@]})) || return 0
+    net git -C "$dir" fetch --quiet --depth 1 --no-tags \
+        --no-write-fetch-head origin "${refspecs[@]}" || {
+        warn "$id: could not refresh ${refspecs[*]}"
+        return 1
+    }
+}
+
+# refresh <identity>: refresh a mirror by its profile.
+refresh() {
+    local id=$1
+    case $(profile_of "$(mirror_of "$id")") in
+    full) refresh_full "$id" ;;
+    pinned) refresh_pinned "$id" ;;
+    *) ;; # not one git-mirror made: leave it be
+    esac
+}
+
 # mirrors: print the identity of every mirror in the cache.
 mirrors() {
     [[ -d $root ]] || return 0
@@ -579,8 +631,7 @@ cmd_refresh() {
     (($# == 0)) || usage
     local id status=0
     while IFS= read -r id; do
-        [[ $(profile_of "$(mirror_of "$id")") == full ]] || continue
-        locked exclusive "$id" refresh_full "$id" || status=1
+        locked exclusive "$id" refresh "$id" || status=1
     done < <(mirrors)
     return "$status"
 }

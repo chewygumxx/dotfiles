@@ -50,7 +50,7 @@ tags        = [
 run         = "bun test ./tests/git-mirror/absorb.test.mts"
 
 ["test:git-mirror:refresh"]
-description = "Test refreshing every full mirror and no pinned one"
+description = "Test refreshing full mirrors, and the pinned tags upstream moved"
 tags        = [
     "test",
     "covers:home/dot_local/bin/executable_git-mirror",

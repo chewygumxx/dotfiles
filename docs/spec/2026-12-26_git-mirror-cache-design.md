@@ -150,9 +150,13 @@ its own config:
 A `pinned` mirror has no fetch refspec. Each request for a tag it lacks runs
 `git fetch --depth 1 origin +refs/tags/<t>:refs/tags/<t>`, so `jdx/mise`
 holds exactly the tags some project has asked for, such as each
-`min_version` that `cgxx-vendir` vendored. A release tag does not move, so a
-request for a tag the mirror holds touches no network, and the timer never
-refreshes a `pinned` mirror.
+`min_version` that `cgxx-vendir` vendored. A request for a tag the mirror
+holds touches no network. Most release tags never move, but a floating one,
+such as GitHub Actions' `v5`, follows each release, so the timer's refresh
+lists a `pinned` mirror's tags upstream and fetches, at depth 1, those that
+have moved. (First specified as never refreshed; found on 2026-12-26, when
+shared-config's `jdx/mise-action` `v5` and `chewygumxx/.github` `v1` had
+both moved since its lock.)
 
 A `full` mirror fetches `+refs/heads/*:refs/heads/*` and
 `+refs/tags/*:refs/tags/*`, with `fetch.prune` and `fetch.pruneTags`.
@@ -196,7 +200,7 @@ its remote, never a local branch.
 | `git mirror fetch [--pinned] <url> [<tag>...]` | Creates it if missing; fetches the tags or refreshes |
 | `git mirror clone <url> [<dir>] [<arg>...]` | `fetch`, then a clone from it                 |
 | `git mirror absorb <dir>`                   | Copies a local clone's view of its remote in  |
-| `git mirror refresh`                        | Fetches every `full` mirror                   |
+| `git mirror refresh`                        | Fetches `full` mirrors, and moved `pinned` tags |
 | `git mirror evict [--dry-run]`              | Removes what is unused and confirmed upstream |
 
 `--pinned` creates a mirror as `pinned`; a mirror created otherwise is

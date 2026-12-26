@@ -9,12 +9,12 @@
 #
 
 #
-# Refreshes every full mirror in ~/.cache/git/mirror, then evicts what has
-# gone unused for 90 days and that upstream confirms it still has (the git
-# mirror cache design). Run daily by its timer. Every fetch is over SSH and
-# never prompts, so a key not in the agent fails that mirror and the rest go
-# on; a failed refresh still lets eviction run, which keeps what it cannot
-# confirm.
+# Refreshes every full mirror in ~/.cache/git/mirror, and each pinned tag
+# that upstream has moved, then evicts what has gone unused for 90 days and
+# that upstream confirms it still has (the git mirror cache design). Run
+# daily by its timer. Every fetch is over SSH and never prompts, so a key
+# not in the agent fails that mirror and the rest go on; a failed refresh
+# still lets eviction run, which keeps what it cannot confirm.
 #
 
 [Unit]
