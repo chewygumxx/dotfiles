@@ -22,6 +22,8 @@
     "fixed-center": true,
 
     "modules-left": [
+        "custom/ssh-agent",
+
         "battery#key",
         "battery#value",
 
@@ -210,6 +212,18 @@
         "format-muted": "mute",
         "format-bluetooth-muted": "mute",
         "on-click": "pulsemixer --toggle-mute"
+    },
+
+    // Hidden while the Proton Pass SSH agent runs; a warning while it has
+    // failed, most often for want of `pass-cli login` since the boot. A
+    // click logs in and restarts it. Its OnFailure= unit sends signal 8.
+    "custom/ssh-agent": {
+        "format": "{}",
+        "interval": 10,
+        "signal": 8,
+        "return-type": "json",
+        "exec": "\"$HOME/.local/bin/ssh-agent-status\" waybar",
+        "on-click": "wezterm start -- bash -c '\"$HOME/.local/bin/ssh-agent-status\" login; read -rsp \"Press Enter to close.\"'"
     },
 
     "custom/weather": {

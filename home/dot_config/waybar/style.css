@@ -74,6 +74,17 @@ button:hover {
     animation-direction: alternate;
 }
 
+#custom-ssh-agent {
+    padding: 0 12px;
+    margin-left: 20px;
+}
+#custom-ssh-agent.failed {
+    background-color: #f53c3c;
+    color: #cad6ff;
+}
+#custom-ssh-agent.pending,
+#custom-ssh-agent.unknown { color: #f5a03c; }
+
 #cpu.key { padding-right:	10px; }
 #memory.key {
 	padding-left:	10px;
