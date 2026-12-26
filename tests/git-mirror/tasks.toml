@@ -40,3 +40,27 @@ tags        = [
     "covers:home/dot_local/bin/executable_git-mirror",
 ]
 run         = "bun test ./tests/git-mirror/clone.test.mts"
+
+["test:git-mirror:absorb"]
+description = "Test seeding a mirror from a local clone, without the network or its local refs"
+tags        = [
+    "test",
+    "covers:home/dot_local/bin/executable_git-mirror",
+]
+run         = "bun test ./tests/git-mirror/absorb.test.mts"
+
+["test:git-mirror:refresh"]
+description = "Test refreshing every full mirror and no pinned one"
+tags        = [
+    "test",
+    "covers:home/dot_local/bin/executable_git-mirror",
+]
+run         = "bun test ./tests/git-mirror/refresh.test.mts"
+
+["test:git-mirror:evict"]
+description = "Test evicting what is unused for 90 days, once upstream confirms it"
+tags        = [
+    "test",
+    "covers:home/dot_local/bin/executable_git-mirror",
+]
+run         = "bun test ./tests/git-mirror/evict.test.mts"
