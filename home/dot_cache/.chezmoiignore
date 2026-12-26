@@ -16,6 +16,7 @@ bat/
 chezmoi/
 fontconfig/
 fsh/
+git/
 glow/
 glycin/
 gtk-4.0/
