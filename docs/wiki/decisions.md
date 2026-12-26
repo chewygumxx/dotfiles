@@ -1,6 +1,6 @@
 ---
 ctime: 2026-11-03
-mtime: 2026-12-10
+mtime: 2026-12-26
 spdx: GPL-3.0-only
 title: Decisions
 description: >-
@@ -215,7 +215,41 @@ verification results.
   nvim-config alone.
 - **Sources**: [Reintegration design][nvim].
 
+## Git Mirror Cache
+
+### A Cache Nothing Depends On, Evicted Only Once Confirmed
+
+- **Context**: Each new worktree vendors six tool repositories from
+  GitHub at their pinned tags, and loses them on merge; a repository
+  removed from `~/dev/` is downloaded whole when next cloned.
+- **Weight**: Clones copy the borrowed objects, so the disk saving of
+  shared objects is given up for the bandwidth saving. Every mirror
+  fetches over SSH, so the daily timer needs a key in the agent, which
+  the Proton Pass agent gives only with a person's approval. An upstream
+  that deletes a tag leaves it in its mirror for good.
+- **Choice**: Bare mirrors under `~/.cache/git/mirror/<host>/<path>.git`
+  for GitHub, Gist, GitLab and Codeberg, keyed by identity, not address;
+  `pinned` DevTool mirrors of the release tags pulled, at depth 1, and
+  `full` ones of one's own repositories; clones by
+  `--reference-if-able` and `--dissociate`, sharing no file; eviction
+  after 90 days unused, only of what upstream confirms it still has.
+  2026-12-26, chewygumxx, from questions an agent set out.
+- **Reason**: The mirrors may be deleted at any time, as a cache should
+  be; one repository by every spelling of its address has one mirror;
+  no `:` in a path; SSH for simplicity.
+- **Status**: `git-mirror` and its timer implemented, `e0731a9a` to
+  `ade2d501`; `cgxx-vendir`'s use of it pending.
+- **Confidence**: High.
+- **History**: Eviction weighed by storage use, a frecency model, was
+  raised and set aside for now.
+- **Alternatives**: `git clone --mirror`, which fetches every ref and
+  pushes them all back; `--reference` without `--dissociate`, which makes
+  every clone depend on its mirror; HTTPS for public repositories.
+- **Sources**: [Design][mirror]; [implementation plan][mirror-plan].
+
 [alignment]: ./../report/2026-12-10_shared-config-alignment.md
 [nvim]: ./../spec/2026-12-10_nvim-config-reintegration-design.md
+[mirror]: ./../spec/2026-12-26_git-mirror-cache-design.md
+[mirror-plan]: ./../plan/2026-12-26_git-mirror-cache.md
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

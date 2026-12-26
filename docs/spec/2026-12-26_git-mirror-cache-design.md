@@ -23,9 +23,10 @@ tags:
 
 # Git Mirror Cache Design
 
-Status: draft, 2026-12-26; its first open questions resolved the same day.
-The [implementation plan](./../plan/2026-12-26_git-mirror-cache.md) follows
-it.
+Status: `git-mirror` and its timer implemented, 2026-12-26; `cgxx-vendir`'s
+use of it in progress, by the
+[implementation plan](./../plan/2026-12-26_git-mirror-cache.md). Where this
+document and the script's annotations differ, the script wins.
 
 ## Intent
 

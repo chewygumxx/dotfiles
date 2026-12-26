@@ -76,20 +76,18 @@ systemd 262 user units, vendir 0.47.0, Bun's test runner.
 ## Testing Without the Network
 
 The tests never reach a host. Each runs with its own `XDG_CACHE_HOME` and
-`HOME` in a temporary root, and fixture upstreams as bare repositories at
-`$root/upstream/<host>/<path>.git`. Git's environment config rewrites only
-the SSH addresses the script fetches from:
+`HOME` in a temporary root, the user's Git configuration shut out, and
+fixture upstreams as bare repositories at `$root/upstream/<host>/<path>.git`.
+`GIT_SSH_COMMAND` names a stand-in `ssh`, which logs each connection and
+runs the `git-upload-pack` Git asks for on the fixture its address names.
+So the script, and the clones it makes, run unmodified against real
+addresses such as `git@github.com:o/r.git`, and a test asserts that no
+connection was made by reading the log. Eviction tests age a use by writing
+an old `mirror.used` into a mirror's config. No test-only switch goes into
+the script.
 
-```sh
-GIT_CONFIG_COUNT=1
-GIT_CONFIG_KEY_0="url.file://$root/upstream/github.com/.insteadOf"
-GIT_CONFIG_VALUE_0="git@github.com:"
-```
-
-The tests name repositories by their HTTPS address, which the rewrite does
-not match, so identity is computed from the real address and only the fetch
-is redirected. Eviction tests age a mirror by writing `mirror.used` into its
-config. No test-only switch goes into the script.
+(First planned as an `insteadOf` rewrite of the SSH addresses, which would
+also have rewritten the address a consumer clones from.)
 
 ### Task 1: Ignore the cache in chezmoi
 
@@ -118,7 +116,8 @@ config. No test-only switch goes into the script.
     `test:git-mirror` depending on them, tagged
     `covers:home/dot_local/bin/executable_git-mirror`.
 - [ ] Write `executable_git-mirror` until they pass: `path`, `fetch`,
-  `clone`, with `flock` on `<mirror>.lock` beside each mirror.
+  `clone`, with `flock` on a lock file under `.locks/` in the root, apart
+  from the mirrors, so removing a mirror never removes a lock in use.
 - [ ] Run `mise run test:git-mirror`, then ShellCheck and shfmt on the
   script.
 - [ ] Commit: `feat(git): Add git-mirror`, with a body naming the spec.
