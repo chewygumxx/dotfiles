@@ -1,6 +1,6 @@
 ---
 ctime: 2026-11-06
-mtime: 2026-12-10
+mtime: 2026-12-26
 spdx: GPL-3.0-only
 title: Todo
 description: >-
@@ -47,5 +47,11 @@ Living task list file. Items are deleted upon completion.
 - Resolve whether chezmoi handles `yazi` plugin installation from lock file.
 - Refactor `yazi` plugin specification according to
   [note](./note/2026-11-06_chatgpt-conversation-yazi-plugin-spec-refactor.md)
+- Once the [git mirror cache](./spec/2026-12-26_git-mirror-cache-design.md)
+  is implemented, discuss reverting the Proton Pass SSH agent to OpenSSH's
+  and `ssh-add ~/.ssh/identity`: its compulsory human approval costs more
+  than it gives. It spans `ssh-agent-protonpass.{service,socket}`, their
+  `sockets.target.wants/` link, and `SSH_AUTH_SOCK` in
+  `home/.chezmoidata/environment.toml`; `ssh-agent-openssh.socket` exists
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->
