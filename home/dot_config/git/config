@@ -8,12 +8,12 @@
 #
 #
 
-[init]
-	defaultBranch = main
-
 [user]
 	name  = chewygumxx
 	email = cgumxx@pm.me
+
+[init]
+	defaultBranch = main
 
 # --------
 # Utility
