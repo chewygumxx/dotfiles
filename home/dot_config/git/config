@@ -62,9 +62,9 @@
 [alias]
     # Working Tree
     s     = status
-    cm    = commit -m
-    sdiff = diff --staged
-    srest = restore --staged --
+    cm    = commit --message
+    fcm   = commit --no-verify --message
+    root  = rev-parse --show-toplevel
 
     # Commit History/Log
     # '%a %d %b %H:%M' -> Mon 05 Oct 21:44
@@ -73,14 +73,19 @@
     lll  = log --date=format-local:'%a %d %b %H:%M' --pretty=logline -10
     llll = log --date=format-local:'%a %d %b %H:%M' --pretty=logline
 
-    # Circumvent Safety
-    fpush = push --force
-    ftag  = tag  --force
-    fcm   = commit --no-verify -m
+    # Staged/Cached
+    sdiff = diff --staged --
+    cdiff = diff --cached --
+    srest = restore --staged --
+    crest = restore --cached --
 
-    # Repository Root
-    root  = rev-parse --show-toplevel
-    cdr   = '!cd "$(git rev-parse --show-toplevel)"' # FIX(@chewygumxx): There is an obvious solution I am not seeing
+    # Object
+    ftag  = tag  --force
+
+    # Remote
+    fpush = push --force
+    mclone = mirror clone
+
 
 # -------
 # Output
@@ -88,6 +93,9 @@
 
 [pretty]
     logline = %C(blue)[%C(magenta)%cd%C(blue)] %C(green)%h %C(reset)%s %C(blue)%d
+
+[status]
+    relativePaths = false
 
 # --------
 # git-lfs
