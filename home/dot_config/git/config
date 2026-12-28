@@ -74,10 +74,10 @@
     llll = log --date=format-local:'%a %d %b %H:%M' --pretty=logline
 
     # Staged/Cached
-    sdiff = diff --staged --
     cdiff = diff --cached --
-    srest = restore --staged --
+    sdiff = diff --staged --
     crest = restore --cached --
+    srest = restore --staged --
 
     # Object
     ftag  = tag  --force
