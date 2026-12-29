@@ -25,7 +25,10 @@ local safevarname="${(L)${${(%):-%N}:A:t}//[^[:alnum:]_]/_}"
 
 if (( $# )); then
     unset __enabled_${safevarname}
-    PS1="${PS1//"\${__bg_jobs_info}"/}"
+    # The literal placeholder below, held apart: shuck's formatter misreads
+    # the brace of one quoted inside the pattern.
+    local placeholder="\${__bg_jobs_info}"
+    PS1="${PS1//"$placeholder"/}"
     add-zsh-hook -d precmd "${${(%):-%N}:A:t}"
     return
 fi

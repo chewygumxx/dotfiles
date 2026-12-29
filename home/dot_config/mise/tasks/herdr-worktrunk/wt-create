@@ -25,9 +25,10 @@ wt_path="$(
 
 herdr_out="$(
     herdr worktree open --label "refactor/spec-fragments" \
-          --workspace "$HERDR_WORKSPACE_ID" \
-          --path  "$wt_path" \
-          --no-focus | jq -r '.result.root_pane.pane_id'
+        --workspace "$HERDR_WORKSPACE_ID" \
+        --path "$wt_path" \
+        --no-focus |
+        jq -r '.result.root_pane.pane_id'
 )"
 
 # The XXX is a template for your creativity

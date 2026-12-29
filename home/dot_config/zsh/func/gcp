@@ -74,8 +74,10 @@ if   ((  $edit  )); then
 elif ((  $fix   )); then
     local cm_argv=(--reuse-message=HEAD)
 else
-    local IFS=" "
-    local cm_argv=(--message="${*:-"Lazy Commit: $(date)"}")
+    # The fallback held apart: shuck's formatter mangles a quoted default
+    # nested in the expansion.
+    local IFS=" " fallback="Lazy Commit: $(date)"
+    local cm_argv=(--message="${*:-$fallback}")
 fi
 
 git add .  $output

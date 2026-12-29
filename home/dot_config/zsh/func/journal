@@ -24,4 +24,7 @@ local journal_dir="$HOME/doc/journal"
 local entry_path="$journal_dir/$(date +%Y-%m-%d)$suffix.txt"
 
 echo -e "\e[35mJournaling to \e[32m${(D)entry_path}\e[0m"
-cat >>| "$entry_path"
+# Appended to, and created if need be, even under NO_CLOBBER: as `>>|`
+# would, which shuck's formatter rewrites to a plain `>>`.
+setopt local_options clobber
+cat >> "$entry_path"
