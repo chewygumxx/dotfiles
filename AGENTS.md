@@ -161,7 +161,7 @@ reverts a web edit.
 staged files; the commit-msg hook runs commitlint. Fix what a hook
 reports; never skip it.
 
-CI checks the rest: every push and pull request runs
+CI checks the rest: every push to `main` and every pull request runs
 `mise run check --all`, each lint step over every file and every test.
 It is not a step to run before pushing: push, watch the run with
 `gh run watch`, and fix what it reports in a further commit. Locally,
