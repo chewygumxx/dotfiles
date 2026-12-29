@@ -5,7 +5,7 @@
       "source": "@chewygumxx/cspell-config",
       "sourceType": "node_modules",
       "skillPath": "skills/adding-spelling-words/SKILL.md",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "via": "@chewygumxx/validate-config",
       "computedHash": "17c565ba1331dddfb27bab2071e3f34a20df3b0d9011654a38c30e1eb6d75762"
     },
@@ -36,9 +36,9 @@
       "source": "@chewygumxx/hk-config",
       "sourceType": "node_modules",
       "skillPath": "skills/extending-hk-config/SKILL.md",
-      "version": "0.8.0",
+      "version": "0.9.1",
       "via": "@chewygumxx/validate-config",
-      "computedHash": "106609ef30db47d739f2e30b49ac64c3c614fa51ddcef5bc1fdb9edacc5880b8"
+      "computedHash": "91da5cbb1b5d9dca8d9aae6d77109d7f3e5e58f06c065be626211084dc134d76"
     },
     "maintaining-bun-repositories": {
       "source": "@chewygumxx/common-config",
