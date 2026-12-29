@@ -7,8 +7,7 @@
 # ::: :/home/dot_config/zsh/func/mkdirt
 #
 #
-while (( $# ))
-do
+while (($#)); do
     \builtin command mkdir -p "$1"
     \builtin command touch "$1/.keep"
     shift

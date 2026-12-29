@@ -18,14 +18,14 @@ local MAG=$'\e[1;35m' # Magenta Bold
 # Refusing is reported on stderr and as a failure. It used to print to stdout
 # and return 0, so `rm file && next` carried on as though the file were gone,
 # as did any function in the interactive shell that calls a bare rm.
-if (( $+commands[gtrash] )) && (( $+aliases[del] )); then
-    printf "%s\n" >&2 "${grn}gtrash ${n}is installed, try the ${blu}alias ${grn}del${ylw}='${blu}gtrash ${MAG}put${ylw}'"
+if (($+commands[gtrash])) && (($+aliases[del])); then
+    printf "%s\n" "${grn}gtrash ${n}is installed, try the ${blu}alias ${grn}del${ylw}='${blu}gtrash ${MAG}put${ylw}'" >&2
     #print -z "del $@"  # Gentle nudge
     return 1
 fi
 
-if (( $+commands[trash-put] )) && (( $+aliases[del] )); then
-    printf "%s\n" >&2 "${grn}trash-cli ${n}is installed, try the ${blu}alias ${grn}del${ylw}='${blu}trash-put${ylw}'"
+if (($+commands[trash-put])) && (($+aliases[del])); then
+    printf "%s\n" "${grn}trash-cli ${n}is installed, try the ${blu}alias ${grn}del${ylw}='${blu}trash-put${ylw}'" >&2
     #print -z "del $@"  # Gentle nudge
     return 1
 fi

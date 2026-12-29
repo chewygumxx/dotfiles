@@ -17,8 +17,8 @@
 #
 
 if [[ -z "$commands[gtrash]" ]]; then
-	echo "command 'gtrash' not found" >&2
-	return 127
+    echo "command 'gtrash' not found" >&2
+    return 127
 fi
 
 # Full path of home trash directory

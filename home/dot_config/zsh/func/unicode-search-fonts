@@ -22,4 +22,4 @@ fd -e ttf -e otf . '/usr/share/fonts' --exec echo $UNICODE | parallel \
     --colsep "^(U\+[0-9ABCDEFabcdef]{4}) (.*?)$" \
     'result=$(interrofont --glyph-for {2} {3})
     [[ $result != *"not in font"* ]] && echo "{3}: $result"'
-    # With parallel --colsep, {1} is always the entire line
+# With parallel --colsep, {1} is always the entire line

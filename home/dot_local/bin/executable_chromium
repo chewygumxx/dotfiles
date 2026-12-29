@@ -148,7 +148,7 @@ local dir name
 for dir in "$data"/extensions/mv3/*(N/); do
     builds[${dir:t}]="$dir"
 done
-if (( MV2 )); then
+if ((MV2)); then
     for dir in "$data"/extensions/mv2/*(N/); do
         if [[ -f "$dir/manifest.json" ]]; then
             builds[${dir:t}]="$dir"
@@ -167,7 +167,7 @@ for name in ${(ko)builds}; do
         log "Skipping extension without manifest.json: ${(D)dir}"
     fi
 done
-(( $#extensions )) && flags+=(--load-extension="${(j:,:)extensions}")
+(($#extensions)) && flags+=(--load-extension="${(j:,:)extensions}")
 
 # ----------
 # Execution

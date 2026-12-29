@@ -14,7 +14,10 @@ local suffix=""
 if [[ -n $1 ]]; then
     local safe="${1//[^[:alnum:]_-]/}"
     safe="${safe#[-.]}"
-    [[ -z $safe ]] && { print -u2 "${0}: invalid suffix argument"; return 1 }
+    [[ -z $safe ]] && {
+        print -u2 "${0}: invalid suffix argument"
+        return 1
+    }
     suffix="_${safe}"
 fi
 

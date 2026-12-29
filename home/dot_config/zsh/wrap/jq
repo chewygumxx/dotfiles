@@ -23,8 +23,9 @@
 # layout options are respected too, since a forced indent contradicts them.
 # shuck reads the (Ie) subscript flags and -c as variable names.
 # shuck: disable=C006
-if ! ((${@[(Ie)--indent]} || ${@[(Ie)--tab]} || ${@[(Ie)-c]} ||
-    ${@[(Ie)--compact-output]})); then
+if ! ((\
+${@[(Ie)--indent]} || ${@[(Ie)--tab]} || ${@[(Ie)-c]} || \
+${@[(Ie)--compact-output]})); then
     command jq --indent 4 "$@"
 else
     command jq "$@"

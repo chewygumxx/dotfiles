@@ -1,0 +1,28 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/.shuck.toml
+#
+#
+
+#
+# The layout of the Zsh scripts outside home/dot_config/zsh/, whose own
+# .shuck.toml shuck reads instead, with the same [format]: hk-config's zsh
+# step formats and checks both. shuck reads no .editorconfig, and would
+# otherwise indent with tabs.
+#
+# https://ewhauser.github.io/shuck/docs/settings/
+#
+
+[format]
+never-split        = false
+indent-style       = "space"
+indent-width       = 4
+keep-padding       = true
+space-redirects    = true
+binary-next-line   = false
+switch-case-indent = true
+function-next-line = false

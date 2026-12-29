@@ -19,7 +19,7 @@ fi
 zmodload -e zsh/parameter || zmodload zsh/parameter
 trap 'unset -f wrap_desc print_pkglist' EXIT
 
-function wrap_desc () {
+function wrap_desc() {
     local text="$1" width="${2:-70}" indent="${3:-'    '}"
     local -a words
     words=(${=text})
@@ -28,7 +28,7 @@ function wrap_desc () {
     for word in "${words[@]}"; do
         if [[ -z $line ]]; then
             line="${indent}${word}"
-        elif (( ${#line} + 1 + ${#word} > width )); then
+        elif ((${#line} + 1 + ${#word} > width)); then
             result+="${line}"$'\n'"$indent"
             line="$word"
         else
@@ -40,12 +40,12 @@ function wrap_desc () {
     print -r -- "$result"
 }
 
-function print_pkglist () {
+function print_pkglist() {
     # Query installed pacakages
     typeset -A installed
     while IFS="" read -r pkg; do
         installed[$pkg]=1
-    done < <(dpkg-query -W -f='${Package}\n' 2>/dev/null)
+    done < <(dpkg-query -W -f='${Package}\n' 2> /dev/null)
 
     apt-cache search . | while IFS="" read -r line; do
         local name="${line%% - *}"

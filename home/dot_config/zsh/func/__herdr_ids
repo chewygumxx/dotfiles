@@ -30,7 +30,7 @@ emulate -L zsh
 local kind="$1"
 
 case $kind in
-    workspaces|tabs|panes|agents) ;;
+    workspaces | tabs | panes | agents) ;;
     *)
         print -u2 -r -- 'usage: __herdr_ids workspaces|tabs|panes|agents [herdr option...]'
         return 2

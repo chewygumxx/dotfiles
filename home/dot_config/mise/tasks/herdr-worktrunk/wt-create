@@ -33,6 +33,6 @@ herdr_out="$(
 
 # The XXX is a template for your creativity
 herdr agent start "ncf___rfact-spec-frag_XXXXXXXX" \
-    --pane "$(<<<"$herdr_out")" \
+    --pane "$(<<< "$herdr_out")" \
     --timeout 60000 \
     --kind claude

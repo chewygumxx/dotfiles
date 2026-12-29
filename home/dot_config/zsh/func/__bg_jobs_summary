@@ -23,7 +23,7 @@ emulate -L zsh
 
 local safevarname="${(L)${${(%):-%N}:A:t}//[^[:alnum:]_]/_}"
 
-if (( $# )); then
+if (($#)); then
     unset __enabled_${safevarname}
     # The literal placeholder below, held apart: shuck's formatter misreads
     # the brace of one quoted inside the pattern.
@@ -39,12 +39,11 @@ if [[ ! -v __enabled_${safevarname} ]]; then
     add-zsh-hook precmd "${${(%):-%N}:A:t}"
 fi
 
-
 # ---------------
 # Enumerate Jobs
 # ---------------
 
-if ! (( ${#jobstates} )); then
+if ! ((${#jobstates})); then
     unset __bg_jobs_info
     return
 fi
@@ -56,20 +55,26 @@ local -a jobs_list
 
 for job in ${(kon)jobstates}; do
     call=${jobtexts[$job]}
-    if (( ${#call} > 30 )); then
+    if ((${#call} > 30)); then
         call="${call[1,13]}...${call[-13,-1]}"
     fi
 
     wdir="${(D)${jobdirs[$job]:a}}"
-    if (( ${#wdir} > 15 )); then
+    if ((${#wdir} > 15)); then
         wdir="...${wdir[-12,-1]}"
     fi
 
     state=${jobstates[$job]%%:*}
     case $state in
-        running)   hue=$grn state='Exec' ;;
-        suspended) hue=$ylw state='Rest' ;;
-        *)         hue=$red   ;;
+        running)
+            hue=$grn state='Exec'
+            ;;
+        suspended)
+            hue=$ylw state='Rest'
+            ;;
+        *)
+            hue=$red
+            ;;
     esac
 
     hue+=$b
@@ -82,7 +87,7 @@ for job in ${(kon)jobstates}; do
     print_text+="${call} "
     # print_text+="${BLK}(${wdir})"
 
-    jobs_list+=( "${hue}[${n}${print_text}${hue}]${n}" )
+    jobs_list+=("${hue}[${n}${print_text}${hue}]${n}")
 done
 
 typeset -g __bg_jobs_info="${(j: :)jobs_list}"$'\n'

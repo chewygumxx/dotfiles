@@ -9,7 +9,6 @@
 #
 #
 
-
 #
 # Zsh function wrapper for command line shell utility: chezmoi
 #
@@ -21,18 +20,17 @@ setopt local_options re_match_pcre
 # function name, so :A resolved it against $PWD rather than fpath.
 local __this_file="${(D)${functions_source[${(%):-%N}]:-${(%):-%N}}}"
 
-if (( ! $+commands[chezmoi] )); then
+if ((!$+commands[chezmoi])); then
     print -u2 -f "%s: [%s] %s\n" "${__this_file}" FATAL "Command not found: chezmoi"
     return 127
 fi
-
 
 # -----
 # Help
 # -----
 
-__help_pager () {
-    if (( $+commands[bat] )); then
+__help_pager() {
+    if (($+commands[bat])); then
         printf '%s\n' "bat --language=help"
     else
         printf '%s\n' "less --raw-control-characters --quit-if-one-screen"
@@ -43,13 +41,14 @@ __help_main() {
     # The arguments continue the printf line. Without the backslash the newline
     # ended the command inside $( ), printf ran with no arguments, and the
     # section was always printed empty.
-    local cgxx_cmds="$(printf '  %-20s %s\n' \
-        "alias"     "[cgxx] Alias management"
+    local cgxx_cmds="$(
+        printf '  %-20s %s\n' \
+                "alias"     "[cgxx] Alias management"
     )"
     local cgxx_help_sect="$(printf '%s\n%s' "Commands of chewygumxx:" "$cgxx_cmds")"
 
     local chez_help_raw="$(command chezmoi help)"
-    local chez_help_sects=( "${(@ps:\n\n:)chez_help_raw}" )
+    local chez_help_sects=("${(@ps:\n\n:)chez_help_raw}")
 
     # Placed after chezmoi's own command list, its third section. The tail used
     # to start at [3] rather than [4], so that list was printed twice.
@@ -67,14 +66,14 @@ __help_main() {
 # Alias
 # ------
 
-__alias_help () {
+__alias_help() {
     # TODO(@chewygumxx): [Low]
     # Joined explicitly. An `IFS=' '` prefix on printf had no effect, since "$*"
     # is expanded with the caller's IFS before the assignment applies.
     print -r -- "${(j: :)@}"
 }
 
-__alias_main () {
+__alias_main() {
     if [[ "$1" == "help" ]]; then
         shift
         __alias_help "$@"
@@ -85,19 +84,18 @@ __alias_main () {
     print -r -- "I haven't actually written this yet"
 }
 
-
 # ---------------
 # Argument Parse
 # ---------------
 
-__dispatch () {
+__dispatch() {
     if [[ "$1" == "help" || "$1" == "--help" ]]; then
         local help_first_arg=1
         shift
     fi
 
     # No argument or just help/--help
-    if (( $# == 0 )); then
+    if (($# == 0)); then
         __help_main
         return
     fi

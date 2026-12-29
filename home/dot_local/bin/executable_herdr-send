@@ -47,7 +47,7 @@ fatal() {
         shift
     fi
 
-    (( $# )) && print -u2 -f $'\e[1mherdr-send\e[0m: %s\n' -- \
+    (($#)) && print -u2 -f $'\e[1mherdr-send\e[0m: %s\n' -- \
         "$(print -r -- "$*" | fmt --width 80)"
     exit "${exit:-1}"
 }
@@ -61,7 +61,10 @@ fatal() {
 #     herdr arguments
 api() {
     local reply
-    reply="$(herdr "$@" 2>&1)" && { print -r -- "$reply"; return }
+    reply="$(herdr "$@" 2>&1)" && {
+        print -r -- "$reply"
+        return
+    }
     fatal \
         "${$(jq -r '.error.message // empty' 2>/dev/null <<< "$reply"):-$reply}"
 }
@@ -69,19 +72,19 @@ api() {
 local -a opt_date
 zparseopts -D -E -F -- d:=opt_date -date:=opt_date || exit 2
 [[ "$1" == -- ]] && shift
-(( $# == 1 )) || fatal -2 "expected exactly 1 agent, got $#"
+(($# == 1)) || fatal -2 "expected exactly 1 agent, got $#"
 local agent="$1"
 # The last occurrence wins; `--date=<date>` leaves its `=` on the argument
 local date="${opt_date[-1]#=}"
 
 local message
 message="$(prettier --no-config --no-editorconfig --parser markdown \
-    --prose-wrap always --print-width 80)" \
-    || fatal 'failed to wrap message'
+    --prose-wrap always --print-width 80)" ||
+    fatal 'failed to wrap message'
 [[ "$message" == *[^[:space:]]* ]] || fatal 'empty message on stdin'
 
-if [[ -n "$TMUX" && "$HERDR_ENV" != 1 && -z "$HERDR_PANE_ID" ]] \
-    && (( $+commands[h2t] )); then
+if [[ -n "$TMUX" && "$HERDR_ENV" != 1 && -z "$HERDR_PANE_ID" ]] &&
+    (($+commands[h2t])); then
     if [[ -n "$date" ]]; then
         print -rn -- "$message" | exec h2t schedule --at "$date" -- "$agent" -
     fi
@@ -114,8 +117,8 @@ fi
 local agent_json pane
 agent_json="$(api agent get "$agent")" || exit
 pane="$(jq -r .result.agent.pane_id <<< "$agent_json")"
-[[ "$(jq -r .result.agent.agent_status <<< "$agent_json")" != blocked ]] \
-    || fatal "agent $agent is blocked on a dialog"
+[[ "$(jq -r .result.agent.agent_status <<< "$agent_json")" != blocked ]] ||
+    fatal "agent $agent is blocked on a dialog"
 
 # Sends to the same pane at once (eg. deferred to the same time) could
 # otherwise interleave, merging into one message with a later bare enter
@@ -123,8 +126,8 @@ zmodload -F zsh/system b:zsystem
 local lock="${XDG_RUNTIME_DIR:-/tmp}/herdr-send-${pane//[^[:alnum:]]/_}.lock"
 local lock_fd
 # zsystem flock won't create its file
-{ : >> "$lock" && zsystem flock -f lock_fd "$lock" } \
-    || fatal "failed to lock pane $pane"
+{ : >> "$lock" && zsystem flock -f lock_fd "$lock"; } ||
+    fatal "failed to lock pane $pane"
 
 api pane send-text "$pane" "$message" > /dev/null || exit
 api pane send-keys "$pane" enter > /dev/null || exit

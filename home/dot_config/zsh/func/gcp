@@ -15,10 +15,10 @@
 local this_file="${(%):-%N}"
 trap 'unset -f print_help' EXIT
 
-function print_help () {
+function print_help() {
     print -f "%s\n" \
         "git add, commit and push for the lazy" \
-        "Usage: $this_file [options] [message]" \
+        "Usage: $this_file [options] [message]"
 
     print -f "\n%s\n" "Options:"
     # -- terminates print's own option parsing. Without it the "-e" argument
@@ -51,27 +51,46 @@ local output=""
 
 while true; do
     case "$1" in
-        -e) edit=1;      shift    ;;
-        -f) fix=1;       shift    ;;
-        -q) output="-q"; shift    ;;
-        -v) output="-v"; shift    ;;
-        -h) print_help;  return 0 ;;
-        --) shift;       break    ;;
-        *)  print -u2 "${0}: Error while parsing getopt_parsed: '$1'"
+        -e)
+            edit=1
+            shift
+            ;;
+        -f)
+            fix=1
+            shift
+            ;;
+        -q)
+            output="-q"
+            shift
+            ;;
+        -v)
+            output="-v"
+            shift
+            ;;
+        -h)
+            print_help
+            return 0
+            ;;
+        --)
+            shift
+            break
+            ;;
+        *)
+            print -u2 "${0}: Error while parsing getopt_parsed: '$1'"
             return 1
             ;;
     esac
 done
 
 # This check is after getopt such that `gcp -h` still functions
-if ! git -C . rev-parse 2>/dev/null; then
+if ! git -C . rev-parse 2> /dev/null; then
     print -u2 "${0}: Not a git repository"
     return 1
 fi
 
-if   ((  $edit  )); then
+if (($edit)); then
     local cm_argv=(--reedit-message=HEAD)
-elif ((  $fix   )); then
+elif (($fix)); then
     local cm_argv=(--reuse-message=HEAD)
 else
     # The fallback held apart: shuck's formatter mangles a quoted default
@@ -81,5 +100,6 @@ else
 fi
 
 git add .  $output
+
 git commit $output $cm_argv
 git push   $output

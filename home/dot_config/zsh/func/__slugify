@@ -13,11 +13,22 @@ setopt extended_glob
 local allow="._-"
 while true; do
     case $1 in
-        -D|--no-dot)        allow="${allow//./}" ;;
-        -H|--no-hyphen)     allow="${allow//-/}" ;;
-        -U|--no-underscore) allow="${allow//_/}" ;;
-        --) shift; break ;;
-        *)  break ;;
+        -D | --no-dot)
+            allow="${allow//./}"
+            ;;
+        -H | --no-hyphen)
+            allow="${allow//-/}"
+            ;;
+        -U | --no-underscore)
+            allow="${allow//_/}"
+            ;;
+        --)
+            shift
+            break
+            ;;
+        *)
+            break
+            ;;
     esac
     shift
 done

@@ -11,8 +11,7 @@
 #
 
 local name dir
-for name in "${(@ko)nameddirs}"
-do
+for name in "${(@ko)nameddirs}"; do
     dir="${nameddirs[$name]}"
 
     name="[$name]"

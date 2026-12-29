@@ -87,7 +87,7 @@ if ((!has_unit && i <= $#)); then
     # Sliced from the command, which is known to exist. A quoted slice lying
     # wholly past the end of argv yields one empty word rather than none, so
     # `argv[i + 1, i + 2]` turned `systemd-run true` into the unit `true_`.
-    name=("${(@)argv[i, i + 2]}")
+    name=("${(@)argv[i, i+2]}")
     name[1]="${name[1]:t}"
     unit="${(j:_:)name}"
 

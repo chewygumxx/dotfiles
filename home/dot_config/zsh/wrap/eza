@@ -70,70 +70,70 @@ local -i value_next
 # which is eza's short form of --accessed, so that could never be passed on.
 while (($#)); do
     case "$1" in
-    --)
-        shift
-        args+=("$@")
-        break
-        ;;
-    --unignore)
-        ignore=0
-        ;;
-    --long)
-        long+=1
-        ;;
-    --tree)
-        opts+=("$1" --git-ignore)
-        ;;
-    --level | --sort | --time | --time-style | --ignore-glob | --width)
-        opts+=("$1")
-        if (($# > 1)); then
-            opts+=("$2")
+        --)
             shift
-        fi
-        ;;
-    --*)
-        opts+=("$1")
-        ;;
-    -?*)
-        # A cluster of short flags, such as -la, is taken apart one letter at a
-        # time. Only a bare -l or -T used to be recognised, so -la was passed
-        # through uncounted. Each l is counted exactly as --long is, a T brings
-        # --git-ignore as --tree does, and the first letter that takes a value
-        # ends the cluster: the rest of it is that value, or the next word is.
-        flags="${1#-}"
-        kept=""
-        value_next=0
-        while [[ -n "$flags" ]]; do
-            case "$flags[1]" in
-            l)
-                long+=1
-                ;;
-            T)
-                kept+=T
-                opts+=(--git-ignore)
-                ;;
-            [LstIw])
-                kept+="$flags"
-                ((${#flags} == 1)) && value_next=1
-                break
-                ;;
-            *)
-                kept+="$flags[1]"
-                ;;
-            esac
-            flags="$flags[2,-1]"
-        done
+            args+=("$@")
+            break
+            ;;
+        --unignore)
+            ignore=0
+            ;;
+        --long)
+            long+=1
+            ;;
+        --tree)
+            opts+=("$1" --git-ignore)
+            ;;
+        --level | --sort | --time | --time-style | --ignore-glob | --width)
+            opts+=("$1")
+            if (($# > 1)); then
+                opts+=("$2")
+                shift
+            fi
+            ;;
+        --*)
+            opts+=("$1")
+            ;;
+        -?*)
+            # A cluster of short flags, such as -la, is taken apart one letter at a
+            # time. Only a bare -l or -T used to be recognised, so -la was passed
+            # through uncounted. Each l is counted exactly as --long is, a T brings
+            # --git-ignore as --tree does, and the first letter that takes a value
+            # ends the cluster: the rest of it is that value, or the next word is.
+            flags="${1#-}"
+            kept=""
+            value_next=0
+            while [[ -n "$flags" ]]; do
+                case "$flags[1]" in
+                    l)
+                        long+=1
+                        ;;
+                    T)
+                        kept+=T
+                        opts+=(--git-ignore)
+                        ;;
+                    [LstIw])
+                        kept+="$flags"
+                        ((${#flags} == 1)) && value_next=1
+                        break
+                        ;;
+                    *)
+                        kept+="$flags[1]"
+                        ;;
+                esac
+                flags="$flags[2,-1]"
+            done
 
-        [[ -n "$kept" ]] && opts+=("-$kept")
+            [[ -n "$kept" ]] && opts+=("-$kept")
 
-        if ((value_next && $# > 1)); then
-            opts+=("$2")
-            shift
-        fi
-        ;;
-    *)
-        args+=("$1")
-        ;;
+            if ((value_next && $# > 1)); then
+                opts+=("$2")
+                shift
+            fi
+            ;;
+        *)
+            args+=("$1")
+            ;;
     esac
     shift
 done
