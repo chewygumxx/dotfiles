@@ -74,10 +74,10 @@
 # --------
 
 [alias]
-    # Working Tree
-    s     = status
-    cm    = commit --message
-    fcm   = commit --no-verify --message
+    # Read
+    s     = status --short --branch
+    ss    = status --show-stash
+    sdiff = diff --staged --
     root  = rev-parse --show-toplevel
 
     # Commit History/Log
@@ -88,9 +88,8 @@
     llll = log --date=format-local:'%a %d %b %H:%M' --pretty=logline
 
     # Staged/Cached
-    cdiff = diff --cached --
-    sdiff = diff --staged --
-    crest = restore --cached --
+    cm    = commit --message
+    fcm   = commit --no-verify --message
     srest = restore --staged --
 
     # Object
