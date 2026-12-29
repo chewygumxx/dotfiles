@@ -124,6 +124,9 @@ pane="$(jq -r .result.agent.pane_id <<< "$agent_json")"
 # otherwise interleave, merging into one message with a later bare enter
 zmodload -F zsh/system b:zsystem
 local lock="${XDG_RUNTIME_DIR:-/tmp}/herdr-send-${pane//[^[:alnum:]]/_}.lock"
+# zsystem flock -f writes the lock's descriptor to it by name, and holding
+# that descriptor open holds the lock.
+# shuck: disable=C001
 local lock_fd
 # zsystem flock won't create its file
 { : >> "$lock" && zsystem flock -f lock_fd "$lock"; } ||

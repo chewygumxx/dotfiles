@@ -117,7 +117,15 @@ local nvimDocs: Config.Step = new {
     exclusive = true
 }
 
-local zsh: Config.Step = new {
+// hk-config's zsh step, shuck's lint and format, over every Zsh script but
+// the reference copies under root/ and the snippets, which an editor
+// inserts whole and so are fragments, not scripts.
+local zsh = (cgxx.zsh) {
+    exclude = List("root/**", "home/ref/snippet/**")
+}
+
+// What shuck does not: zsh's own parse of the Zsh configuration.
+local zshSyntax: Config.Step = new {
     glob = "home/dot_config/zsh/**"
     exclude = List("**/.chezmoiignore", "**/.shuck.toml", "**/*.tmpl", "**/*.md")
     check = """
@@ -125,7 +133,6 @@ local zsh: Config.Step = new {
         for file in {{files}}; do
             zsh -n -- "$file" || status=1
         done
-        shuck check -- {{files}} || status=1
         exit "$status"
         """
 }
@@ -151,13 +158,11 @@ hooks = (cgxx.hooks) {
             ["shellcheck"] = (cgxx.shellcheck) { exclude = repositoryTools }
             ["shfmt"] = (cgxx.shfmt) { exclude = repositoryTools }
             ["zsh"] = zsh
+            ["zsh-syntax"] = zshSyntax
         }
     }
     ["fix"] {
-        // Not hk-config's zsh step, which formats every Zsh script with
-        // shuck: this repository's own lints them alone, as its Zsh is not
-        // yet laid out as shuck would.
-        steps = (cgxx.format.toMap().remove("zsh").toMapping()) {
+        steps = (cgxx.format) {
             ["biome"] = repositoryBiome
             ["lua"] = lua
             ["markdownlint"] = (cgxx.markdownlint) { exclude = proseArchives }
@@ -166,6 +171,7 @@ hooks = (cgxx.hooks) {
             ["nvim-queries"] = nvimQueries
             ["prettier"] = dotfilesPrettier
             ["shfmt"] = (cgxx.shfmt) { exclude = repositoryTools }
+            ["zsh"] = zsh
         }
     }
     ["pre-commit"] {

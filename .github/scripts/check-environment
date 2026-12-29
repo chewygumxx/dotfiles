@@ -24,6 +24,11 @@
 # See docs/spec/2026-11-18_environment-variable-registry-design.md.
 #
 
+# Single-quoted expansions here are meant literally: the scripts given to
+# `zsh -c`, jq's programs, and the unexpanded values outputs must hold, such
+# as '${XDG_DATA_HOME}/cargo'. Before the first command, this covers the file.
+# shuck: disable=C005
+
 emulate -L zsh
 setopt no_unset pipe_fail extended_glob
 
@@ -339,6 +344,8 @@ function check_systemd() {
     for target in ${(fu)"$(git -C "$root" log --diff-filter=D --no-renames --name-only \
             --format= -- home/dot_config/environment.d/)"}; do
         target=".config/environment.d/${${target:t}%.tmpl}"
+        # Read as $#listed in the arithmetic below, which shuck misses.
+        # shuck: disable=C001
         listed=(${(M)${(f)remove}:#${target}([[:space:]]*|)})
         (($#listed)) ||
             fail "$target was deleted from the source but not added to .chezmoiremove"
