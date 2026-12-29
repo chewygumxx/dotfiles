@@ -51,7 +51,7 @@
       "source": "@chewygumxx/build-config",
       "sourceType": "node_modules",
       "skillPath": "skills/managing-git-worktrees/SKILL.md",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "computedHash": "7dbc1d31ddc247bff25835ccb8cb361e6e979c7c2ecd85d4a93c3a2d00946a06"
     },
     "managing-worktrunk-worktrees": {
@@ -74,9 +74,9 @@
       "source": "@chewygumxx/compose-config",
       "sourceType": "node_modules",
       "skillPath": "skills/overlaying-shared-configs/SKILL.md",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "via": "@chewygumxx/build-config",
-      "computedHash": "1fdc64c70abd6e14f012423d029b71e89c41a117bcc2f403b49c7d1ae823dd71"
+      "computedHash": "a25ffeb656da0403590282d79d8c2e3e5f56a154efbc84af773974c05e1a6a26"
     },
     "publishing-to-npm": {
       "source": "@chewygumxx/common-config",
