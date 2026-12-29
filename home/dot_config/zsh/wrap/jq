@@ -21,12 +21,15 @@
 # all: it raised `bad math expression` on stderr for every call and was never
 # true, so --indent 4 went ahead of whatever the caller passed. The other
 # layout options are respected too, since a forced indent contradicts them.
-# shuck reads the (Ie) subscript flags and -c as variable names.
-# shuck: disable=C006
-if ! ((\
-${@[(Ie)--indent]} || ${@[(Ie)--tab]} || ${@[(Ie)-c]} || \
-${@[(Ie)--compact-output]})); then
-    command jq --indent 4 "$@"
-else
-    command jq "$@"
-fi
+# Each is tested on its own line: shuck's formatter mangles an arithmetic
+# condition continued over lines, adding a backslash on every pass.
+local option
+for option in --indent --tab -c --compact-output; do
+    # shuck reads the (Ie) subscript flag as a variable name.
+    # shuck: disable=C006
+    if ((${@[(Ie)$option]})); then
+        command jq "$@"
+        return
+    fi
+done
+command jq --indent 4 "$@"
