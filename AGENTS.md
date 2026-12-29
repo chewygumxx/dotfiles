@@ -160,6 +160,12 @@ reverts a web edit.
 `mise install` installs the Git hooks. The pre-commit hook lints the
 staged files; the commit-msg hook runs commitlint.
 
+### Shared verification practice
+
+The `ci-verification` section that `.config/sections.toml` names holds the
+paragraph below, and `mise run format` keeps it current: edit around it,
+never inside.
+
 <!-- section:ci-verification -->
 Let the hooks run and fix reported failures. During development, run the
 smallest check that exercises the change. Leave routine full verification
@@ -167,15 +173,15 @@ to CI. When a job fails, identify which check failed and reproduce it
 where supported.
 <!-- /section:ci-verification -->
 
+### Repository checks
+
 Here, every push to `main` and every pull request runs
-`mise run check --all`: each lint step over every file, and every test.
-This repository disables `lint-format`. Push rather than run it first,
-watch the run with `gh run watch`, and fix what it reports in a further
-commit. Reproduce a test with `mise run test:<subject>`, a lint step
-with `mise run lint --all --step <name>`, and the workflow with
-`mise run act`. The paragraph beginning "Let the hooks run" is the
-package's that `.config/sections.toml` names, kept current by
-`mise run format`: edit around it, never inside.
+`mise run check --all`: each lint step over every file, Zsh's included,
+and every test. This repository disables `lint-format`. Push rather than
+run it first, watch the run with `gh run watch`, and fix what it reports
+in a further commit. Reproduce a test with `mise run test:<subject>`, a
+lint step with `mise run lint --all --step <name>`, and the workflow
+with `mise run act`.
 
 - The `lua` step formats and checks Lua with luafmt and the nearest
   `.luacheckrc`; the `zsh` step runs `zsh -n` and shuck on Zsh source.
