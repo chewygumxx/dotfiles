@@ -13,8 +13,8 @@
       "source": "@chewygumxx/agentic-library",
       "sourceType": "node_modules",
       "skillPath": "skills/authoring-agent-skills/SKILL.md",
-      "version": "0.2.1",
-      "computedHash": "4c0161bed0ed642ce7749761cdb2ab0c36672eb25ad7b5fbb92dceed4653a096"
+      "version": "0.3.0",
+      "computedHash": "98b4a222a036e21b9d5e7d8b2de073e752bf06dbca12c85ceb899a4f00666550"
     },
     "composing-github-workflows": {
       "source": "@chewygumxx/jactionlint-config",
@@ -36,7 +36,7 @@
       "source": "@chewygumxx/hk-config",
       "sourceType": "node_modules",
       "skillPath": "skills/extending-hk-config/SKILL.md",
-      "version": "0.9.1",
+      "version": "0.9.2",
       "via": "@chewygumxx/validate-config",
       "computedHash": "91da5cbb1b5d9dca8d9aae6d77109d7f3e5e58f06c065be626211084dc134d76"
     },
@@ -51,7 +51,7 @@
       "source": "@chewygumxx/build-config",
       "sourceType": "node_modules",
       "skillPath": "skills/managing-git-worktrees/SKILL.md",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "computedHash": "7dbc1d31ddc247bff25835ccb8cb361e6e979c7c2ecd85d4a93c3a2d00946a06"
     },
     "managing-worktrunk-worktrees": {
@@ -74,9 +74,9 @@
       "source": "@chewygumxx/compose-config",
       "sourceType": "node_modules",
       "skillPath": "skills/overlaying-shared-configs/SKILL.md",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "via": "@chewygumxx/build-config",
-      "computedHash": "c27ab86237bc0328d385ac669f72b72ceec1bbd30083a5962c4b628a86abf896"
+      "computedHash": "1fdc64c70abd6e14f012423d029b71e89c41a117bcc2f403b49c7d1ae823dd71"
     },
     "publishing-to-npm": {
       "source": "@chewygumxx/common-config",
