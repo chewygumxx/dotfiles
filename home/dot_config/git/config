@@ -55,6 +55,16 @@
 [merge]
 	conflictStyle = zdiff3
 
+# -------
+# Output
+# -------
+
+[pretty]
+    logline = %C(blue)[%C(magenta)%cd%C(blue)] %C(green)%h %C(reset)%s %C(blue)%d
+
+[status]
+    relativePaths = false
+
 # --------
 # Aliases
 # --------
@@ -85,17 +95,6 @@
     # Remote
     fpush = push --force
     mclone = mirror clone
-
-
-# -------
-# Output
-# -------
-
-[pretty]
-    logline = %C(blue)[%C(magenta)%cd%C(blue)] %C(green)%h %C(reset)%s %C(blue)%d
-
-[status]
-    relativePaths = false
 
 # --------
 # git-lfs
