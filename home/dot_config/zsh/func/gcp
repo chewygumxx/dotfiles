@@ -101,5 +101,6 @@ fi
 
 git add .  $output
 
+
 git commit $output $cm_argv
 git push   $output

@@ -32,5 +32,6 @@ local CUSTOM_PORT="${3:-55555}"
 command adb connect "${CHEWYTELE_IP}:${temp_port}"
 command adb tcpip   "${CUSTOM_PORT}"
 
+
 command adb disconnect
 command adb connect "${CHEWYTELE_IP}:${CUSTOM_PORT}"
