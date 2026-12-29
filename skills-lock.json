@@ -36,7 +36,7 @@
       "source": "@chewygumxx/hk-config",
       "sourceType": "node_modules",
       "skillPath": "skills/extending-hk-config/SKILL.md",
-      "version": "0.9.4",
+      "version": "0.9.5",
       "via": "@chewygumxx/validate-config",
       "computedHash": "235acada4668622c51060dcfc2a7ddfe763508e5462f600a860606480bb2b862"
     },
@@ -51,7 +51,7 @@
       "source": "@chewygumxx/build-config",
       "sourceType": "node_modules",
       "skillPath": "skills/managing-git-worktrees/SKILL.md",
-      "version": "0.3.9",
+      "version": "0.3.10",
       "computedHash": "7dbc1d31ddc247bff25835ccb8cb361e6e979c7c2ecd85d4a93c3a2d00946a06"
     },
     "managing-worktrunk-worktrees": {
@@ -74,7 +74,7 @@
       "source": "@chewygumxx/compose-config",
       "sourceType": "node_modules",
       "skillPath": "skills/overlaying-shared-configs/SKILL.md",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "via": "@chewygumxx/build-config",
       "computedHash": "a25ffeb656da0403590282d79d8c2e3e5f56a154efbc84af773974c05e1a6a26"
     },
