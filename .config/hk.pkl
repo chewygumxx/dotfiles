@@ -154,7 +154,10 @@ hooks = (cgxx.hooks) {
         }
     }
     ["fix"] {
-        steps = (cgxx.format) {
+        // Not hk-config's zsh step, which formats every Zsh script with
+        // shuck: this repository's own lints them alone, as its Zsh is not
+        // yet laid out as shuck would.
+        steps = (cgxx.format.toMap().remove("zsh").toMapping()) {
             ["biome"] = repositoryBiome
             ["lua"] = lua
             ["markdownlint"] = (cgxx.markdownlint) { exclude = proseArchives }
