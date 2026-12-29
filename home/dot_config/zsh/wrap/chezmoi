@@ -41,10 +41,12 @@ __help_main() {
     # The arguments continue the printf line. Without the backslash the newline
     # ended the command inside $( ), printf ran with no arguments, and the
     # section was always printed empty.
-    local cgxx_cmds="$(
-        printf '  %-20s %s\n' \
-                "alias"     "[cgxx] Alias management"
-    )"
+    # The commands as an array, not printf's continued arguments, whose
+    # indentation shuck's formatter deepens on every pass.
+    local -a cgxx_cmd_table=(
+        "alias" "[cgxx] Alias management"
+    )
+    local cgxx_cmds="$(printf '  %-20s %s\n' "${cgxx_cmd_table[@]}")"
     local cgxx_help_sect="$(printf '%s\n%s' "Commands of chewygumxx:" "$cgxx_cmds")"
 
     local chez_help_raw="$(command chezmoi help)"

@@ -341,8 +341,12 @@ function check_systemd() {
     local -a listed
     remove="$(render linux "$root/home/.chezmoiremove")" ||
         fail "rendering .chezmoiremove failed"
-    for target in ${(fu)"$(git -C "$root" log --diff-filter=D --no-renames --name-only \
-            --format= -- home/dot_config/environment.d/)"}; do
+    # Held in a variable first: shuck's formatter deepens a continued line
+    # inside a substitution nested in an expansion on every pass.
+    local deleted
+    deleted="$(git -C "$root" log --diff-filter=D --no-renames --name-only \
+        --format= -- home/dot_config/environment.d/)"
+    for target in ${(fu)deleted}; do
         target=".config/environment.d/${${target:t}%.tmpl}"
         # Read as $#listed in the arithmetic below, which shuck misses.
         # shuck: disable=C001
