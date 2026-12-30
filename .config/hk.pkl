@@ -140,6 +140,27 @@ local zshSyntax: Config.Step = new {
         """
 }
 
+// The typed Python scripts, named one by one, as chezmoi's names carry no
+// extension: Ruff's lint and format, and ty's check of their types, each
+// configured in .config/, where neither looks by itself.
+local typedPython = List("home/dot_local/bin/executable_git-mirror")
+
+local python: Config.Step = new {
+    glob = typedPython
+    check = """
+        status=0
+        ruff check --config .config/ruff.toml {{files}} || status=1
+        ruff format --config .config/ruff.toml --check {{files}} || status=1
+        exit "$status"
+        """
+    fix = "ruff check --config .config/ruff.toml --fix {{files}} && ruff format --config .config/ruff.toml {{files}}"
+}
+
+local pythonTypes: Config.Step = new {
+    glob = typedPython
+    check = "ty check --config-file .config/ty.toml {{files}}"
+}
+
 // The check and fix hooks scope the shared steps to the repository's
 // tooling and active docs; the pre-commit and commit-msg hooks are
 // hk-config's own.
@@ -157,6 +178,8 @@ hooks = (cgxx.hooks) {
             ["nvim-queries"] = nvimQueries
             ["nvim-types"] = nvimTypes
             ["prettier"] = dotfilesPrettier
+            ["python"] = python
+            ["python-types"] = pythonTypes
             ["remark"] = (cgxx.remark) { exclude = proseArchives }
             ["shellcheck"] = (cgxx.shellcheck) { exclude = repositoryTools }
             ["shfmt"] = (cgxx.shfmt) { exclude = repositoryTools }
@@ -173,6 +196,7 @@ hooks = (cgxx.hooks) {
             ["nvim-docs"] = nvimDocs
             ["nvim-queries"] = nvimQueries
             ["prettier"] = dotfilesPrettier
+            ["python"] = python
             ["shfmt"] = (cgxx.shfmt) { exclude = repositoryTools }
             ["zsh"] = zsh
         }

@@ -1,0 +1,44 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://json.schemastore.org/ruff.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/.config/ruff.toml
+#
+#
+
+#
+# https://docs.astral.sh/ruff/configuration/
+#
+# Ruff's lint and format of the typed Python scripts, which the `python`
+# step of .config/hk.pkl names and passes this file to: Ruff finds no
+# configuration in .config/ by itself. ty checks their types, configured
+# beside this in ty.toml.
+#
+
+# The oldest Python a host runs them on: Ubuntu 24.04's, which CI runs.
+target-version = "py312"
+line-length    = 79
+
+[lint]
+# Ruff's defaults, E and F, with W, and the sets that catch bugs and
+# outdated or roundabout idioms. ANN requires every annotation ty checks.
+select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "ANN",
+    "C4",
+    "SIM",
+    "PTH",
+    "PIE",
+    "PLE",
+    "PLW",
+    "RET",
+    "RUF",
+]
