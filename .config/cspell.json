@@ -56,6 +56,7 @@
         "protonpass",
         "pushurl",
         "pycache",
+        "pydantic",
         "pyproject",
         "qfec",
         "readlink",

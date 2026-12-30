@@ -63,6 +63,8 @@ repository's own goes in that file. Some files are written, never edited:
   `mise run vendir`.
 - `skills-lock.json`, by `mise run skills`.
 - `uv.lock`, by `uv lock`, which `uv add` and `uv remove` run.
+- `home/dot_local/share/man/man1/*.1`, the Python tools' man pages, from
+  their click commands by `mise run format`.
 
 ## Working in the Source
 
@@ -197,8 +199,10 @@ with `mise run act`.
   `.luacheckrc`; the `zsh` step runs `zsh -n` and shuck on Zsh source.
   Chezmoi's `symlink_*` files hold paths, and no step reads them.
 - The `python` step lints and formats the Python package, `src/`,
-  with Ruff, and `python-types` checks its types with ty. Each is
-  configured in `.config/`, where neither looks by itself.
+  with Ruff, and `python-types` checks its types with ty, in the
+  package's environment, which `uv run` syncs. Each is configured in
+  `.config/`, where neither looks by itself. `python-man` fails a man
+  page left out of date: Git shows `git <tool> --help` as one.
 - Neovim's configuration keeps its own tools: the `nvim` step runs
   luafmt and selene, `nvim-queries` ts_query_ls, and `nvim-types` and
   `nvim-docs`, which the pre-commit hook leaves to CI, LuaLS and the
