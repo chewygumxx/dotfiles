@@ -1,6 +1,6 @@
 ---
 ctime: 2026-11-03
-mtime: 2026-12-26
+mtime: 2026-12-30
 spdx: GPL-3.0-only
 title: Decisions
 description: >-
@@ -248,6 +248,38 @@ verification results.
   every clone depend on its mirror; HTTPS for public repositories.
 - **Sources**: [Design][mirror]; [implementation plan][mirror-plan].
 
+### Python, Typed and Checked
+
+- **Context**: `git-mirror` was a Bash script of nearly 800 lines, and
+  retaining the commits that locks name ([#20][issue-20]) would add
+  parsed requests, per-commit records and probe fetches to it. The issue
+  asked for the port to Python as a change of its own, shown to change
+  nothing before any behaviour did.
+- **Weight**: Every host that runs it needs Python 3.12 or later. Arch
+  and CI's Ubuntu have one; on Termux, where the script is deployed but
+  runs on no timer, `git mirror` fails without one, as a consumer already
+  allows for. Each run starts an interpreter, some milliseconds slower
+  than Bash.
+- **Choice**: One typed script at the same chezmoi path, with nothing
+  beyond the standard library, every command run as a list of arguments
+  and every lock taken with `fcntl.flock`; linted and formatted by Ruff,
+  its types checked by ty. The Bash script is kept unchanged in
+  `tests/git-mirror/reference/` until the retention change, and each test
+  runs against both. Requested in [#20][issue-20]; the two stacked pull
+  requests, the reference, and Ruff and ty chosen on 2026-12-30 in answer
+  to an agent's questions.
+- **Reason**: The issue's: typed Python, argument-vector Git calls and
+  `fcntl.flock`, with the commands, cache layout, timeouts, clone
+  fallback and service environment preserved. Ruff and ty each read
+  chezmoi's extensionless name when given it, and mise installs each as
+  one binary.
+- **Status**: Implemented: `6c1dfc42` to `de9b56a5`.
+- **Confidence**: High.
+- **Alternatives**: Keeping Bash; mypy, which runs in a Python
+  environment, and basedpyright, which runs on Node.js.
+- **Sources**: [#20][issue-20]; [design][mirror].
+
+[issue-20]: https://github.com/chewygumxx/dotfiles/issues/20
 [alignment]: ./../report/2026-12-10_shared-config-alignment.md
 [nvim]: ./../spec/2026-12-10_nvim-config-reintegration-design.md
 [mirror]: ./../spec/2026-12-26_git-mirror-cache-design.md

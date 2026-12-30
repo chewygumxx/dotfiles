@@ -1,6 +1,7 @@
 {
     "import": ["@chewygumxx/cspell-config"],
     "words": [
+        "basedpyright",
         "boltdb",
         "btop",
         "CACHEDIR",
@@ -20,6 +21,7 @@
         "chezmoiversion",
         "codeberg",
         "dofile",
+        "fcntl",
         "formatexpr",
         "gendoc",
         "genhelp",
@@ -39,6 +41,7 @@
         "luacheckrc",
         "luals",
         "Markor",
+        "mypy",
         "nobold",
         "nodim",
         "noreverse",
