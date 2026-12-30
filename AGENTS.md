@@ -197,11 +197,10 @@ with `mise run act`.
   pre-commit hook under hk's own Pkl evaluator, so `.config/hk.pkl`
   restates that hook.
 - ShellCheck and shfmt apply to the repository's tooling, not to
-  `home/`, `root/`, `skills/` or the Bash `git-mirror` kept as the
-  Python one's reference in `tests/git-mirror/reference/`; Biome to
-  everything outside `home/` and `root/`. The Markdown steps apply to
-  the root documents, `skills/`, `tests/` and `docs/`' living pages;
-  deployed files and `docs/`' dated records keep their own formats.
+  `home/`, `root/` or `skills/`; Biome to everything outside `home/` and
+  `root/`. The Markdown steps apply to the root documents, `skills/`,
+  `tests/` and `docs/`' living pages; deployed files and `docs/`' dated
+  records keep their own formats.
 - `tests/AGENTS.md` describes the tests and their map. For one section of
   the environment check, run
   `mise exec -- .github/scripts/check-environment zsh`.
