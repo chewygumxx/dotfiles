@@ -39,9 +39,13 @@ chezmoi                                  = "2.74.1"
 tmux                                     = "3.8a"
 "github:ewhauser/shuck"                  = "0.2.7"
 "github:EmmyLuaLs/emmylua-analyzer-rust" = { version = "0.25.1", matching = "luafmt-" }
-# git-mirror's lint, format and types.
-ruff                                     = "0.17.8"
-ty                                       = "1.5.0"
+
+# The Python tools: their package and project manager, which this pin
+# makes the authority over the host's own uv, and their lint, format and
+# types.
+uv   = "0.14.0"
+ruff = "0.17.8"
+ty   = "1.5.0"
 
 # Neovim's configuration: the release its tests run on, and its checks.
 # The editor's own toolchain is in the global configuration.
@@ -61,6 +65,14 @@ backend = "github:EmmyLuaLs/emmylua-analyzer-rust"
 
 [[hooks.postinstall]]
 run = 'test -n "${CI-}" || { bun ci && mise run setup; }'
+
+# The Python the tools run on: uv's own build of it, never the host's,
+# which a system upgrade can remove from under their environments. The
+# package's floor, in pyproject.toml, stays lower for Termux, whose uv
+# uses Termux's own Python.
+[env]
+UV_PYTHON            = "3.14"
+UV_PYTHON_PREFERENCE = "only-managed"
 
 [task_config]
 includes = [
