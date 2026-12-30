@@ -258,7 +258,7 @@ def fetch_refs(
             continue
         oid = mirror.holds(ref)
         if oid is None:
-            reason = f"upstream has no {ref.kind} {ref.name}"
+            reason = f"could not fetch {ref.kind} {ref.name} from upstream"
             report.outcomes.append(
                 Outcome(request, ref, "missing", None, reason)
             )
