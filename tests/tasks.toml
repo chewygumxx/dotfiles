@@ -36,6 +36,17 @@ tags        = [
 ]
 run         = ".github/scripts/check-chezmoi"
 
+["test:python-tools-install"]
+description = "Test that chezmoi's script installs the Python tools, which then run on the system's PATH"
+tags        = [
+    "test",
+    "covers:home/.chezmoiscripts/run_onchange_after_python-tools-install.tmpl",
+    "covers:pyproject.toml",
+    "covers:uv.lock",
+    "covers:python",
+]
+run         = "bun test ./tests/python-tools-install.test.mts"
+
 ["test:docs"]
 description = "Test that the record index lists every record under docs/"
 tags        = [
