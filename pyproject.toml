@@ -15,8 +15,9 @@
 # This repository's Python tools, as one package whose commands uv installs
 # into ~/.local/bin, each run from the package's own environment: see
 # home/.chezmoiscripts/run_onchange_after_python-tools-install.tmpl. The
-# source is under python/src/. Ruff and ty take their configuration from
-# .config/, never from here.
+# source is under src/, where uv_build looks by default. Neither uv, Ruff
+# nor ty takes configuration from here: Ruff and ty read theirs from
+# .config/, and tombi, offline, cannot check a [tool.*] table.
 #
 
 [project]
@@ -36,6 +37,3 @@ git-mirror = "dotfiles.git_mirror:main"
 [build-system]
 requires      = [ "uv_build>=0.14,<0.15" ]
 build-backend = "uv_build"
-
-[tool.uv.build-backend]
-module-root = "python/src"

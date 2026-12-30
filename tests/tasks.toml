@@ -43,7 +43,7 @@ tags        = [
     "covers:home/.chezmoiscripts/run_onchange_after_python-tools-install.tmpl",
     "covers:pyproject.toml",
     "covers:uv.lock",
-    "covers:python",
+    "covers:src",
 ]
 run         = "bun test ./tests/python-tools-install.test.mts"
 

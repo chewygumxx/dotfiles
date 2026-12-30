@@ -82,7 +82,7 @@ repository's own goes in that file. Some files are written, never edited:
 - **Browsers**: read the `web-browsers` skill before touching Firefox,
   ungoogled-chromium or their extensions.
 - **Python tools**: one package, `pyproject.toml`'s, with its source in
-  `python/src/dotfiles/` and a command per `[project.scripts]` entry. A
+  `src/dotfiles/` and a command per `[project.scripts]` entry. A
   new Python tool joins it, never `home/dot_local/bin/`: chezmoi deploys
   none as a file, and its script
   `home/.chezmoiscripts/run_onchange_after_python-tools-install.tmpl`
@@ -196,7 +196,7 @@ with `mise run act`.
 - The `lua` step formats and checks Lua with luafmt and the nearest
   `.luacheckrc`; the `zsh` step runs `zsh -n` and shuck on Zsh source.
   Chezmoi's `symlink_*` files hold paths, and no step reads them.
-- The `python` step lints and formats the Python package, `python/`,
+- The `python` step lints and formats the Python package, `src/`,
   with Ruff, and `python-types` checks its types with ty. Each is
   configured in `.config/`, where neither looks by itself.
 - Neovim's configuration keeps its own tools: the `nvim` step runs

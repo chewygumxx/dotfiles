@@ -12,7 +12,7 @@
 #
 # https://docs.astral.sh/ty/reference/configuration/
 #
-# ty's check of the Python tools' package, python/, which the
+# ty's check of the Python tools' package, src/, which the
 # `python-types` step of .config/hk.pkl passes this file to.
 #
 
@@ -21,7 +21,7 @@
 python-version  = "3.12"
 python-platform = "linux"
 # The package's own imports, relative to the repository's root.
-root            = [ "./python/src" ]
+root            = [ "./src" ]
 
 [terminal]
 error-on-warning = true

@@ -24,7 +24,7 @@ depends     = [ "test:git-mirror:*" ]
 description = "Test that every address of a repository gives one mirror, and others none"
 tags        = [
     "test",
-    "covers:python/src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror.py",
     "covers:pyproject.toml",
     "covers:tests/git-mirror/reference/git-mirror",
 ]
@@ -37,7 +37,7 @@ run         = [
 description = "Test fetching pinned tags at depth 1, and full mirrors pruned"
 tags        = [
     "test",
-    "covers:python/src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror.py",
     "covers:pyproject.toml",
     "covers:tests/git-mirror/reference/git-mirror",
 ]
@@ -50,7 +50,7 @@ run         = [
 description = "Test clones that borrow a mirror's objects and depend on nothing"
 tags        = [
     "test",
-    "covers:python/src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror.py",
     "covers:pyproject.toml",
     "covers:tests/git-mirror/reference/git-mirror",
 ]
@@ -63,7 +63,7 @@ run         = [
 description = "Test seeding a mirror from a local clone, without the network or its local refs"
 tags        = [
     "test",
-    "covers:python/src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror.py",
     "covers:pyproject.toml",
     "covers:tests/git-mirror/reference/git-mirror",
 ]
@@ -76,7 +76,7 @@ run         = [
 description = "Test refreshing full mirrors, and the pinned tags upstream moved"
 tags        = [
     "test",
-    "covers:python/src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror.py",
     "covers:pyproject.toml",
     "covers:tests/git-mirror/reference/git-mirror",
 ]
@@ -89,7 +89,7 @@ run         = [
 description = "Test evicting what is unused for 90 days, once upstream confirms it"
 tags        = [
     "test",
-    "covers:python/src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror.py",
     "covers:pyproject.toml",
     "covers:tests/git-mirror/reference/git-mirror",
 ]
@@ -103,7 +103,7 @@ description = "Test git-mirror.service's commands, with only the PATH the unit g
 tags        = [
     "test",
     "covers:home/dot_config/systemd/user/git-mirror.service",
-    "covers:python/src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror.py",
     "covers:pyproject.toml",
     "covers:tests/git-mirror/reference/git-mirror",
 ]

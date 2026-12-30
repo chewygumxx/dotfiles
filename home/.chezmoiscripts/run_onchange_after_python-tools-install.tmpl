@@ -6,7 +6,7 @@
 {{- $tree := .chezmoi.workingTree -}}
 {{- $digest := "" -}}
 {{- $files := list (joinPath $tree "pyproject.toml") (joinPath $tree "uv.lock") -}}
-{{- range concat $files (glob (joinPath $tree "python/src/**/*.py")) -}}
+{{- range concat $files (glob (joinPath $tree "src/**/*.py")) -}}
 {{-   if stat . -}}
 {{-     $digest = printf "%s%s %s\n" $digest (include . | sha256sum) (trimPrefix $tree .) -}}
 {{-   end -}}

@@ -291,7 +291,7 @@ verification results.
   the package. The deployed commands depend on uv's tools directory and
   its Python builds, which `uv python uninstall` could remove.
 - **Choice**: One package, `dotfiles`, in a root `pyproject.toml` and
-  `uv.lock`, with its source in `python/src/`; installed by a chezmoi
+  `uv.lock`, with its source in `src/`; installed by a chezmoi
   script with `uv tool install` whenever a digest of it changes, so each
   command in `~/.local/bin` runs from the package's own environment; uv
   and Python 3.14 pinned in mise, uv's own Python build used, and

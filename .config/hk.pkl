@@ -142,7 +142,7 @@ local zshSyntax: Config.Step = new {
 
 // The Python tools' package: Ruff's lint and format, and ty's check of
 // its types, each configured in .config/, where neither looks by itself.
-local typedPython = List("python/**/*.py")
+local typedPython = List("src/**/*.py")
 
 local python: Config.Step = new {
     glob = typedPython

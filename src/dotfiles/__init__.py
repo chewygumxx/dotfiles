@@ -4,7 +4,7 @@
 #
 #
 # ~chewygumxx/dotfiles.git
-# ::: :/python/src/dotfiles/__init__.py
+# ::: :/src/dotfiles/__init__.py
 #
 #
 

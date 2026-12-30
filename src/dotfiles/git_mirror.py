@@ -4,7 +4,7 @@
 #
 #
 # ~chewygumxx/dotfiles.git
-# ::: :/python/src/dotfiles/git_mirror.py
+# ::: :/src/dotfiles/git_mirror.py
 #
 #
 

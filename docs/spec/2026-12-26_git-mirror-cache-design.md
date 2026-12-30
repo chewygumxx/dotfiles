@@ -30,7 +30,7 @@ from Bash to Python, with no change of interface or behaviour, on
 2026-12-30 ([#20](https://github.com/chewygumxx/dotfiles/issues/20)),
 then made, on 2026-12-31, the `git-mirror` command of the repository's
 `dotfiles` package, which uv installs as a tool, its source in
-`python/src/dotfiles/git_mirror.py`. Where this document and the
+`src/dotfiles/git_mirror.py`. Where this document and the
 script's annotations differ, the script wins.
 
 ## Intent
