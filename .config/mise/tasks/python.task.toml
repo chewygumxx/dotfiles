@@ -13,11 +13,11 @@
 # https://mise.jdx.dev/tasks/task-configuration.html
 #
 # The Python tools' development environment, .venv/, at uv.lock's
-# versions, on the Python [env] pins in config.toml. chezmoi's script
-# installs the tools themselves, apart from it.
+# versions, on uv's own build of the Python .python-version names.
+# chezmoi's script installs the tools themselves, apart from it.
 #
 
 ["setup:python"]
 description = "Sync the Python tools' environment to uv.lock"
 depends     = [ "setup:tools" ]
-run         = "uv sync --locked --quiet"
+run         = "uv sync --locked --managed-python --quiet"

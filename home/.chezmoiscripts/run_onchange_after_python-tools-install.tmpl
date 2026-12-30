@@ -11,10 +11,11 @@
 {{-     $digest = printf "%s%s %s\n" $digest (include . | sha256sum) (trimPrefix $tree .) -}}
 {{-   end -}}
 {{- end -}}
-{{- $mise := joinPath $tree ".config/mise/config.toml" -}}
-{{- if stat $mise -}}
-{{-   $pins := regexFindAll "(?m)^UV_PYTHON\\w*\\s*=.*$" (include $mise) -1 -}}
-{{-   $digest = printf "%s%s\n" $digest (join "\n" $pins) -}}
+{{- $python := "" -}}
+{{- $pin := joinPath $tree ".python-version" -}}
+{{- if stat $pin -}}
+{{-   $python = include $pin | regexFind "(?m)^[0-9][^\\s#]*" -}}
+{{-   $digest = printf "%s%s\n" $digest $python -}}
 {{- end -}}
 #!/bin/sh
 # vim:set expandtab shiftwidth=4 filetype=sh:
@@ -37,10 +38,11 @@
 #
 #   {{ $digest | sha256sum }}
 #
-# mise, where it is there, gives uv the repository's pins: its own version
-# of uv, and the Python the tools run on. Termux's uv runs Termux's own
-# Python, as uv builds none for Android. --force replaces a command left in
-# ~/.local/bin by an earlier install, such as git-mirror's, once chezmoi's.
+# mise, where it is there, gives uv the repository's own version of it.
+# The tools run on uv's own build of the Python .python-version names;
+# Termux's uv runs Termux's own Python, as uv builds none for Android.
+# --force replaces a command left in ~/.local/bin by an earlier install,
+# such as git-mirror's, once chezmoi's.
 #
 
 set -eu
@@ -56,6 +58,8 @@ fi
 
 uv tool install --quiet --force --reinstall \
 {{- if eq .chezmoi.os "android" }}
-    --python-preference only-system --python python3 \
+    --no-managed-python --python python3 \
+{{- else }}
+    --managed-python --python {{ $python | default "3" | quote }} \
 {{- end }}
     "$tree"

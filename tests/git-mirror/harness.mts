@@ -17,8 +17,9 @@
 // git@github.com:o/r.git. The user's own Git configuration is shut out.
 //
 // git-mirror is installed as chezmoi's script installs it: once for the
-// whole run, by `uv tool install` of the repository's package into a
-// directory of the run's own, which builds it as a wheel and gives it an
+// whole run, by `uv tool install` of the repository's package, on uv's
+// own build of the Python .python-version names, into a directory of the
+// run's own, which builds it as a wheel and gives it an
 // environment of its own. Each test copies the command it makes into its
 // home's ~/.local/bin and runs it as Git runs it, `git mirror`.
 //
@@ -45,6 +46,11 @@ import { join } from "node:path";
 // The package installed for the run, removed when the run ends.
 const tools = mkdtempSync(join(tmpdir(), "git-mirror-tools."));
 process.on("exit", () => rmSync(tools, { recursive: true, force: true }));
+const repository = join(import.meta.dir, "..", "..");
+const python =
+    readFileSync(join(repository, ".python-version"), "utf8").match(
+        /^[0-9][^\s#]*/m,
+    )?.[0] ?? "3";
 const install = Bun.spawnSync(
     [
         "uv",
@@ -53,7 +59,10 @@ const install = Bun.spawnSync(
         "--quiet",
         "--force",
         "--reinstall",
-        join(import.meta.dir, "..", ".."),
+        "--managed-python",
+        "--python",
+        python,
+        repository,
     ],
     {
         env: {

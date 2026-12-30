@@ -66,14 +66,6 @@ backend = "github:EmmyLuaLs/emmylua-analyzer-rust"
 [[hooks.postinstall]]
 run = 'test -n "${CI-}" || { bun ci && mise run setup; }'
 
-# The Python the tools run on: uv's own build of it, never the host's,
-# which a system upgrade can remove from under their environments. The
-# package's floor, in pyproject.toml, stays lower for Termux, whose uv
-# uses Termux's own Python.
-[env]
-UV_PYTHON            = "3.14"
-UV_PYTHON_PREFERENCE = "only-managed"
-
 [task_config]
 includes = [
     ".config/mise/tasks/*.task.toml",

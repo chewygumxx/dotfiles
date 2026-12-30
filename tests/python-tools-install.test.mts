@@ -91,9 +91,7 @@ describe("run_onchange_after_python-tools-install", () => {
         const android = render("android");
         expect(digest(linux)).toMatch(/^[0-9a-f]{64}$/);
         expect(digest(android)).toBe(digest(linux));
-        expect(linux).not.toContain("--python-preference");
-        expect(android).toContain(
-            "--python-preference only-system --python python3",
-        );
+        expect(linux).toMatch(/--managed-python --python "3\.[0-9]+"/);
+        expect(android).toContain("--no-managed-python --python python3");
     });
 });

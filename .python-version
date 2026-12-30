@@ -1,0 +1,15 @@
+# vim:set filetype=conf:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/.python-version
+#
+#
+
+# The Python the tools run on, which uv reads here: its own build of it,
+# never the host's, which a system upgrade can remove from under the
+# tools' environment. chezmoi's script, the tests and `mise run setup`
+# ask uv for a managed one. Termux keeps its own: see pyproject.toml.
+3.14
