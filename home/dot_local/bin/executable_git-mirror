@@ -669,9 +669,10 @@ def upstream_has(ident: str, oid: str) -> bool:
                     oid,
                 ).returncode
                 == 0
-                and succeeds(
-                    "cat-file", "-e", f"{oid}^{{commit}}", repo=scratch
-                )
+                # Asked of the object itself: the scratch repository is a
+                # partial clone, and a lookup that peeled to its tree
+                # would fetch the tree.
+                and output("cat-file", "-t", oid, repo=scratch) == "commit"
             )
     except OSError:
         return False
@@ -988,7 +989,7 @@ def fetch_commits_locked(
         return False
 
     # A `pinned` mirror fetches at depth 1. A `full` one keeps its history
-    # whole, so it fetches a commit with all that the commit lacks of its.
+    # whole, so it fetches a commit with whatever of its history it lacks.
     match profile_of(directory):
         case "pinned":
             depth = ["--depth", "1"]
@@ -1038,19 +1039,25 @@ def fetch_commits_locked(
         fetch_all(hints)
         missing = [oid for oid in missing if not has_commit(directory, oid)]
 
-    held = [oid for oid in wanted if oid not in missing]
-    for oid in held:
-        if not succeeds("update-ref", f"{COMMITS}{oid}", oid, repo=directory):
-            warn(f"{ident}: could not keep commit {oid}")
-            missing.append(oid)
+    # Keep each commit had, though another was missed, and record its use.
+    held = [
+        oid
+        for oid in wanted
+        if oid not in missing
+        and succeeds("update-ref", f"{COMMITS}{oid}", oid, repo=directory)
+    ]
+    unkept = [oid for oid in wanted if oid not in missing and oid not in held]
+    for oid in unkept:
+        warn(f"{ident}: could not keep commit {oid}")
     if held and not mark_used(directory, commits=held):
         warn(f"{ident}: could not record its use")
         return False
     if missing:
         # Git's own reasons, held back while a hint could still succeed.
         sys.stderr.write("".join(errors))
-        for oid in sorted(set(missing)):
+        for oid in missing:
             warn(f"{ident}: could not fetch commit {oid}")
+    if missing or unkept:
         return False
     say(str(directory))
     return True
