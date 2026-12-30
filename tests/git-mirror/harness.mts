@@ -16,12 +16,19 @@
 // it makes, run unmodified against real addresses such as
 // git@github.com:o/r.git. The user's own Git configuration is shut out.
 //
+// git-mirror is installed into the home as chezmoi installs it, as
+// ~/.local/bin/git-mirror, and run as Git runs it, `git mirror`, so its
+// own interpreter line chooses what runs it. GIT_MIRROR names another
+// implementation to install, relative to the repository's root.
+//
 // A test file calls `sandbox()` once, at its top: Bun loads this module
 // once for every file, so hooks registered on load would reach only the
 // first.
 
 import { afterEach, beforeEach } from "bun:test";
 import {
+    chmodSync,
+    copyFileSync,
     existsSync,
     mkdirSync,
     mkdtempSync,
@@ -32,19 +39,20 @@ import {
     writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
-const script = join(
+// The implementation under test.
+const implementation = resolve(
     import.meta.dir,
     "..",
     "..",
-    "home",
-    "dot_local",
-    "bin",
-    "executable_git-mirror",
+    process.env.GIT_MIRROR ?? "home/dot_local/bin/executable_git-mirror",
 );
 
 export let root = "";
+
+// Where the implementation is installed in the sandbox's home.
+const installed = () => join(root, "home", ".local", "bin", "git-mirror");
 
 // The stand-in for ssh. It skips ssh's options, takes the host and the
 // remote command Git asks for, such as `git-upload-pack 'o/r.git'`, logs
@@ -74,8 +82,10 @@ export const sandbox = () => {
     beforeEach(() => {
         root = mkdtempSync(join(tmpdir(), "git-mirror-test."));
         mkdirSync(join(root, "bin"));
-        mkdirSync(join(root, "home"));
+        mkdirSync(join(root, "home", ".local", "bin"), { recursive: true });
         writeFileSync(join(root, "bin", "ssh"), fakeSsh, { mode: 0o755 });
+        copyFileSync(implementation, installed());
+        chmodSync(installed(), 0o755);
     });
     afterEach(() => {
         // A test may leave the cache unwritable.
@@ -85,9 +95,10 @@ export const sandbox = () => {
 };
 
 // The environment every command runs in: isolated from the user's Git
-// configuration, with SSH sent to the stand-in.
+// configuration, with SSH sent to the stand-in and the home's
+// ~/.local/bin first on PATH.
 const env = (extra: Record<string, string> = {}) => ({
-    PATH: process.env.PATH ?? "/usr/bin:/bin",
+    PATH: `${join(root, "home", ".local", "bin")}:${process.env.PATH ?? "/usr/bin:/bin"}`,
     HOME: join(root, "home"),
     XDG_CACHE_HOME: join(root, "cache"),
     GIT_CONFIG_NOSYSTEM: "1",
@@ -119,13 +130,13 @@ export const run = (
     };
 };
 
-// Run git-mirror.
+// Run git-mirror, as `git mirror`.
 export const mirror = (args: string[], extra: Record<string, string> = {}) =>
-    run(["bash", script, ...args], extra);
+    run(["git", "mirror", ...args], extra);
 
 // Start git-mirror without waiting for it, for the tests of concurrency.
 export const mirrorAsync = (args: string[]) =>
-    Bun.spawn(["bash", script, ...args], {
+    Bun.spawn(["git", "mirror", ...args], {
         cwd: root,
         env: env(),
         stdout: "pipe",
