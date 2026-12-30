@@ -91,3 +91,16 @@ run         = [
     "bun test ./tests/git-mirror/evict.test.mts",
     "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/evict.test.mts",
 ]
+
+["test:git-mirror:service"]
+description = "Test git-mirror.service's commands, with only the PATH the unit gives them"
+tags        = [
+    "test",
+    "covers:home/dot_config/systemd/user/git-mirror.service",
+    "covers:home/dot_local/bin/executable_git-mirror",
+    "covers:tests/git-mirror/reference/git-mirror",
+]
+run         = [
+    "bun test ./tests/git-mirror/service.test.mts",
+    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/service.test.mts",
+]
