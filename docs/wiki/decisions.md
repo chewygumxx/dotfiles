@@ -273,16 +273,49 @@ verification results.
   fallback and service environment preserved. Ruff and ty each read
   chezmoi's extensionless name when given it, and mise installs each as
   one binary.
-- **Status**: Implemented: `6c1dfc42` to `de9b56a5`.
+- **Status**: Implemented: `6c1dfc42` to `de9b56a5`; the Bash reference
+  retired in `9a3e5ea3`.
 - **Confidence**: High.
 - **Alternatives**: Keeping Bash; mypy, which runs in a Python
   environment, and basedpyright, which runs on Node.js.
 - **Sources**: [#20][issue-20]; [design][mirror].
+
+### Locked Commits Kept Under Private Refs
+
+- **Context**: Two worktrees' locks named different commits behind one
+  floating tag, `chewygumxx/.github@v1`. A `pinned` mirror held only the
+  tag's latest commit, so a restore at the older lock went to upstream
+  each time ([#20][issue-20]).
+- **Weight**: A kept commit stays until 90 days unused and confirmed
+  upstream, so a mirror can hold commits no tag names. Confirming one
+  costs a connection per commit, fetching it alone at depth 1. A server
+  that refuses IDs and offers no hint that brings the commit leaves it
+  unobtainable from the cache.
+- **Choice**: `fetch --commit` keeps each full commit ID asked for under
+  `refs/git-mirror/commits/<id>`, outside every refreshed or pruned
+  refspec, with its own use record; a hint serves only if it brings the
+  very commit; eviction confirms a commit by fetching it by ID into a
+  scratch repository. Requested in [#20][issue-20]; the probe chosen on
+  2026-12-30 in answer to an agent's question, over confirming only
+  commits a listed ref points at.
+- **Reason**: Not recorded beyond the issue's contract: never substitute
+  a newer tip, keep what upstream availability leaves uncertain, and one
+  mirror per repository. The probe confirms the commits behind moved
+  tags, which a listing of refs cannot.
+- **Status**: Implemented: `ec0340e0` and `69e81f7a`. `cgxx-vendir` does
+  not yet ask for commits ([shared-config#148][vendir-148]).
+- **Confidence**: High.
+- **Alternatives**: Confirming a commit only when a branch or tag
+  upstream points at it, which would keep commits behind moved tags
+  forever; keeping a moved tag's old commit on every refresh.
+- **Sources**: [#20][issue-20]; [commit retention design][retention].
 
 [issue-20]: https://github.com/chewygumxx/dotfiles/issues/20
 [alignment]: ./../report/2026-12-10_shared-config-alignment.md
 [nvim]: ./../spec/2026-12-10_nvim-config-reintegration-design.md
 [mirror]: ./../spec/2026-12-26_git-mirror-cache-design.md
 [mirror-plan]: ./../plan/2026-12-26_git-mirror-cache.md
+[retention]: ./../spec/2026-12-30_git-mirror-commit-retention-design.md
+[vendir-148]: https://github.com/chewygumxx/shared-config/issues/148
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

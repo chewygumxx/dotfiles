@@ -27,8 +27,12 @@ Status: implemented, 2026-12-26, by the
 [implementation plan](./../plan/2026-12-26_git-mirror-cache.md), with
 `cgxx-vendir`'s use of it in `@chewygumxx/vendir-config` 0.3.0. Ported
 from Bash to Python, with no change of interface or behaviour, on
-2026-12-30 ([#20](https://github.com/chewygumxx/dotfiles/issues/20)).
-Where this document and the script's annotations differ, the script wins.
+2026-12-30 ([#20](https://github.com/chewygumxx/dotfiles/issues/20)), then
+extended by the
+[commit retention design](./2026-12-30_git-mirror-commit-retention-design.md),
+which keeps the commits that locks name and evicts them only once upstream
+serves them. Where this document and the script's annotations differ, the
+script wins.
 
 ## Intent
 

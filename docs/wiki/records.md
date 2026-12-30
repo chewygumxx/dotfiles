@@ -79,6 +79,7 @@ sources, and that nothing depends on.
 
 - [Design](./../spec/2026-12-26_git-mirror-cache-design.md)
 - [Implementation plan](./../plan/2026-12-26_git-mirror-cache.md)
+- [Commit retention design](./../spec/2026-12-30_git-mirror-commit-retention-design.md)
 
 ## Yazi Plugins
 
