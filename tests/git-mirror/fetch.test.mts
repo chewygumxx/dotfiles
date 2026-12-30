@@ -193,6 +193,24 @@ describe("git mirror fetch", () => {
         expect(readdirSync(owner)).toEqual(["r.git"]);
     });
 
+    it("never acts on the repository GIT_DIR names", () => {
+        // As a Git hook that runs git-mirror would have it set.
+        upstream(id);
+        const caller = join(root, "caller");
+        git(["init", "--quiet", caller]);
+        const before = readFileSync(join(caller, ".git", "config"), "utf8");
+        const result = mirror(["fetch", "--pinned", url, "v1"], {
+            GIT_DIR: join(caller, ".git"),
+        });
+        expect(result).toEqual({ code: 0, out: mirrorDir(id), err: "" });
+        expect(readFileSync(join(caller, ".git", "config"), "utf8")).toBe(
+            before,
+        );
+        expect(refs(mirrorDir(id)).map((line) => line.split(" ")[0])).toEqual([
+            "refs/tags/v1",
+        ]);
+    });
+
     it("gives no mirror for an address on another host", () => {
         const result = mirror(["fetch", "https://example.org/o/r"]);
         expect(result.code).toBe(1);
