@@ -73,8 +73,8 @@ describe("git-mirror.service", () => {
             `${join(root, "home", ".local", "bin")}:/usr/local/bin:/usr/bin`,
         );
         expect(commands().map((argv) => argv.slice(1))).toEqual([
-            ["refresh"],
-            ["evict"],
+            ["fetch", "--all"],
+            ["cleanup"],
         ]);
     });
 
@@ -84,22 +84,30 @@ describe("git-mirror.service", () => {
         const work = upstream("github.com/o/pinned");
         mirror([
             "fetch",
-            "--pinned",
+            "--depth",
+            "1",
             "https://github.com/o/pinned",
             "v1",
             "v2",
         ]);
         const pinned = mirrorDir("github.com/o/pinned");
-        git(["config", "mirror.v1.used", old], pinned);
+        git(["config", "mirror-ref.refs/tags/v1.used", old], pinned);
         commit(work, "three");
         git(["tag", "--force", "v2"], work);
         git(["push", "--quiet", "--force", "origin", "v2"], work);
 
-        const results = commands().map((argv) => run(argv, environment()));
-        expect(results).toEqual([
-            { code: 0, out: "", err: "" },
-            { code: 0, out: "removed github.com/o/pinned tag v1", err: "" },
-        ]);
+        const [refreshed, cleaned] = commands().map((argv) =>
+            run(argv, environment()),
+        );
+        expect(refreshed).toMatchObject({ code: 0, err: "" });
+        expect(refreshed?.out).toContain(
+            "moved    github.com/o/pinned refs/tags/v2",
+        );
+        expect(cleaned).toEqual({
+            code: 0,
+            out: "removed github.com/o/pinned refs/tags/v1",
+            err: "",
+        });
         expect(refs(pinned).map((line) => line.split(" ")[0])).toEqual([
             "refs/tags/v2",
         ]);

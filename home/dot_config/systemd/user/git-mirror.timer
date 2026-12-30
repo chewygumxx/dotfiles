@@ -9,7 +9,7 @@
 #
 
 [Unit]
-Description=Refresh and evict the git mirror cache daily (git-mirror)
+Description=Refresh and clean up the git mirror cache daily (git-mirror)
 
 [Timer]
 OnCalendar=daily

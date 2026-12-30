@@ -9,21 +9,25 @@
 //
 
 // git-mirror's identity: every spelling of an address on one of the four
-// hosts gives the same mirror, and anything else gives none.
+// hosts gives the same mirror, as `git mirror info` shows it, and anything
+// else gives none.
 
 import { describe, expect, it } from "bun:test";
 import { join } from "node:path";
-import { mirror, root, sandbox } from "./harness.mts";
+import { mirror, report, root, sandbox } from "./harness.mts";
 
 sandbox();
 
-const path = (url: string, extra: Record<string, string> = {}) =>
-    mirror(["path", url], extra);
+// The path info reports for an address, or the failure.
+const path = (url: string, extra: Record<string, string> = {}) => {
+    const result = report(["info", url], extra);
+    return { code: result.code, out: result.json?.path ?? "", err: result.err };
+};
 
 const cached = (id: string) =>
     join(root, "cache", "git", "mirror", `${id}.git`);
 
-describe("git mirror path", () => {
+describe("git mirror info's identity", () => {
     it.each([
         ["git@github.com:jdx/mise.git", "github.com/jdx/mise"],
         ["https://github.com/jdx/mise", "github.com/jdx/mise"],
@@ -53,6 +57,8 @@ describe("git mirror path", () => {
         ["https://codeberg.org/Owner/Repo", "codeberg.org/owner/repo"],
     ])("maps %s to %s", (url, id) => {
         expect(path(url)).toEqual({ code: 0, out: cached(id), err: "" });
+        // A mirror not yet made has its path all the same.
+        expect(report(["info", url]).json.exists).toBe(false);
     });
 
     it("expands an insteadOf shorthand as Git does", () => {
@@ -81,21 +87,38 @@ describe("git mirror path", () => {
         "https://github.com/owner/./repo",
         "ftp://github.com/owner/repo",
     ])("gives no mirror for %s", (url) => {
-        const result = path(url);
+        const result = report(["info", url]);
         expect(result.code).toBe(1);
-        expect(result.out).toBe("");
+        expect(result.json).toEqual({
+            version: 1,
+            ok: false,
+            error: `no mirror for ${url}`,
+        });
         expect(result.err).toContain("no mirror for");
     });
+});
 
+describe("git mirror", () => {
     it("refuses a usage error with status 2", () => {
-        expect(mirror(["path"]).code).toBe(2);
+        expect(mirror(["info"]).code).toBe(2);
         expect(mirror(["unknown"]).code).toBe(2);
-        expect(mirror([]).code).toBe(2);
+        expect(mirror(["fetch"]).code).toBe(2);
+        expect(mirror(["fetch", "--all", "https://github.com/o/r"]).code).toBe(
+            2,
+        );
     });
 
-    it("prints its usage with status 0 when asked", () => {
-        const result = mirror(["help"]);
+    it("prints its usage with status 0 when asked, by -h", () => {
+        const result = mirror(["-h"]);
         expect(result.code).toBe(0);
-        expect(result.out).toContain("git mirror clone");
+        expect(result.out).toStartWith(
+            "Usage: git mirror [<options>] <command> [<args>]",
+        );
+        expect(result.out).toContain("clone");
+        expect(mirror(["fetch", "-h"]).out).toContain("--[no-]quiet");
+    });
+
+    it("prints its version", () => {
+        expect(mirror(["--version"]).out).toMatch(/^git mirror \d+\.\d+\.\d+$/);
     });
 });

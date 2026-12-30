@@ -34,7 +34,7 @@ dependencies    = [
 ]
 
 [project.scripts]
-git-mirror = "dotfiles.git_mirror:main"
+git-mirror = "dotfiles.git_mirror.cli:main"
 
 [build-system]
 requires      = [ "uv_build>=0.14,<0.15" ]

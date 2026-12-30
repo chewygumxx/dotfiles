@@ -10,7 +10,7 @@
 
 // git mirror clone: the clone borrows the mirror's objects and copies them
 // in, so it depends on nothing in the cache, and any failure of the cache
-// leaves an ordinary clone.
+// leaves an ordinary clone. A mirror cloned from is full.
 
 import { describe, expect, it } from "bun:test";
 import {
@@ -117,16 +117,36 @@ describe("git mirror clone", () => {
         expect(existsSync(join(root, "dest"))).toBe(false);
     });
 
-    it("offers no pinned mirror as a reference", () => {
+    it("makes a partial mirror full, to clone from it whole", () => {
         upstream(id);
-        mirror(["fetch", "--pinned", url, "v1"]);
+        mirror(["fetch", "--depth", "1", url, "v1"]);
         const dest = join(root, "dest");
-        expect(mirror(["clone", url, dest]).code).toBe(0);
+        const trace = join(root, "trace");
+        expect(mirror(["clone", url, dest], { GIT_TRACE: trace }).code).toBe(0);
+        expect(readFileSync(trace, "utf8")).toContain("--reference-if-able");
+        expect(config(mirrorDir(id), "mirror.profile")).toBe("full");
         expect(git(["rev-parse", "--is-shallow-repository"], dest)).toBe(
             "false",
         );
         expect(
             run(["git", "-C", dest, "log", "--oneline"]).out.split("\n").length,
         ).toBe(2);
+    });
+
+    it("records the clone, as a request of the mirror", () => {
+        upstream(id);
+        mirror(["clone", url, join(root, "dest")]);
+        const cloned = Number(config(mirrorDir(id), "mirror.cloned"));
+        expect(Math.abs(cloned - Date.now() / 1000)).toBeLessThan(60);
+    });
+
+    it("passes the options after -- to git clone, with no <dir>", () => {
+        upstream(id);
+        expect(mirror(["clone", url, "--", "--branch", "feature"]).code).toBe(
+            0,
+        );
+        expect(git(["branch", "--show-current"], join(root, "r"))).toBe(
+            "feature",
+        );
     });
 });

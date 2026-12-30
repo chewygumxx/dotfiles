@@ -108,6 +108,7 @@ expect_managed "$desktop" \
     .config/systemd/user/git-mirror.service \
     .config/systemd/user/git-mirror.timer \
     .config/systemd/user/timers.target.wants/git-mirror.timer \
+    .local/share/man/man1/git-mirror.1 \
     .local/bin/ssh-agent-status \
     .config/systemd/user/ssh-agent-protonpass-failed.service \
     .config/systemd/user/hyprland-post.target.wants/ssh-agent-protonpass.service \
@@ -125,7 +126,7 @@ expect_ignored "$desktop" \
 make_fixture "$termux" zsh nvim chromium firefox
 run_chezmoi "$termux" --override-data "$termux_data" managed >"$termux/managed"
 expect_managed "$termux" .zshenv .config/zsh/.zshenv .config/termux/termux.properties \
-    .config/nvim/init.lua
+    .config/nvim/init.lua .local/share/man/man1/git-mirror.1
 expect_ignored "$termux" \
     .config/environment.d/zz-user-environment.conf \
     .local/bin/chromium \

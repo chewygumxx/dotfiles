@@ -107,14 +107,28 @@ describe("run_onchange_after_python-tools-install", () => {
             pins(frozen.stdout).filter((p) => !p.startsWith("dotfiles==")),
         ).toEqual(pins(exported.stdout));
 
-        const path = Bun.spawnSync(
-            [join(bin, "git-mirror"), "path", "https://github.com/o/r"],
+        const info = Bun.spawnSync(
+            [
+                join(bin, "git-mirror"),
+                "info",
+                "--json",
+                "https://github.com/o/r",
+            ],
             { env: { PATH: "/usr/bin", HOME: join(root, "home") } },
         );
-        expect(path.stdout.toString()).toBe(
-            `${join(root, "home", ".cache", "git", "mirror", "github.com", "o", "r.git")}\n`,
+        expect(info.exitCode).toBe(0);
+        expect(JSON.parse(info.stdout.toString()).path).toBe(
+            join(
+                root,
+                "home",
+                ".cache",
+                "git",
+                "mirror",
+                "github.com",
+                "o",
+                "r.git",
+            ),
         );
-        expect(path.exitCode).toBe(0);
     });
 
     it("carries a digest of the package, and Termux's Python on Android", () => {
