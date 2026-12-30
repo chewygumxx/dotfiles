@@ -45,7 +45,10 @@ local payload = List("home", "root")
 // docs/'s dated records keep their form; its living pages are checked.
 local records = List("docs/deferred", "docs/note", "docs/plan", "docs/report", "docs/spec")
 local proseArchives = records + payload
-local repositoryTools = payload + records + List("skills")
+// The Bash git-mirror, kept unchanged as the Python one's reference, as it
+// was linted: as a deployed file.
+local frozen = List("tests/git-mirror/reference")
+local repositoryTools = payload + records + List("skills") + frozen
 
 local repositoryBiome = (cgxx.biome) {
     glob = List(

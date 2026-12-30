@@ -10,7 +10,10 @@
 #
 
 #
-# The map of the git-mirror tests: see tests/AGENTS.md.
+# The map of the git-mirror tests: see tests/AGENTS.md. Each runs its file
+# twice, against the Python git-mirror and against the Bash one it was
+# ported from, kept as tests/git-mirror/reference/git-mirror until the two
+# part ways.
 #
 
 ["test:git-mirror"]
@@ -22,45 +25,69 @@ description = "Test that every address of a repository gives one mirror, and oth
 tags        = [
     "test",
     "covers:home/dot_local/bin/executable_git-mirror",
+    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = "bun test ./tests/git-mirror/identity.test.mts"
+run         = [
+    "bun test ./tests/git-mirror/identity.test.mts",
+    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/identity.test.mts",
+]
 
 ["test:git-mirror:fetch"]
 description = "Test fetching pinned tags at depth 1, and full mirrors pruned"
 tags        = [
     "test",
     "covers:home/dot_local/bin/executable_git-mirror",
+    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = "bun test ./tests/git-mirror/fetch.test.mts"
+run         = [
+    "bun test ./tests/git-mirror/fetch.test.mts",
+    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/fetch.test.mts",
+]
 
 ["test:git-mirror:clone"]
 description = "Test clones that borrow a mirror's objects and depend on nothing"
 tags        = [
     "test",
     "covers:home/dot_local/bin/executable_git-mirror",
+    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = "bun test ./tests/git-mirror/clone.test.mts"
+run         = [
+    "bun test ./tests/git-mirror/clone.test.mts",
+    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/clone.test.mts",
+]
 
 ["test:git-mirror:absorb"]
 description = "Test seeding a mirror from a local clone, without the network or its local refs"
 tags        = [
     "test",
     "covers:home/dot_local/bin/executable_git-mirror",
+    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = "bun test ./tests/git-mirror/absorb.test.mts"
+run         = [
+    "bun test ./tests/git-mirror/absorb.test.mts",
+    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/absorb.test.mts",
+]
 
 ["test:git-mirror:refresh"]
 description = "Test refreshing full mirrors, and the pinned tags upstream moved"
 tags        = [
     "test",
     "covers:home/dot_local/bin/executable_git-mirror",
+    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = "bun test ./tests/git-mirror/refresh.test.mts"
+run         = [
+    "bun test ./tests/git-mirror/refresh.test.mts",
+    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/refresh.test.mts",
+]
 
 ["test:git-mirror:evict"]
 description = "Test evicting what is unused for 90 days, once upstream confirms it"
 tags        = [
     "test",
     "covers:home/dot_local/bin/executable_git-mirror",
+    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = "bun test ./tests/git-mirror/evict.test.mts"
+run         = [
+    "bun test ./tests/git-mirror/evict.test.mts",
+    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/evict.test.mts",
+]
