@@ -25,6 +25,7 @@
 #   CACHEDIR.TAG                   so backup tools skip the tree
 #   <host>/<path>.git/             one bare mirror per repository
 #   .locks/<host>/<path>.lock      its flock(2) lock file, never deleted
+#   .probe.*/                      a scratch repository of `evict`'s, briefly
 #
 # <host>/<path> is the repository's identity: every spelling of its address
 # (SSH or HTTPS, with or without `.git`, a user, a port or capitals) gives the
@@ -64,6 +65,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
@@ -99,10 +101,13 @@ Commands:
       Fetch every `full` mirror, and every tag that upstream has moved in
       a `pinned` one. Run daily by git-mirror.service.
   git mirror evict [--dry-run]
-      Remove each mirror, and each `pinned` tag, unused for 90 days, but
-      only once upstream is confirmed to still have what it holds. A kept
-      commit is never removed, nor a mirror that keeps one, unless a
-      branch or tag of a refreshed `full` mirror holds it.
+      Remove each mirror, each `pinned` tag and each kept commit unused
+      for 90 days, but only once upstream is confirmed to still have it:
+      a tag listed at the object held, a commit served again by its ID,
+      a `full` mirror refreshed. What upstream cannot confirm, because it
+      differs, refuses or cannot be reached, is kept for the next run. A
+      path `fetch` printed stays safe to read for 90 days, since each
+      request records its use under the lock that eviction takes.
 
 Exit status: 0 on success, 1 on a failure (reported on standard error),
 2 on a usage error.
@@ -633,6 +638,45 @@ def reachable(directory: Path, oid: str) -> bool:
     )
 
 
+def upstream_has(ident: str, oid: str) -> bool:
+    """Whether upstream still serves commit `oid`, asked for by its ID
+    alone: fetched at depth 1, without its tree where the server filters,
+    into a scratch repository beside the mirrors that is thrown away after.
+    A refusal, an unreachable remote or a refused key confirms nothing."""
+    form = output("rev-parse", "--show-object-format", repo=mirror_of(ident))
+    try:
+        with tempfile.TemporaryDirectory(prefix=".probe.", dir=ROOT) as tmp:
+            scratch = Path(tmp)
+            return (
+                succeeds(
+                    "init",
+                    "--quiet",
+                    "--bare",
+                    f"--object-format={form or 'sha1'}",
+                    "--",
+                    scratch,
+                )
+                and net(
+                    scratch,
+                    "fetch",
+                    "--quiet",
+                    "--depth",
+                    "1",
+                    "--filter=tree:0",
+                    "--no-tags",
+                    "--no-write-fetch-head",
+                    ssh_url(ident),
+                    oid,
+                ).returncode
+                == 0
+                and succeeds(
+                    "cat-file", "-e", f"{oid}^{{commit}}", repo=scratch
+                )
+            )
+    except OSError:
+        return False
+
+
 def refs_under(directory: Path, prefix: str) -> dict[str, str]:
     """The refs a mirror holds under `prefix`, such as `refs/tags/`, by
     their names after it, each with the object it holds."""
@@ -765,7 +809,8 @@ def mirrors() -> list[str]:
         descend: list[str] = []
         for name in sorted(directories):
             path = parent / name
-            if (parent == ROOT and name == ".locks") or path.is_symlink():
+            # The locks, and `evict`'s scratch repositories, are no mirrors.
+            if (parent == ROOT and name.startswith(".")) or path.is_symlink():
                 continue
             if not name.endswith(".git"):
                 descend.append(name)
@@ -1171,11 +1216,16 @@ def evict_locked(ident: str, dry_run: bool) -> bool:
 def evict_full(ident: str, dry_run: bool) -> bool:
     """A `full` mirror unused for too long goes after a successful pruning
     fetch, which leaves it holding only refs that upstream holds at the same
-    objects, and only if a branch or tag, which upstream now holds as well,
-    holds every commit it keeps."""
+    objects, and only once every commit it keeps is confirmed too: by a
+    branch or tag that holds it, which upstream now holds as well, or else
+    by upstream serving it. A mirror still in use loses only its kept
+    commits unused for too long, as a `pinned` one does."""
     directory = mirror_of(ident)
     if not stale(directory, "mirror.used"):
-        return True
+        ok, removed = evict_commits(ident, dry_run)
+        if removed:
+            succeeds("gc", "--quiet", "--prune=now", repo=directory)
+        return ok
     if dry_run:
         say(f"would remove {ident}, once refreshed")
         return True
@@ -1185,7 +1235,7 @@ def evict_full(ident: str, dry_run: bool) -> bool:
     unconfirmed = [
         oid
         for oid in sorted(refs_under(directory, COMMITS))
-        if not reachable(directory, oid)
+        if not reachable(directory, oid) and not upstream_has(ident, oid)
     ]
     if unconfirmed:
         for oid in unconfirmed:
@@ -1202,10 +1252,12 @@ def evict_full(ident: str, dry_run: bool) -> bool:
 
 def evict_pinned(ident: str, dry_run: bool) -> bool:
     """Each tag unused for too long goes once upstream reports it at the
-    object the mirror holds; a mirror left with no tag goes too, unless it
-    keeps a commit."""
+    object the mirror holds, and each kept commit once upstream serves it;
+    a mirror left with neither goes too, tagless or not."""
     directory = mirror_of(ident)
-    ok, tags_removed = evict_tags(ident, dry_run)
+    tags_ok, tags_removed = evict_tags(ident, dry_run)
+    commits_ok, commits_removed = evict_commits(ident, dry_run)
+    ok = tags_ok and commits_ok
     if dry_run:
         return ok
 
@@ -1218,7 +1270,7 @@ def evict_pinned(ident: str, dry_run: bool) -> bool:
         if not remove(ident):
             return False
         say(f"removed {ident}")
-    elif tags_removed:
+    elif tags_removed or commits_removed:
         succeeds("gc", "--quiet", "--prune=now", repo=directory)
     return ok
 
@@ -1268,6 +1320,37 @@ def evict_tags(ident: str, dry_run: bool) -> tuple[bool, int]:
             removed += 1
         else:
             warn(f"{ident}: tag {tag} unused, but could not be removed")
+            ok = False
+    return ok, removed
+
+
+def evict_commits(ident: str, dry_run: bool) -> tuple[bool, int]:
+    """Remove each kept commit unused for too long that upstream still
+    serves, asked for by its ID: see `upstream_has`. One probe each, so
+    one commit upstream has lost keeps no other. Returns whether all of
+    them went, and how many did. A dry run makes no probe."""
+    directory = mirror_of(ident)
+    ok, removed = True, 0
+    for name, oid in sorted(refs_under(directory, COMMITS).items()):
+        if not stale(directory, commit_key(name)):
+            continue
+        if dry_run:
+            say(f"would remove {ident} commit {name}, once confirmed")
+        elif not upstream_has(ident, oid):
+            warn(
+                f"{ident}: commit {name} unused, but kept: upstream could"
+                " not confirm it"
+            )
+            ok = False
+        elif succeeds(
+            "update-ref", "-d", f"{COMMITS}{name}", oid, repo=directory
+        ):
+            section = f"mirror-commit.{name}"
+            succeeds("config", "--remove-section", section, repo=directory)
+            say(f"removed {ident} commit {name}")
+            removed += 1
+        else:
+            warn(f"{ident}: commit {name} unused, but could not be removed")
             ok = False
     return ok, removed
 
