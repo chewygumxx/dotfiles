@@ -41,6 +41,7 @@ not a script elsewhere, to change what a task does.
 | ---------------------- | ----------------------- | ------------------------------------------------------- | ------------------------------------------ |
 | Tools, environment     | `mise install`          | mise                                                    | `.config/mise/`                            |
 | Packages, provisioning | `install`, `setup`      | Bun, then each package's `setup:*` step                 | `package.json`, `bun.lock`                 |
+| Python tools           | `setup:python`          | uv, into `.venv/`; chezmoi's script installs them       | `pyproject.toml`, `uv.lock`                |
 | Lint and format        | `lint`, `format`        | hk: hk-config's steps, `lua`, `zsh`, `nvim-*`, `python` | `.config/hk.pkl`                           |
 | Tests                  | `test`, `test:*`        | the chezmoi checks, Bun, and mini.test                  | `.config/mise/tasks/`, `tests/`            |
 | What CI runs           | `check --all`           | `lint` and `test`                                       | `.github/workflows/`                       |
@@ -61,6 +62,7 @@ repository's own goes in that file. Some files are written, never edited:
   `package.json` and the packages, by `mise run format` and
   `mise run vendir`.
 - `skills-lock.json`, by `mise run skills`.
+- `uv.lock`, by `uv lock`, which `uv add` and `uv remove` run.
 
 ## Working in the Source
 
@@ -79,6 +81,14 @@ repository's own goes in that file. Some files are written, never edited:
   changing one.
 - **Browsers**: read the `web-browsers` skill before touching Firefox,
   ungoogled-chromium or their extensions.
+- **Python tools**: one package, `pyproject.toml`'s, with its source in
+  `python/src/dotfiles/` and a command per `[project.scripts]` entry. A
+  new Python tool joins it, never `home/dot_local/bin/`: chezmoi deploys
+  none as a file, and its script
+  `home/.chezmoiscripts/run_onchange_after_python-tools-install.tmpl`
+  installs the package with `uv tool install` whenever it changes. Ruff
+  and ty read `.config/ruff.toml` and `.config/ty.toml`, given to them
+  explicitly; `pyproject.toml` holds no `[tool.ruff]` or `[tool.ty]`.
 - **Neovim**: `home/dot_config/nvim/` keeps its deployed names, never a
   chezmoi prefix, and its own rules in its `AGENTS.md`. Lazy.nvim's
   lockfile and the spell word list are written there at run time:
@@ -186,10 +196,9 @@ with `mise run act`.
 - The `lua` step formats and checks Lua with luafmt and the nearest
   `.luacheckrc`; the `zsh` step runs `zsh -n` and shuck on Zsh source.
   Chezmoi's `symlink_*` files hold paths, and no step reads them.
-- The `python` step lints and formats `git-mirror`, the typed Python
-  script, with Ruff, and `python-types` checks its types with ty. Each
-  is configured in `.config/`, where neither looks by itself, and names
-  its scripts, since chezmoi's names have no extension.
+- The `python` step lints and formats the Python package, `python/`,
+  with Ruff, and `python-types` checks its types with ty. Each is
+  configured in `.config/`, where neither looks by itself.
 - Neovim's configuration keeps its own tools: the `nvim` step runs
   luafmt and selene, `nvim-queries` ts_query_ls, and `nvim-types` and
   `nvim-docs`, which the pre-commit hook leaves to CI, LuaLS and the

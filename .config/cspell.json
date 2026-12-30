@@ -73,6 +73,7 @@
         "strerror",
         "stty",
         "surrogateescape",
+        "typer",
         "Ungoogled",
         "unpushed",
         "venv",
