@@ -33,6 +33,14 @@ tags        = [
 ]
 run         = "bun test ./tests/git-mirror/fetch.test.mts"
 
+["test:git-mirror:commit"]
+description = "Test keeping commits asked for by ID, fetched only if missing and never replaced"
+tags        = [
+    "test",
+    "covers:home/dot_local/bin/executable_git-mirror",
+]
+run         = "bun test ./tests/git-mirror/commit.test.mts"
+
 ["test:git-mirror:clone"]
 description = "Test clones that borrow a mirror's objects and depend on nothing"
 tags        = [

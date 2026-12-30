@@ -40,6 +40,12 @@
 #            already held makes no connection; `refresh` brings forward a
 #            tag that upstream has moved, as a floating `v5` moves.
 #
+# Either profile also keeps each commit asked for by its ID, by `fetch
+# --commit`, under a ref of its own, refs/git-mirror/commits/<id>, which no
+# refresh fetches into or prunes: a tag that moves on, or a branch that
+# goes, takes no such commit with it. So one mirror serves two worktrees
+# whose locks name different commits of one floating tag.
+#
 # The commands and the exit status are set out in USAGE, below, which
 # `git mirror help` prints.
 #
@@ -73,6 +79,16 @@ Commands:
       Create the mirror if it is missing (as `pinned` with --pinned, else
       `full`), make sure it holds each <tag>, and print its path. A `full`
       mirror is refreshed unless every <tag> named is already in it.
+  git mirror fetch [--pinned] --commit <url> <commit>[@<ref>]...
+      Make sure the mirror holds each <commit>, a full commit ID, with all
+      its checkout needs, and keep it under refs/git-mirror/commits/,
+      which refreshes never touch; then print the mirror's path. A commit
+      held already makes no connection. One missing is fetched by its ID
+      alone, at depth 1 in a `pinned` mirror and in full in a `full` one.
+      Should upstream refuse the ID, <ref>, as refs/tags/<tag> or
+      refs/heads/<branch>, is fetched instead, and serves only if it
+      brings that very commit: no other is ever kept in its place. Any
+      commit that cannot be had fails the request, and no path is printed.
   git mirror clone <url> [<dir>] [<git-clone-option>...]
       Fetch into the mirror, best effort, then `git clone` <url> borrowing
       the mirror's objects and copying them in (--dissociate).
@@ -84,7 +100,9 @@ Commands:
       a `pinned` one. Run daily by git-mirror.service.
   git mirror evict [--dry-run]
       Remove each mirror, and each `pinned` tag, unused for 90 days, but
-      only once upstream is confirmed to still have what it holds.
+      only once upstream is confirmed to still have what it holds. A kept
+      commit is never removed, nor a mirror that keeps one, unless a
+      branch or tag of a refreshed `full` mirror holds it.
 
 Exit status: 0 on success, 1 on a failure (reported on standard error),
 2 on a usage error.
@@ -179,11 +197,13 @@ def run(
     *,
     capture: bool = False,
     quiet: bool = False,
+    hold_errors: bool = False,
     env: dict[str, str] | None = None,
     timeout: float | None = None,
 ) -> Result:
     """Run a command, returning its status and, with `capture`, its
-    standard output. `quiet` discards its standard error.
+    standard output. `quiet` discards its standard error, and `hold_errors`
+    returns it instead, for the caller to report or not.
 
     With a `timeout`, the command runs in a process group of its own, with
     no standard input, and the whole group is stopped once it runs out of
@@ -193,7 +213,13 @@ def run(
         args,
         stdin=subprocess.DEVNULL if timeout is not None else None,
         stdout=subprocess.PIPE if capture else None,
-        stderr=subprocess.DEVNULL if quiet else None,
+        stderr=(
+            subprocess.DEVNULL
+            if quiet
+            else subprocess.PIPE
+            if hold_errors
+            else None
+        ),
         env=ENVIRONMENT if env is None else env,
         encoding="utf-8",
         errors="surrogateescape",
@@ -201,7 +227,7 @@ def run(
         process_group=0 if timeout is not None else None,
     ) as process:
         try:
-            out, _ = process.communicate(timeout=timeout)
+            out, err = process.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             stop(process, group=True)
             warn(f"gave up after {timeout} seconds: {' '.join(args)}")
@@ -214,7 +240,7 @@ def run(
     status = process.returncode
     if status < 0:
         status = 128 - status
-    return subprocess.CompletedProcess(args, status, out or "")
+    return subprocess.CompletedProcess(args, status, out or "", err or "")
 
 
 def stop(process: subprocess.Popen[str], *, group: bool) -> None:
@@ -369,14 +395,14 @@ def lock_of(ident: str) -> Path:
 # ------------
 
 
-def net(directory: Path, *args: str) -> Result:
+def net(directory: Path, *args: str, hold_errors: bool = False) -> Result:
     """Run a Git command in `directory` that may reach a remote, returning
     its standard output. It never prompts: no terminal prompt for a
     credential, and SSH in batch mode, so a key that is not in the agent
     fails at once. A remote that does not answer fails after ConnectTimeout,
     and anything else after NET_TIMEOUT seconds. An SSH command the user has
     set, in the environment or as core.sshCommand, is kept, with the options
-    appended."""
+    appended. `hold_errors` returns its standard error, as `run` does."""
     ssh = (
         ENVIRONMENT.get("GIT_SSH_COMMAND")
         or output("config", "--get", "core.sshCommand", repo=directory)
@@ -389,6 +415,7 @@ def net(directory: Path, *args: str) -> Result:
     return run(
         ["git", "-C", directory, *args],
         capture=True,
+        hold_errors=hold_errors,
         env=env,
         timeout=NET_TIMEOUT,
     )
@@ -492,11 +519,18 @@ def profile_of(directory: Path) -> str | None:
     return get_config(directory, "mirror.profile")
 
 
-def mark_used(directory: Path, tags: Iterable[str] = ()) -> bool:
-    """Record now as the last use of the mirror and of each tag, as
-    `mirror.used` and `mirror.<tag>.used`, which `evict` reads. The timer's
-    refresh is not a use, and does not call this."""
-    keys = ["mirror.used", *(f"mirror.{tag}.used" for tag in tags)]
+def mark_used(
+    directory: Path, tags: Iterable[str] = (), commits: Iterable[str] = ()
+) -> bool:
+    """Record now as the last use of the mirror, of each tag and of each
+    kept commit, as `mirror.used`, `mirror.<tag>.used` and
+    `mirror-commit.<id>.used`, which `evict` reads. The timer's refresh is
+    not a use, and does not call this."""
+    keys = [
+        "mirror.used",
+        *(f"mirror.{tag}.used" for tag in tags),
+        *(commit_key(oid) for oid in commits),
+    ]
     return all(set_config(directory, key, str(NOW)) for key in keys)
 
 
@@ -552,6 +586,50 @@ def has_tag(directory: Path, tag: str) -> bool:
     """Whether the mirror holds `tag`."""
     return succeeds(
         "rev-parse", "--quiet", "--verify", f"refs/tags/{tag}", repo=directory
+    )
+
+
+# The refs that keep each commit `fetch --commit` is asked for, one per
+# commit, named by its ID. They lie outside every refspec that `refresh`
+# fetches into or prunes, and, as nothing is pushed from a mirror, are
+# never pushed.
+COMMITS = "refs/git-mirror/commits/"
+
+# A full commit ID, of SHA-1 or of SHA-256.
+FULL_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+
+
+def commit_key(oid: str) -> str:
+    """The config key that records a kept commit's last use."""
+    return f"mirror-commit.{oid}.used"
+
+
+def has_commit(directory: Path, oid: str) -> bool:
+    """Whether the mirror holds commit `oid` and all its checkout needs: its
+    tree, each tree under that, and the blob of every file. rev-list fails
+    on the first object it lacks."""
+    return output("cat-file", "-t", oid, repo=directory) == "commit" and (
+        succeeds(
+            "rev-list",
+            "--objects",
+            "--quiet",
+            f"{oid}^{{tree}}",
+            repo=directory,
+        )
+    )
+
+
+def reachable(directory: Path, oid: str) -> bool:
+    """Whether a branch or a tag of the mirror holds commit `oid`."""
+    return bool(
+        output(
+            "for-each-ref",
+            "--count=1",
+            f"--contains={oid}",
+            "refs/heads/",
+            "refs/tags/",
+            repo=directory,
+        )
     )
 
 
@@ -739,13 +817,20 @@ def cmd_path(args: list[str]) -> int:
 
 
 def cmd_fetch(args: list[str]) -> int:
-    """git mirror fetch [--pinned] <url> [<tag>...]"""
+    """git mirror fetch [--pinned] <url> [<tag>...]
+    git mirror fetch [--pinned] --commit <url> <commit>[@<ref>]..."""
     profile: Profile = "full"
-    if args[:1] == ["--pinned"]:
-        profile = "pinned"
+    commits = False
+    while args[:1] in (["--pinned"], ["--commit"]):
+        if args[0] == "--pinned":
+            profile = "pinned"
+        else:
+            commits = True
         args = args[1:]
-    if not args:
+    if not args or (commits and len(args) < 2):
         usage()
+    if commits:
+        return fetch_commits(args[0], profile, args[1:])
     return fetch(args[0], profile, args[1:], show=True)
 
 
@@ -808,6 +893,121 @@ def fetch_locked(
         return False
     if show:
         say(str(directory))
+    return True
+
+
+def fetch_commits(url: str, profile: Profile, requests: list[str]) -> int:
+    """`fetch --commit`'s work."""
+    # Each request is a full commit ID, and may name after an `@` the tag
+    # or branch, as refs/tags/<tag> or refs/heads/<branch>, to fetch should
+    # upstream refuse the ID itself. An abbreviated ID, or a bare name, is
+    # refused before anything is fetched: a request is for one commit, never
+    # for whatever a name points at now.
+    wanted: dict[str, list[str]] = {}
+    for request in requests:
+        oid, at, hint = request.partition("@")
+        oid = oid.lower()
+        if not FULL_ID.fullmatch(oid):
+            warn(f"not a full commit ID: {oid}")
+            return 1
+        hints = wanted.setdefault(oid, [])
+        if not at:
+            continue
+        if not hint.startswith(("refs/tags/", "refs/heads/")) or not succeeds(
+            "check-ref-format", hint
+        ):
+            warn(f"not a tag or branch to fetch {oid} by: {hint}")
+            return 1
+        if hint not in hints:
+            hints.append(hint)
+
+    ident = identity(url)
+    if ident is None:
+        warn(f"no mirror for {url}")
+        return 1
+    if not ensure_root():
+        warn(f"cannot create {ROOT}")
+        return 1
+    ok = locked(
+        "exclusive", ident, fetch_commits_locked, ident, profile, wanted
+    )
+    return 0 if ok else 1
+
+
+def fetch_commits_locked(
+    ident: str, profile: Profile, wanted: dict[str, list[str]]
+) -> bool:
+    """`fetch --commit`'s work, under the mirror's exclusive lock."""
+    directory = mirror_of(ident)
+    if not create(ident, profile):
+        return False
+
+    # A `pinned` mirror fetches at depth 1. A `full` one keeps its history
+    # whole, so it fetches a commit with all that the commit lacks of its.
+    match profile_of(directory):
+        case "pinned":
+            depth = ["--depth", "1"]
+        case "full":
+            depth = []
+        case _:
+            warn(f"{ident}: not a mirror git-mirror made")
+            return False
+    # --no-prune, for a `full` mirror's fetch.prune would otherwise apply,
+    # and fetch.pruneTags with it, to every tag.
+    fetch = (
+        "fetch",
+        "--quiet",
+        *depth,
+        "--no-tags",
+        "--no-prune",
+        "--no-write-fetch-head",
+        "origin",
+    )
+    errors: list[str] = []
+
+    def fetch_all(refspecs: list[str]) -> None:
+        """Fetch the refspecs in one fetch, or, since one that upstream
+        refuses fails the whole fetch, each alone should that fail."""
+        fetched = net(directory, *fetch, *refspecs, hold_errors=True)
+        errors.append(fetched.stderr)
+        if fetched.returncode != 0 and len(refspecs) > 1:
+            for refspec in refspecs:
+                alone = net(directory, *fetch, refspec, hold_errors=True)
+                errors.append(alone.stderr)
+
+    # A commit held already, with all its checkout needs, is kept with no
+    # connection made. Those missing are fetched by their IDs, each into the
+    # ref that keeps it.
+    missing = [oid for oid in wanted if not has_commit(directory, oid)]
+    if missing:
+        fetch_all([f"{oid}:{COMMITS}{oid}" for oid in missing])
+        missing = [oid for oid in missing if not has_commit(directory, oid)]
+
+    # A server may refuse an ID it does not advertise, such as the commit of
+    # an annotated tag, yet serve the tag or branch named for it. Each hint
+    # is fetched into no ref at all, and serves only if it brought the very
+    # commit asked for: a tag that has moved on brings a later commit, which
+    # is never kept in the place of the one asked for.
+    hints = sorted({hint for oid in missing for hint in wanted[oid]})
+    if hints:
+        fetch_all(hints)
+        missing = [oid for oid in missing if not has_commit(directory, oid)]
+
+    held = [oid for oid in wanted if oid not in missing]
+    for oid in held:
+        if not succeeds("update-ref", f"{COMMITS}{oid}", oid, repo=directory):
+            warn(f"{ident}: could not keep commit {oid}")
+            missing.append(oid)
+    if held and not mark_used(directory, commits=held):
+        warn(f"{ident}: could not record its use")
+        return False
+    if missing:
+        # Git's own reasons, held back while a hint could still succeed.
+        sys.stderr.write("".join(errors))
+        for oid in sorted(set(missing)):
+            warn(f"{ident}: could not fetch commit {oid}")
+        return False
+    say(str(directory))
     return True
 
 
@@ -971,14 +1171,28 @@ def evict_locked(ident: str, dry_run: bool) -> bool:
 def evict_full(ident: str, dry_run: bool) -> bool:
     """A `full` mirror unused for too long goes after a successful pruning
     fetch, which leaves it holding only refs that upstream holds at the same
-    objects."""
-    if not stale(mirror_of(ident), "mirror.used"):
+    objects, and only if a branch or tag, which upstream now holds as well,
+    holds every commit it keeps."""
+    directory = mirror_of(ident)
+    if not stale(directory, "mirror.used"):
         return True
     if dry_run:
         say(f"would remove {ident}, once refreshed")
         return True
     if not refresh_full(ident):
         warn(f"{ident}: unused, but kept: upstream could not confirm it")
+        return False
+    unconfirmed = [
+        oid
+        for oid in sorted(refs_under(directory, COMMITS))
+        if not reachable(directory, oid)
+    ]
+    if unconfirmed:
+        for oid in unconfirmed:
+            warn(
+                f"{ident}: unused, but kept: upstream could not confirm"
+                f" commit {oid}"
+            )
         return False
     if not remove(ident):
         return False
@@ -988,9 +1202,32 @@ def evict_full(ident: str, dry_run: bool) -> bool:
 
 def evict_pinned(ident: str, dry_run: bool) -> bool:
     """Each tag unused for too long goes once upstream reports it at the
-    object the mirror holds; a mirror left with no tag goes too."""
+    object the mirror holds; a mirror left with no tag goes too, unless it
+    keeps a commit."""
     directory = mirror_of(ident)
-    ok = True
+    ok, tags_removed = evict_tags(ident, dry_run)
+    if dry_run:
+        return ok
+
+    # A mirror with no tag and no commit left holds nothing worth keeping.
+    # One that lost some drops their objects now, along with the shallow
+    # boundaries that only they needed.
+    if not refs_under(directory, "refs/tags/") and not refs_under(
+        directory, COMMITS
+    ):
+        if not remove(ident):
+            return False
+        say(f"removed {ident}")
+    elif tags_removed:
+        succeeds("gc", "--quiet", "--prune=now", repo=directory)
+    return ok
+
+
+def evict_tags(ident: str, dry_run: bool) -> tuple[bool, int]:
+    """Remove each tag of a `pinned` mirror unused for too long that
+    upstream reports at the object the mirror holds. Returns whether all of
+    them went, and how many did."""
+    directory = mirror_of(ident)
 
     # The tags unused for too long, with the objects the mirror holds.
     unused = {
@@ -998,58 +1235,41 @@ def evict_pinned(ident: str, dry_run: bool) -> bool:
         for tag, oid in refs_under(directory, "refs/tags/").items()
         if stale(directory, f"mirror.{tag}.used")
     }
+    if not unused:
+        return True, 0
 
-    if unused:
-        # What upstream has for them, in one round trip. --refs leaves out
-        # the peeled `^{}` lines, so an annotated tag is compared by its tag
-        # object, which is what the mirror's ref holds.
-        listing = net(
-            directory,
-            "ls-remote",
-            "--refs",
-            "origin",
-            *(f"refs/tags/{tag}" for tag in sorted(unused)),
-        )
-        if listing.returncode == 0:
-            upstream = listed(listing.stdout, "refs/tags/")
-            for tag, oid in sorted(unused.items()):
-                if upstream.get(tag) != oid:
-                    warn(
-                        f"{ident}: tag {tag} unused, but kept:"
-                        " upstream differs"
-                    )
-                    ok = False
-                elif dry_run:
-                    say(f"would remove {ident} tag {tag}")
-                elif succeeds(
-                    "update-ref", "-d", f"refs/tags/{tag}", oid, repo=directory
-                ):
-                    section = f"mirror.{tag}"
-                    succeeds(
-                        "config", "--remove-section", section, repo=directory
-                    )
-                    say(f"removed {ident} tag {tag}")
-                else:
-                    warn(
-                        f"{ident}: tag {tag} unused, but could not be removed"
-                    )
-                    ok = False
-        else:
-            warn(f"{ident}: unused tags kept: upstream could not confirm them")
+    # What upstream has for them, in one round trip. --refs leaves out the
+    # peeled `^{}` lines, so an annotated tag is compared by its tag object,
+    # which is what the mirror's ref holds.
+    listing = net(
+        directory,
+        "ls-remote",
+        "--refs",
+        "origin",
+        *(f"refs/tags/{tag}" for tag in sorted(unused)),
+    )
+    if listing.returncode != 0:
+        warn(f"{ident}: unused tags kept: upstream could not confirm them")
+        return False, 0
+    upstream = listed(listing.stdout, "refs/tags/")
+    ok, removed = True, 0
+    for tag, oid in sorted(unused.items()):
+        if upstream.get(tag) != oid:
+            warn(f"{ident}: tag {tag} unused, but kept: upstream differs")
             ok = False
-    if dry_run:
-        return ok
-
-    # A mirror with no tag left holds nothing worth keeping. One that lost
-    # tags drops their objects now, along with the shallow boundaries that
-    # only they needed.
-    if not refs_under(directory, "refs/tags/"):
-        if not remove(ident):
-            return False
-        say(f"removed {ident}")
-    elif unused:
-        succeeds("gc", "--quiet", "--prune=now", repo=directory)
-    return ok
+        elif dry_run:
+            say(f"would remove {ident} tag {tag}")
+        elif succeeds(
+            "update-ref", "-d", f"refs/tags/{tag}", oid, repo=directory
+        ):
+            section = f"mirror.{tag}"
+            succeeds("config", "--remove-section", section, repo=directory)
+            say(f"removed {ident} tag {tag}")
+            removed += 1
+        else:
+            warn(f"{ident}: tag {tag} unused, but could not be removed")
+            ok = False
+    return ok, removed
 
 
 # -----

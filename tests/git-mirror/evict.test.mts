@@ -39,6 +39,10 @@ const age = (key: string, when = old) =>
 
 const tags = () => refs(mirrorDir(id)).map((line) => line.split(" ")[0]);
 
+// The commit a revision names in a repository.
+const commitOf = (rev: string, repo: string) =>
+    git(["rev-parse", `${rev}^{commit}`], repo);
+
 describe("git mirror evict, pinned", () => {
     it("removes a tag unused for 90 days that upstream still has", () => {
         upstream(id);
@@ -139,6 +143,31 @@ describe("git mirror evict, full", () => {
         expect(result.code).toBe(1);
         expect(result.err).toContain("unused, but kept");
         expect(existsSync(mirrorDir(id))).toBe(true);
+    });
+});
+
+describe("git mirror evict, kept commits", () => {
+    it("keeps a mirror with no tag while it keeps a commit", () => {
+        const work = upstream(id);
+        const a = commitOf("v1", work);
+        mirror(["fetch", "--pinned", "--commit", url, a]);
+        expect(mirror(["evict"])).toEqual({ code: 0, out: "", err: "" });
+        expect(tags()).toEqual([`refs/git-mirror/commits/${a}`]);
+    });
+
+    it("removes an unused full mirror whose kept commits a branch holds", () => {
+        const work = upstream(id);
+        mirror(["fetch", url]);
+        const head = commitOf("main", work);
+        mirror(["fetch", "--commit", url, head]);
+        age("mirror.used");
+        age(`mirror-commit.${head}.used`);
+        expect(mirror(["evict"])).toEqual({
+            code: 0,
+            out: "removed github.com/o/r",
+            err: "",
+        });
+        expect(existsSync(mirrorDir(id))).toBe(false);
     });
 });
 
