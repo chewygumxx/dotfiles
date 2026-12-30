@@ -1,0 +1,41 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://json.schemastore.org/pyproject.json
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/pyproject.toml
+#
+#
+
+#
+# https://docs.astral.sh/uv/concepts/projects/
+#
+# This repository's Python tools, as one package whose commands uv installs
+# into ~/.local/bin, each run from the package's own environment: see
+# home/.chezmoiscripts/run_onchange_after_python-tools-install.tmpl. The
+# source is under python/src/. Ruff and ty take their configuration from
+# .config/, never from here.
+#
+
+[project]
+name            = "dotfiles"
+version         = "0.1.0"
+description     = "The Python tools of chewygumxx's dotfiles"
+# The oldest Python a host runs them on: Termux's, as its uv uses it. mise
+# pins the one the other hosts use.
+requires-python = ">=3.12"
+license         = "GPL-3.0-only"
+license-files   = [ "LICENSE" ]
+dependencies    = []
+
+[project.scripts]
+git-mirror = "dotfiles.git_mirror:main"
+
+[build-system]
+requires      = [ "uv_build>=0.14,<0.15" ]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "python/src"

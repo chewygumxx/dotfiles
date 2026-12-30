@@ -12,15 +12,19 @@
 #
 # https://docs.astral.sh/ruff/configuration/
 #
-# Ruff's lint and format of the typed Python scripts, which the `python`
-# step of .config/hk.pkl names and passes this file to: Ruff finds no
+# Ruff's lint and format of the Python tools' package, python/, which the
+# `python` step of .config/hk.pkl passes this file to: Ruff finds no
 # configuration in .config/ by itself. ty checks their types, configured
 # beside this in ty.toml.
 #
 
-# The oldest Python a host runs them on: Ubuntu 24.04's, which CI runs.
+# The oldest Python a host runs them on: Termux's, as pyproject.toml's
+# requires-python says.
 target-version = "py312"
 line-length    = 79
+# The package's own imports, relative to the repository's root, where the
+# step runs.
+src            = [ "python/src" ]
 
 [lint]
 # Ruff's defaults, E and F, with W, and the sets that catch bugs and

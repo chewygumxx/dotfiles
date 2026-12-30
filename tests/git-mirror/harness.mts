@@ -16,10 +16,11 @@
 // it makes, run unmodified against real addresses such as
 // git@github.com:o/r.git. The user's own Git configuration is shut out.
 //
-// git-mirror is installed into the home as chezmoi installs it, as
-// ~/.local/bin/git-mirror, and run as Git runs it, `git mirror`, so its
-// own interpreter line chooses what runs it. GIT_MIRROR names another
-// implementation to install, relative to the repository's root.
+// git-mirror is installed as chezmoi's script installs it: once for the
+// whole run, by `uv tool install` of the repository's package into a
+// directory of the run's own, which builds it as a wheel and gives it an
+// environment of its own. Each test copies the command it makes into its
+// home's ~/.local/bin and runs it as Git runs it, `git mirror`.
 //
 // A test file calls `sandbox()` once, at its top: Bun loads this module
 // once for every file, so hooks registered on load would reach only the
@@ -39,15 +40,32 @@ import {
     writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
-// The implementation under test.
-const implementation = resolve(
-    import.meta.dir,
-    "..",
-    "..",
-    process.env.GIT_MIRROR ?? "home/dot_local/bin/executable_git-mirror",
+// The package installed for the run, removed when the run ends.
+const tools = mkdtempSync(join(tmpdir(), "git-mirror-tools."));
+process.on("exit", () => rmSync(tools, { recursive: true, force: true }));
+const install = Bun.spawnSync(
+    [
+        "uv",
+        "tool",
+        "install",
+        "--quiet",
+        "--force",
+        "--reinstall",
+        join(import.meta.dir, "..", ".."),
+    ],
+    {
+        env: {
+            ...process.env,
+            UV_TOOL_DIR: join(tools, "tools"),
+            UV_TOOL_BIN_DIR: join(tools, "bin"),
+        },
+    },
 );
+if (install.exitCode !== 0)
+    throw new Error(`uv tool install: ${install.stderr.toString()}`);
+const implementation = join(tools, "bin", "git-mirror");
 
 // Whether the implementation is the Bash reference, which a test of what
 // the port does beyond it skips.

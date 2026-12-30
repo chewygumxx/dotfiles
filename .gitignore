@@ -22,6 +22,11 @@ vendor/
 node_modules/
 *.tgz
 
+# The Python tools' environment, which `mise run setup` syncs, and what
+# Python writes beside their source
+/.venv/
+__pycache__/
+
 # Agent skills, all put back by `mise run skills`, which `bun install`
 # runs: the skills CLI links the packages' skills from skills-lock.json,
 # and scripts/link-skills links this repo's own from skills/<name>/.

@@ -12,15 +12,16 @@
 #
 # https://docs.astral.sh/ty/reference/configuration/
 #
-# ty's check of the typed Python scripts, which the `python-types` step of
-# .config/hk.pkl names and passes this file to. They use nothing beyond
-# the standard library, so no environment is read for packages.
+# ty's check of the Python tools' package, python/, which the
+# `python-types` step of .config/hk.pkl passes this file to.
 #
 
 [environment]
 # As Ruff's target-version, in ruff.toml beside this.
 python-version  = "3.12"
 python-platform = "linux"
+# The package's own imports, relative to the repository's root.
+root            = [ "./python/src" ]
 
 [terminal]
 error-on-warning = true

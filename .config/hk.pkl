@@ -140,10 +140,9 @@ local zshSyntax: Config.Step = new {
         """
 }
 
-// The typed Python scripts, named one by one, as chezmoi's names carry no
-// extension: Ruff's lint and format, and ty's check of their types, each
-// configured in .config/, where neither looks by itself.
-local typedPython = List("home/dot_local/bin/executable_git-mirror")
+// The Python tools' package: Ruff's lint and format, and ty's check of
+// its types, each configured in .config/, where neither looks by itself.
+local typedPython = List("python/**/*.py")
 
 local python: Config.Step = new {
     glob = typedPython
@@ -168,7 +167,7 @@ hooks = (cgxx.hooks) {
     ["check"] {
         steps = (cgxx.lint) {
             ["biome"] = repositoryBiome
-            ["cspell"] = (cgxx.cspell) { exclude = repositoryTools + List("bun.lock", "skills-lock.json") }
+            ["cspell"] = (cgxx.cspell) { exclude = repositoryTools + List("bun.lock", "skills-lock.json", "uv.lock") }
             ["editorconfig"] = (cgxx.editorconfig) { exclude = repositoryTools }
             ["emdash"] = (cgxx.emdash) { exclude = proseArchives }
             ["lua"] = lua

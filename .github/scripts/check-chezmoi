@@ -105,7 +105,6 @@ expect_managed "$desktop" \
     .local/bin/crx-unpack \
     .local/share/chromium/extensions \
     .config/systemd/user/ungoogled-chromium.service \
-    .local/bin/git-mirror \
     .config/systemd/user/git-mirror.service \
     .config/systemd/user/git-mirror.timer \
     .config/systemd/user/timers.target.wants/git-mirror.timer \

@@ -1,0 +1,61 @@
+{{- /*
+    The package's files, digested, so that chezmoi runs this again whenever
+    one of them changes, or the Python the tools run on does. A tree
+    without them, such as check-chezmoi's, digests nothing.
+*/ -}}
+{{- $tree := .chezmoi.workingTree -}}
+{{- $digest := "" -}}
+{{- $files := list (joinPath $tree "pyproject.toml") (joinPath $tree "uv.lock") -}}
+{{- range concat $files (glob (joinPath $tree "python/src/**/*.py")) -}}
+{{-   if stat . -}}
+{{-     $digest = printf "%s%s %s\n" $digest (include . | sha256sum) (trimPrefix $tree .) -}}
+{{-   end -}}
+{{- end -}}
+{{- $mise := joinPath $tree ".config/mise/config.toml" -}}
+{{- if stat $mise -}}
+{{-   $pins := regexFindAll "(?m)^UV_PYTHON\\w*\\s*=.*$" (include $mise) -1 -}}
+{{-   $digest = printf "%s%s\n" $digest (join "\n" $pins) -}}
+{{- end -}}
+#!/bin/sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/.chezmoiscripts/run_onchange_after_python-tools-install.tmpl
+#
+#
+
+#
+# Installs this repository's Python tools, the `dotfiles` package of its
+# pyproject.toml, as a uv tool: built as a wheel into an environment of its
+# own, under uv's tools directory, with each command linked into
+# ~/.local/bin. A command runs from that environment, so neither uv nor
+# mise is needed to run one, and nothing in it reads the source tree. Run
+# again whenever the package changes:
+#
+#   {{ $digest | sha256sum }}
+#
+# mise, where it is there, gives uv the repository's pins: its own version
+# of uv, and the Python the tools run on. Termux's uv runs Termux's own
+# Python, as uv builds none for Android. --force replaces a command left in
+# ~/.local/bin by an earlier install, such as git-mirror's, once chezmoi's.
+#
+
+set -eu
+
+tree={{ $tree | quote }}
+
+if command -v mise >/dev/null 2>&1; then
+    uv() { mise --cd "$tree" exec -- uv "$@"; }
+elif ! command -v uv >/dev/null 2>&1; then
+    printf 'python-tools-install: neither mise nor uv found; the Python tools are not installed\n' >&2
+    exit 1
+fi
+
+uv tool install --quiet --force --reinstall \
+{{- if eq .chezmoi.os "android" }}
+    --python-preference only-system --python python3 \
+{{- end }}
+    "$tree"
