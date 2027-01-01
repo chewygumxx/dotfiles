@@ -61,7 +61,9 @@ const installed = () => join(root, "home", ".local", "bin", "git-mirror");
 // The stand-in for ssh. It skips ssh's options, takes the host and the
 // remote command Git asks for, such as `git-upload-pack 'o/r.git'`, logs
 // them, and runs that command locally on upstream/<host>/<path>. `-G`, with
-// which Git may probe for OpenSSH, succeeds.
+// which Git may probe for OpenSSH, succeeds. With GM_SSH_HANG naming a
+// file, it writes its PID there and hangs, deaf to SIGTERM, as a stuck
+// connection would.
 const fakeSsh = `#!/usr/bin/env bash
 while [[ \${1-} == -* ]]; do
     case $1 in
@@ -74,6 +76,11 @@ host=\${1#*@}
 shift
 cmd=$*
 printf '%s %s\\n' "$host" "$cmd" >>"$GM_SSH_LOG"
+if [[ -n \${GM_SSH_HANG-} ]]; then
+    echo "$$" >>"$GM_SSH_HANG"
+    trap '' TERM
+    exec sleep 30
+fi
 prog=\${cmd%% *}
 path=\${cmd#* }
 path=\${path#\\'}

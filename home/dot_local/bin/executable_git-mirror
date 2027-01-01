@@ -105,9 +105,10 @@ ROOT = (
 # Days without use after which `evict` considers a mirror or a tag.
 MAX_AGE_DAYS = 90
 
-# Seconds a network operation may take, and seconds to wait for another
-# process's lock on a mirror before giving up on it.
-NET_TIMEOUT = 300
+# Seconds a network operation may take, GIT_MIRROR_TIMEOUT to change it,
+# and seconds to wait for another process's lock on a mirror before giving
+# up on it.
+NET_TIMEOUT = int(os.environ.get("GIT_MIRROR_TIMEOUT") or 300)
 LOCK_TIMEOUT = 300
 
 # Now, as a Unix time, for the use records and for eviction.
@@ -217,19 +218,36 @@ def run(
     return subprocess.CompletedProcess(args, status, out or "")
 
 
+def running(process: subprocess.Popen[str], *, group: bool) -> bool:
+    """Whether a command is still running, or with `group` anything in its
+    process group is, the command's exit aside: a descendant that ignores
+    SIGTERM can outlive it, holding an inherited lock."""
+    process.poll()
+    if not group:
+        return process.returncode is None
+    try:
+        os.killpg(process.pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
 def stop(process: subprocess.Popen[str], *, group: bool) -> None:
-    """End a command that is still running, and with `group` its process
-    group: politely, then, after five seconds, not."""
+    """End a command that is still running, and with `group` everything in
+    its process group: politely, then, after five seconds, not."""
     for sig in (signal.SIGTERM, signal.SIGKILL):
-        if process.poll() is not None:
+        if not running(process, group=group):
             return
         with contextlib.suppress(ProcessLookupError):
             if group:
                 os.killpg(process.pid, sig)
             else:
                 process.send_signal(sig)
-        with contextlib.suppress(subprocess.TimeoutExpired):
-            process.wait(timeout=5)
+        deadline = time.monotonic() + 5
+        while running(process, group=group) and time.monotonic() < deadline:
+            time.sleep(0.05)
 
 
 def git(

@@ -22,6 +22,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import {
+    bash,
     commit,
     config,
     git,
@@ -120,6 +121,31 @@ describe("git mirror fetch --pinned", () => {
         expect(codes).toEqual([0, 0]);
         expect(refs(mirrorDir(id)).length).toBe(2);
     });
+});
+
+describe("git mirror fetch, past its time limit", () => {
+    // The Bash reference's limit, timeout(1)'s, cannot be shortened.
+    it.skipIf(bash)(
+        "stops the whole process group, a part deaf to SIGTERM too",
+        () => {
+            upstream(id);
+            const pids = join(root, "pids");
+            const started = Date.now();
+            const result = mirror(["fetch", "--pinned", url, "v1"], {
+                GIT_MIRROR_TIMEOUT: "1",
+                GM_SSH_HANG: pids,
+            });
+            expect(result.code).toBe(1);
+            expect(result.err).toContain("gave up after 1 seconds");
+            expect(Date.now() - started).toBeLessThan(15_000);
+            for (const pid of readFileSync(pids, "utf8").trim().split("\n"))
+                expect(run(["kill", "-0", pid]).code).not.toBe(0);
+            // Nothing is left holding the mirror's lock.
+            expect(mirror(["fetch", "--pinned", url, "v1"]).code).toBe(0);
+        },
+        // One second's limit, then five seconds' grace before SIGKILL.
+        20_000,
+    );
 });
 
 describe("git mirror fetch", () => {
