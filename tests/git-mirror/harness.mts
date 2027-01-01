@@ -20,7 +20,8 @@
 // whole run, by `uv tool install` of the repository's package, on uv's
 // own build of the Python .python-version names and at the versions
 // uv.lock records, into a directory of the run's own, which builds it as
-// a wheel and gives it an environment of its own. Each test copies the
+// a wheel and gives it an environment of its own. GIT_MIRROR names a file
+// to install instead, such as the Bash reference. Each test copies the
 // command into its home's ~/.local/bin and runs it as Git runs it, `git
 // mirror`.
 //
@@ -42,7 +43,7 @@ import {
     writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 const repository = join(import.meta.dir, "..", "..");
 
@@ -99,7 +100,11 @@ const installPackage = () => {
     return join(tools, "bin", "git-mirror");
 };
 
-const implementation = installPackage();
+// The implementation under test: the package, or the file GIT_MIRROR names,
+// relative to the repository's root, such as the Bash reference.
+const implementation = process.env.GIT_MIRROR
+    ? resolve(repository, process.env.GIT_MIRROR)
+    : installPackage();
 
 // Whether the implementation is the Bash reference, which a test of what
 // the port does beyond it skips.
