@@ -211,13 +211,16 @@ rust                         = "latest"
 # Shell
 # ------
 
+# `python` is an alias, never a wrapper: a wrapper is on PATH, so every
+# program that runs `python` would go through uv, and uv, probing the
+# interpreter it is given, would wait on the lock it holds itself.
 [shell_alias]
-m  = "mise"
-x  = "mise run"
-xx = "mise run --global"
+m      = "mise"
+x      = "mise run"
+xx     = "mise run --global"
+python = "uv run python"
 
 [wrappers]
-python = { command = "uv", args = [ "run", "python" ] }
 claude = { command = "mise", args = [ "exec", "--", "claude" ] }
 
 # -----
