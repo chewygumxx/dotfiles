@@ -10,10 +10,7 @@
 #
 
 #
-# The map of the git-mirror tests: see tests/AGENTS.md. Each runs its file
-# twice, against the Python git-mirror and against the Bash one it was
-# ported from, kept as tests/git-mirror/reference/git-mirror until the two
-# part ways.
+# The map of the git-mirror tests: see tests/AGENTS.md.
 #
 
 ["test:git-mirror"]
