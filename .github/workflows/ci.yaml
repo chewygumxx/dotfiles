@@ -25,12 +25,18 @@ concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: false
 
+# Both reusable workflows come from one reviewed commit of the provider,
+# chewygumxx/.github, the release the comment names: a tag can move, a
+# commit cannot, and GitHub's workflow lockfile leaves a job's `uses` to
+# its caller. Dependabot proposes the two together, as one group; update
+# them as one. What the provider's own workflows call is pinned only as
+# far as the provider pins it: docs/report/2027-01-02_ci-provider-pin.md.
 jobs:
     standard:
         permissions:
             contents: write
             pull-requests: read
-        uses: chewygumxx/.github/.github/workflows/standard.yaml@v1
+        uses: chewygumxx/.github/.github/workflows/standard.yaml@9f4409148a6f95122823416936b614f9ddd6dd6d # v1.3.1
         with:
             header-sync: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
             # hk runs the shared linters with the dotfiles file selectors.
@@ -45,7 +51,7 @@ jobs:
         if: ${{ !cancelled() }}
         permissions:
             contents: read
-        uses: chewygumxx/.github/.github/workflows/lint.yaml@v1
+        uses: chewygumxx/.github/.github/workflows/lint.yaml@9f4409148a6f95122823416936b614f9ddd6dd6d # v1.3.1
         with:
             ref: ${{ needs.standard.outputs.sha }}
             # The registry test checks deletions over the full history.
