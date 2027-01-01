@@ -41,8 +41,9 @@
 # mise, where it is there, gives uv the repository's own version of it.
 # The tools run on uv's own build of the Python .python-version names;
 # Termux's uv runs Termux's own Python, as uv builds none for Android.
-# --force replaces a command left in ~/.local/bin by an earlier install,
-# such as git-mirror's, once chezmoi's.
+# The package's dependencies are held to the versions uv.lock records, as
+# the tests hold theirs. --force replaces a command left in ~/.local/bin by
+# an earlier install, such as git-mirror's, once chezmoi's.
 #
 
 set -eu
@@ -56,7 +57,14 @@ elif ! command -v uv >/dev/null 2>&1; then
     exit 1
 fi
 
-uv tool install --quiet --force --reinstall \
+# The package's runtime dependencies at the versions uv.lock records, which
+# uv tool install does not read by itself.
+constraints=$(mktemp)
+trap 'rm -f -- "$constraints"' EXIT
+(cd -- "$tree" && uv export --quiet --locked --no-dev --no-emit-project \
+    --no-hashes --output-file "$constraints")
+
+uv tool install --quiet --force --reinstall --constraints "$constraints" \
 {{- if eq .chezmoi.os "android" }}
     --no-managed-python --python python3 \
 {{- else }}

@@ -76,6 +76,37 @@ describe("run_onchange_after_python-tools-install", () => {
         expect(installed.exitCode).toBe(0);
         expect(existsSync(join(root, "tools", "dotfiles"))).toBe(true);
 
+        // Its environment holds uv.lock's runtime versions, and no others.
+        const exported = Bun.spawnSync(
+            [
+                "uv",
+                "export",
+                "--quiet",
+                "--locked",
+                "--no-dev",
+                "--no-emit-project",
+                "--no-hashes",
+            ],
+            { cwd: repository },
+        );
+        const frozen = Bun.spawnSync([
+            "uv",
+            "pip",
+            "freeze",
+            "--python",
+            join(root, "tools", "dotfiles", "bin", "python"),
+        ]);
+        const pins = (text: Buffer) =>
+            text
+                .toString()
+                .split("\n")
+                .filter((line) => /^[A-Za-z0-9._-]+==/.test(line))
+                .map((line) => line.toLowerCase())
+                .sort();
+        expect(
+            pins(frozen.stdout).filter((p) => !p.startsWith("dotfiles==")),
+        ).toEqual(pins(exported.stdout));
+
         const path = Bun.spawnSync(
             [join(bin, "git-mirror"), "path", "https://github.com/o/r"],
             { env: { PATH: "/usr/bin", HOME: join(root, "home") } },

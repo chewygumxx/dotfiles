@@ -18,10 +18,11 @@
 //
 // git-mirror is installed as chezmoi's script installs it: once for the
 // whole run, by `uv tool install` of the repository's package, on uv's
-// own build of the Python .python-version names, into a directory of the
-// run's own, which builds it as a wheel and gives it an
-// environment of its own. Each test copies the command it makes into its
-// home's ~/.local/bin and runs it as Git runs it, `git mirror`.
+// own build of the Python .python-version names and at the versions
+// uv.lock records, into a directory of the run's own, which builds it as
+// a wheel and gives it an environment of its own. Each test copies the
+// command into its home's ~/.local/bin and runs it as Git runs it, `git
+// mirror`.
 //
 // A test file calls `sandbox()` once, at its top: Bun loads this module
 // once for every file, so hooks registered on load would reach only the
@@ -43,38 +44,62 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// The package installed for the run, removed when the run ends.
-const tools = mkdtempSync(join(tmpdir(), "git-mirror-tools."));
-process.on("exit", () => rmSync(tools, { recursive: true, force: true }));
 const repository = join(import.meta.dir, "..", "..");
-const python =
-    readFileSync(join(repository, ".python-version"), "utf8").match(
-        /^[0-9][^\s#]*/m,
-    )?.[0] ?? "3";
-const install = Bun.spawnSync(
-    [
-        "uv",
-        "tool",
-        "install",
-        "--quiet",
-        "--force",
-        "--reinstall",
-        "--managed-python",
-        "--python",
-        python,
-        repository,
-    ],
-    {
-        env: {
-            ...process.env,
-            UV_TOOL_DIR: join(tools, "tools"),
-            UV_TOOL_BIN_DIR: join(tools, "bin"),
-        },
-    },
-);
-if (install.exitCode !== 0)
-    throw new Error(`uv tool install: ${install.stderr.toString()}`);
-const implementation = join(tools, "bin", "git-mirror");
+
+// Install the package for the run, as chezmoi's script installs it, at the
+// runtime versions uv.lock records, into a directory removed when the run
+// ends; returns its git-mirror.
+const installPackage = () => {
+    const tools = mkdtempSync(join(tmpdir(), "git-mirror-tools."));
+    process.on("exit", () => rmSync(tools, { recursive: true, force: true }));
+    const python =
+        readFileSync(join(repository, ".python-version"), "utf8").match(
+            /^[0-9][^\s#]*/m,
+        )?.[0] ?? "3";
+    const constraints = join(tools, "constraints.txt");
+    const steps = [
+        [
+            "uv",
+            "export",
+            "--quiet",
+            "--locked",
+            "--no-dev",
+            "--no-emit-project",
+            "--no-hashes",
+            "--output-file",
+            constraints,
+        ],
+        [
+            "uv",
+            "tool",
+            "install",
+            "--quiet",
+            "--force",
+            "--reinstall",
+            "--managed-python",
+            "--python",
+            python,
+            "--constraints",
+            constraints,
+            repository,
+        ],
+    ];
+    for (const argv of steps) {
+        const step = Bun.spawnSync(argv, {
+            cwd: repository,
+            env: {
+                ...process.env,
+                UV_TOOL_DIR: join(tools, "tools"),
+                UV_TOOL_BIN_DIR: join(tools, "bin"),
+            },
+        });
+        if (step.exitCode !== 0)
+            throw new Error(`${argv.slice(0, 2).join(" ")}: ${step.stderr}`);
+    }
+    return join(tools, "bin", "git-mirror");
+};
+
+const implementation = installPackage();
 
 // Whether the implementation is the Bash reference, which a test of what
 // the port does beyond it skips.
