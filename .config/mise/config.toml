@@ -19,9 +19,9 @@
 # `mise tasks` lists the tasks.
 #
 
-# cgxx-vendir vendors mise's source at the highest min_version of every
-# mise config it reads, the user's global one included, which CI lacks.
-# Keep this at least the global one's, so .config/vendir.yml agrees.
+# cgxx-vendir vendors mise's source at the highest min_version of this
+# repository's own mise configuration, which .config/vendor.lock.toml
+# records.
 min_version = "2026.11.11"
 
 [tools]
