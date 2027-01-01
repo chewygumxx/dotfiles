@@ -72,6 +72,3 @@ includes = [
     "tests/tasks.toml",
     "tests/*/tasks.toml",
 ]
-
-[wrappers]
-python = { command = "uv", args = [ "run", "python" ] }
