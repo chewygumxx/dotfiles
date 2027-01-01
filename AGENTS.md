@@ -48,7 +48,7 @@ not a script elsewhere, to change what a task does.
 | Commits                | `commit`, `commit:lint` | commitizen and commitlint                               | `.commitlintrc.mts`                        |
 | Spelling               | `words:add`             | CSpell                                                  | `.config/cspell.json`                      |
 | Agent skills           | `skills`                | the skills CLI, then `scripts/link-skills`              | `skills-lock.json`, `skills/`              |
-| Dependency source      | `vendir`                | vendir, into `vendor/`                                  | `package.json`'s `vendir`                  |
+| Dependency source      | `vendir`                | chezmoi, from archives, into `vendor/`                  | `package.json`'s `vendir`                  |
 | Worktrees              |                         | worktrunk, running `mise install` in each               | `.config/overlay/wt.toml`                  |
 
 Each tool reads a shared configuration from its `@chewygumxx` package,
@@ -58,9 +58,9 @@ repository's own goes in that file. Some files are written, never edited:
 - `.shellcheckrc`, `.editorconfig-checker.json` and `.config/wt.toml`,
   from the shared file and its overlay in `.config/overlay/`: edit the
   overlay, then run `mise run format`.
-- `.config/vendir.yml` and its lock, from the `vendir` lists of
-  `package.json` and the packages, by `mise run format` and
-  `mise run vendir`.
+- `.config/vendor.lock.toml`, the commits and archives of the sources
+  the `vendir` lists of `package.json` and the packages declare, by
+  `mise run vendir`, which downloads what it locks.
 - `skills-lock.json`, by `mise run skills`.
 - `uv.lock`, by `uv lock`, which `uv add` and `uv remove` run.
 - `home/dot_local/share/man/man1/*.1`, the Python tools' man pages, from
@@ -118,7 +118,8 @@ Code reads. Both directories are generated and ignored.
 
 `vendor/` holds the source of the tools this repository pins, at the
 pinned versions: hk, mise, usage, worktrunk, chezmoi and luafmt's
-emmylua-analyzer-rust. Read it rather than guessing at a tool's
+emmylua-analyzer-rust. Setup restores it from the lock, and from a cache
+every worktree shares. Read it rather than guessing at a tool's
 behaviour.
 
 ## Conventions

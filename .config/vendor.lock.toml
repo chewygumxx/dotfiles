@@ -1,0 +1,105 @@
+# Written by `cgxx-vendir update`, which `mise run vendir` runs; never
+# edit it by hand. One chezmoi `archive` entry per directory of vendor/:
+# the GitHub archive of the commit the source's ref resolved to, with its
+# SHA-256 and size. `git`, `ref` and `commit` are this tool's own, and
+# chezmoi ignores them. `cgxx-vendir restore`, which setup runs, reads it.
+
+["checkout"]
+type            = "archive"
+url             = "https://github.com/actions/checkout/archive/3d3c42e5aac5ba805825da76410c181273ba90b1.tar.gz"
+checksum.sha256 = "b59292069298c7be5ffd9c636431a229faff70ece00e0c24fd31baeb7b309fa3"
+checksum.size   = 476180
+stripComponents = 1
+git             = "https://github.com/actions/checkout"
+ref             = "v7"
+commit          = "3d3c42e5aac5ba805825da76410c181273ba90b1"
+
+["chewygumxx-github"]
+type            = "archive"
+url             = "https://github.com/chewygumxx/.github/archive/4c39927d889e7eb9ff45dcff0f86562c64b927c2.tar.gz"
+checksum.sha256 = "03aeeab84705b00312f682d847bb4ec75e19b05c742d54ed220ab8c8165dedcd"
+checksum.size   = 133588
+stripComponents = 1
+git             = "https://github.com/chewygumxx/.github"
+ref             = "v1"
+commit          = "4c39927d889e7eb9ff45dcff0f86562c64b927c2"
+
+["chezmoi"]
+type            = "archive"
+url             = "https://github.com/twpayne/chezmoi/archive/2f68f47e745f69f78c137f46d4abe29230b74aa1.tar.gz"
+checksum.sha256 = "5101e9e9500bcd8aac47927a4b5f7cfa50ab940ae6f95f02ff4aa328e821d81b"
+checksum.size   = 2611283
+stripComponents = 1
+git             = "https://github.com/twpayne/chezmoi"
+ref             = "v2.74.1"
+commit          = "2f68f47e745f69f78c137f46d4abe29230b74aa1"
+
+["emmylua-analyzer-rust"]
+type            = "archive"
+url             = "https://github.com/EmmyLuaLs/emmylua-analyzer-rust/archive/6f8b4246634aa24c140bd7abb78f0a3083d67e73.tar.gz"
+checksum.sha256 = "d66900765171f97c979d19f6f355386163951ea3f263043eeaa34dc010058886"
+checksum.size   = 2255942
+stripComponents = 1
+git             = "https://github.com/EmmyLuaLs/emmylua-analyzer-rust"
+ref             = "0.25.1"
+commit          = "6f8b4246634aa24c140bd7abb78f0a3083d67e73"
+
+["hk"]
+type            = "archive"
+url             = "https://github.com/jdx/hk/archive/7beec88a9bf6a2214910709f5dde9c6447ebc71f.tar.gz"
+checksum.sha256 = "370e603d81be6e7ab932141c0ec530f597c3885dcc50a6ef2d1cab839f9221b3"
+checksum.size   = 8362757
+stripComponents = 1
+git             = "https://github.com/jdx/hk"
+ref             = "v2.14.0"
+commit          = "7beec88a9bf6a2214910709f5dde9c6447ebc71f"
+
+["jactionlint"]
+type            = "archive"
+url             = "https://github.com/jdx/jactionlint/archive/78d575f30adb2ba976bff105df28d1c152f2b14e.tar.gz"
+checksum.sha256 = "96150220b86db3391e6681477f52884b65027905179914e02dcf37bd8f4c5065"
+checksum.size   = 4266492
+stripComponents = 1
+git             = "https://github.com/jdx/jactionlint"
+ref             = "v2.7.1"
+commit          = "78d575f30adb2ba976bff105df28d1c152f2b14e"
+
+["mise"]
+type            = "archive"
+url             = "https://github.com/jdx/mise/archive/9c5f997bf567e46d4398a9b9a45a74ebcc52350c.tar.gz"
+checksum.sha256 = "307f54904e5d8798105815eb701a2413e5ccff9d50ad7541a1a1f5182ae1e572"
+checksum.size   = 41290889
+stripComponents = 1
+git             = "https://github.com/jdx/mise"
+ref             = "v2026.11.11"
+commit          = "9c5f997bf567e46d4398a9b9a45a74ebcc52350c"
+
+["mise-action"]
+type            = "archive"
+url             = "https://github.com/jdx/mise-action/archive/c722c743dbd892aaee8cd40b27c07c71f159aa28.tar.gz"
+checksum.sha256 = "8846d76fc0ed07db52e24cf09afcbbb3f130ab6580888660edd4fb58aba3e24c"
+checksum.size   = 3680568
+stripComponents = 1
+git             = "https://github.com/jdx/mise-action"
+ref             = "v5"
+commit          = "c722c743dbd892aaee8cd40b27c07c71f159aa28"
+
+["usage"]
+type            = "archive"
+url             = "https://github.com/jdx/usage/archive/8264d80d23aa8045357837d0530b9217f5abd66f.tar.gz"
+checksum.sha256 = "d6976680a08d2b4c9682db0056c717485e57201597ed916fa7c88aecbcf85d5a"
+checksum.size   = 3322220
+stripComponents = 1
+git             = "https://github.com/jdx/usage"
+ref             = "v7.4.1"
+commit          = "8264d80d23aa8045357837d0530b9217f5abd66f"
+
+["worktrunk"]
+type            = "archive"
+url             = "https://github.com/max-sixty/worktrunk/archive/da19a7ac8fc58b33e49ae840e5bb24f4de0661cc.tar.gz"
+checksum.sha256 = "d6a8de3bee203789b53a8a082fdcb15e16d42aadfd5250a4a77f19525fc4b65a"
+checksum.size   = 4232949
+stripComponents = 1
+git             = "https://github.com/max-sixty/worktrunk"
+ref             = "v0.83.0"
+commit          = "da19a7ac8fc58b33e49ae840e5bb24f4de0661cc"

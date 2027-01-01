@@ -100,3 +100,14 @@ tags        = [
     "covers:home/dot_local/bin/executable_ssh-agent-status",
 ]
 run         = "bun test ./tests/ssh-agent-status.test.mts"
+
+["test:vendor"]
+description = "Test vendor/'s restore through the installed vendir-config, with chezmoi isolated from personal dotfiles"
+tags        = [
+    "test",
+    "covers:.config/vendor.lock.toml",
+    "covers:.config/mise/conf.d/70-cgxx-vendir.toml",
+    "covers:package.json",
+    "covers:bun.lock",
+]
+run         = "bun test ./tests/vendor.test.mts"

@@ -72,6 +72,7 @@ How the repository is checked, built and worked on.
 
 - [Shared config alignment](./../report/2026-12-10_shared-config-alignment.md)
 - [CI provider pin](./../report/2027-01-02_ci-provider-pin.md)
+- [Vendor archives](./../report/2027-01-02_vendor-archives.md)
 
 ## Git Mirror Cache
 
