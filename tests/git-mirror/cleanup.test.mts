@@ -157,10 +157,9 @@ describe("git mirror cleanup, partial", () => {
             existsSync(join(root, "cache", "git", "mirror", "github.com")),
         ).toBe(false);
         // The scratch repositories it asked upstream with are gone too.
-        expect(readdirSync(join(root, "cache", "git", "mirror"))).toEqual([
-            ".locks",
-            "CACHEDIR.TAG",
-        ]);
+        expect(
+            readdirSync(join(root, "cache", "git", "mirror")).sort(),
+        ).toEqual([".locks", "CACHEDIR.TAG"]);
     });
 
     it("falls back on the mirror's own request for a ref with no record", () => {
