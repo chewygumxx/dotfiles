@@ -9,22 +9,24 @@
 #
 
 #
-# Refreshes every full mirror in ~/.cache/git/mirror, and each pinned tag
-# that upstream has moved, then evicts what has gone unused for 90 days and
-# that upstream confirms it still has (the git mirror cache design). Run
-# daily by its timer. Every fetch is over SSH and never prompts, so a key
-# not in the agent fails that mirror and the rest go on; a failed refresh
-# still lets eviction run, which keeps what it cannot confirm.
+# Brings every mirror in ~/.cache/git/mirror up to date (git mirror fetch
+# --all), then cleans up what has gone unasked for 90 days and that
+# upstream confirms it still has (git mirror cleanup): see git-mirror(1).
+# Run daily by its timer. Every fetch is over SSH and never prompts, so a
+# key not in the agent fails that mirror and the rest go on; a failed
+# refresh still lets cleanup run, which keeps what it cannot confirm.
+# git-mirror runs from its own environment, which uv made, so this PATH
+# need hold nothing more than Git.
 #
 
 [Unit]
-Description=Refresh and evict the git mirror cache (git-mirror)
+Description=Refresh and clean up the git mirror cache (git-mirror)
 
 [Service]
 Type=oneshot
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
 Environment=GIT_TERMINAL_PROMPT=0
-ExecStart=-%h/.local/bin/git-mirror refresh
-ExecStart=%h/.local/bin/git-mirror evict
+ExecStart=-%h/.local/bin/git-mirror fetch --all
+ExecStart=%h/.local/bin/git-mirror cleanup
 Nice=10
 IOSchedulingClass=idle

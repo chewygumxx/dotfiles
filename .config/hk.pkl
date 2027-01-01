@@ -45,10 +45,7 @@ local payload = List("home", "root")
 // docs/'s dated records keep their form; its living pages are checked.
 local records = List("docs/deferred", "docs/note", "docs/plan", "docs/report", "docs/spec")
 local proseArchives = records + payload
-// The Bash git-mirror, kept unchanged as the Python one's reference, as it
-// was linted: as a deployed file.
-local frozen = List("tests/git-mirror/reference")
-local repositoryTools = payload + records + List("skills") + frozen
+local repositoryTools = payload + records + List("skills")
 
 local repositoryBiome = (cgxx.biome) {
     glob = List(
@@ -155,9 +152,20 @@ local python: Config.Step = new {
     fix = "ruff check --config .config/ruff.toml --fix {{files}} && ruff format --config .config/ruff.toml {{files}}"
 }
 
+// ty checks the package against its dependencies, so it runs in the
+// package's environment, which `uv run` syncs to uv.lock first.
 local pythonTypes: Config.Step = new {
     glob = typedPython
-    check = "ty check --config-file .config/ty.toml {{files}}"
+    check = "uv run --locked --quiet ty check --config-file .config/ty.toml {{files}}"
+}
+
+// The man pages, which Git shows for `git <tool> --help`, generated from
+// the tools' own help: see src/dotfiles/manpage.py.
+local pythonMan: Config.Step = new {
+    glob = typedPython + List("home/dot_local/share/man/man1/*.1")
+    check = "uv run --locked --quiet python -m dotfiles.manpage --check"
+    fix = "uv run --locked --quiet python -m dotfiles.manpage"
+    exclusive = true
 }
 
 // The check and fix hooks scope the shared steps to the repository's
@@ -178,6 +186,7 @@ hooks = (cgxx.hooks) {
             ["nvim-types"] = nvimTypes
             ["prettier"] = dotfilesPrettier
             ["python"] = python
+            ["python-man"] = pythonMan
             ["python-types"] = pythonTypes
             ["remark"] = (cgxx.remark) { exclude = proseArchives }
             ["shellcheck"] = (cgxx.shellcheck) { exclude = repositoryTools }
@@ -196,6 +205,7 @@ hooks = (cgxx.hooks) {
             ["nvim-queries"] = nvimQueries
             ["prettier"] = dotfilesPrettier
             ["python"] = python
+            ["python-man"] = pythonMan
             ["shfmt"] = (cgxx.shfmt) { exclude = repositoryTools }
             ["zsh"] = zsh
         }

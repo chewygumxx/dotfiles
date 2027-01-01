@@ -20,8 +20,7 @@
 // whole run, by `uv tool install` of the repository's package, on uv's
 // own build of the Python .python-version names and at the versions
 // uv.lock records, into a directory of the run's own, which builds it as
-// a wheel and gives it an environment of its own. GIT_MIRROR names a file
-// to install instead, such as the Bash reference. Each test copies the
+// a wheel and gives it an environment of its own. Each test copies the
 // command into its home's ~/.local/bin and runs it as Git runs it, `git
 // mirror`.
 //
@@ -43,7 +42,7 @@ import {
     writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
 const repository = join(import.meta.dir, "..", "..");
 
@@ -100,15 +99,7 @@ const installPackage = () => {
     return join(tools, "bin", "git-mirror");
 };
 
-// The implementation under test: the package, or the file GIT_MIRROR names,
-// relative to the repository's root, such as the Bash reference.
-const implementation = process.env.GIT_MIRROR
-    ? resolve(repository, process.env.GIT_MIRROR)
-    : installPackage();
-
-// Whether the implementation is the Bash reference, which a test of what
-// the port does beyond it skips.
-export const bash = implementation.endsWith("reference/git-mirror");
+const implementation = installPackage();
 
 export let root = "";
 
@@ -118,9 +109,12 @@ const installed = () => join(root, "home", ".local", "bin", "git-mirror");
 // The stand-in for ssh. It skips ssh's options, takes the host and the
 // remote command Git asks for, such as `git-upload-pack 'o/r.git'`, logs
 // them, and runs that command locally on upstream/<host>/<path>. `-G`, with
-// which Git may probe for OpenSSH, succeeds. With GM_SSH_HANG naming a
-// file, it writes its PID there and hangs, deaf to SIGTERM, as a stuck
-// connection would.
+// which Git may probe for OpenSSH, succeeds. Two cues change the server it
+// plays: GM_SSH_DELAY, seconds to wait once the connection is logged, and
+// GM_SSH_V0, which keeps protocol v2 from it, so that, as an old server
+// would, it refuses to send a commit by an ID it does not advertise. With
+// GM_SSH_HANG naming a file, it writes its PID there and hangs, deaf to
+// SIGTERM, as a stuck connection would.
 const fakeSsh = `#!/usr/bin/env bash
 while [[ \${1-} == -* ]]; do
     case $1 in
@@ -138,6 +132,8 @@ if [[ -n \${GM_SSH_HANG-} ]]; then
     trap '' TERM
     exec sleep 30
 fi
+[[ -z \${GM_SSH_DELAY-} ]] || sleep "$GM_SSH_DELAY"
+[[ -z \${GM_SSH_V0-} ]] || unset GIT_PROTOCOL
 prog=\${cmd%% *}
 path=\${cmd#* }
 path=\${path#\\'}
@@ -202,14 +198,47 @@ export const run = (
 export const mirror = (args: string[], extra: Record<string, string> = {}) =>
     run(["git", "mirror", ...args], extra);
 
-// Start git-mirror without waiting for it, for the tests of concurrency.
-export const mirrorAsync = (args: string[]) =>
-    Bun.spawn(["git", "mirror", ...args], {
+// Run a git-mirror command with --json, returning its status, its parsed
+// document and its standard error.
+export const report = (
+    args: string[],
+    extra: Record<string, string> = {},
+): { code: number; json: any; err: string } => {
+    const [command = "", ...rest] = args;
+    const result = mirror([command, "--json", ...rest], extra);
+    return {
+        code: result.code,
+        json: result.out ? JSON.parse(result.out) : undefined,
+        err: result.err,
+    };
+};
+
+// Start a command in the test's root without waiting for it.
+export const start = (argv: string[], extra: Record<string, string> = {}) =>
+    Bun.spawn(argv, {
         cwd: root,
-        env: env(),
+        env: env(extra),
         stdout: "pipe",
         stderr: "pipe",
     });
+
+// Start git-mirror without waiting for it, for the tests of concurrency;
+// with `direct`, as itself rather than under `git`, so that a signal sent
+// to the process reaches git-mirror.
+export const mirrorAsync = (
+    args: string[],
+    extra: Record<string, string> = {},
+    direct = false,
+) => start(direct ? [installed(), ...args] : ["git", "mirror", ...args], extra);
+
+// Wait until a condition holds, failing the test after `limit` ms.
+export const until = async (condition: () => boolean, limit = 10_000) => {
+    const deadline = Date.now() + limit;
+    while (!condition()) {
+        if (Date.now() > deadline) throw new Error("timed out waiting");
+        await Bun.sleep(20);
+    }
+};
 
 // Run git, and fail the test on an error.
 export const git = (args: string[], cwd = root) => {
@@ -237,13 +266,15 @@ export const upstreamDir = (id: string) => join(root, "upstream", `${id}.git`);
 // A fixture upstream at upstream/<id>.git: `main` with two commits, a
 // `feature` branch, an annotated tag v1 on the first commit and a
 // lightweight tag v2 on the second, and a GitHub-style refs/pull/1/head,
-// which no mirror should ever fetch. Returns the work tree, from which a
-// test can push more.
+// which no mirror should ever fetch. As GitHub does, it filters what it
+// sends when asked to. Returns the work tree, from which a test can push
+// more.
 export const upstream = (id: string) => {
     const bare = upstreamDir(id);
     const work = join(root, "work", id);
     mkdirSync(work, { recursive: true });
     git(["init", "--quiet", "--bare", "--initial-branch=main", bare]);
+    git(["config", "uploadpack.allowFilter", "true"], bare);
     git(["init", "--quiet", "--initial-branch=main", work]);
     commit(work, "one");
     git(["tag", "-a", "-m", "v1", "v1"], work);

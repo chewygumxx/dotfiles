@@ -10,10 +10,7 @@
 #
 
 #
-# The map of the git-mirror tests: see tests/AGENTS.md. Each runs its file
-# twice, against the Python git-mirror and against the Bash one it was
-# ported from, kept as tests/git-mirror/reference/git-mirror until the two
-# part ways.
+# The map of the git-mirror tests: see tests/AGENTS.md.
 #
 
 ["test:git-mirror"]
@@ -24,90 +21,87 @@ depends     = [ "test:git-mirror:*" ]
 description = "Test that every address of a repository gives one mirror, and others none"
 tags        = [
     "test",
-    "covers:src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror",
+    "covers:src/dotfiles/process.py",
+    "covers:src/dotfiles/output.py",
     "covers:pyproject.toml",
-    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = [
-    "bun test ./tests/git-mirror/identity.test.mts",
-    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/identity.test.mts",
-]
+run         = "bun test ./tests/git-mirror/identity.test.mts"
 
 ["test:git-mirror:fetch"]
-description = "Test fetching pinned tags at depth 1, and full mirrors pruned"
+description = "Test fetching refs into partial mirrors, and full mirrors pruned, in every format"
 tags        = [
     "test",
-    "covers:src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror",
+    "covers:src/dotfiles/process.py",
+    "covers:src/dotfiles/output.py",
     "covers:pyproject.toml",
-    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = [
-    "bun test ./tests/git-mirror/fetch.test.mts",
-    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/fetch.test.mts",
+run         = "bun test ./tests/git-mirror/fetch.test.mts"
+
+["test:git-mirror:commit"]
+description = "Test keeping commits asked for by ID, fetched only if missing and never replaced"
+tags        = [
+    "test",
+    "covers:src/dotfiles/git_mirror",
+    "covers:src/dotfiles/process.py",
+    "covers:src/dotfiles/output.py",
+    "covers:pyproject.toml",
 ]
+run         = "bun test ./tests/git-mirror/commit.test.mts"
 
 ["test:git-mirror:clone"]
 description = "Test clones that borrow a mirror's objects and depend on nothing"
 tags        = [
     "test",
-    "covers:src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror",
+    "covers:src/dotfiles/process.py",
+    "covers:src/dotfiles/output.py",
     "covers:pyproject.toml",
-    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = [
-    "bun test ./tests/git-mirror/clone.test.mts",
-    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/clone.test.mts",
-]
-
-["test:git-mirror:absorb"]
-description = "Test seeding a mirror from a local clone, without the network or its local refs"
-tags        = [
-    "test",
-    "covers:src/dotfiles/git_mirror.py",
-    "covers:pyproject.toml",
-    "covers:tests/git-mirror/reference/git-mirror",
-]
-run         = [
-    "bun test ./tests/git-mirror/absorb.test.mts",
-    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/absorb.test.mts",
-]
+run         = "bun test ./tests/git-mirror/clone.test.mts"
 
 ["test:git-mirror:refresh"]
-description = "Test refreshing full mirrors, and the pinned tags upstream moved"
+description = "Test fetch --all: full mirrors refreshed, and the refs upstream moved"
 tags        = [
     "test",
-    "covers:src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror",
+    "covers:src/dotfiles/process.py",
+    "covers:src/dotfiles/output.py",
     "covers:pyproject.toml",
-    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = [
-    "bun test ./tests/git-mirror/refresh.test.mts",
-    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/refresh.test.mts",
-]
+run         = "bun test ./tests/git-mirror/refresh.test.mts"
 
-["test:git-mirror:evict"]
-description = "Test evicting what is unused for 90 days, once upstream confirms it"
+["test:git-mirror:cleanup"]
+description = "Test removing what is unasked for 90 days, once upstream confirms it"
 tags        = [
     "test",
-    "covers:src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror",
+    "covers:src/dotfiles/process.py",
+    "covers:src/dotfiles/output.py",
     "covers:pyproject.toml",
-    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = [
-    "bun test ./tests/git-mirror/evict.test.mts",
-    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/evict.test.mts",
+run         = "bun test ./tests/git-mirror/cleanup.test.mts"
+
+["test:git-mirror:info"]
+description = "Test listing the mirrors, and showing one and its refs"
+tags        = [
+    "test",
+    "covers:src/dotfiles/git_mirror",
+    "covers:src/dotfiles/process.py",
+    "covers:src/dotfiles/output.py",
+    "covers:pyproject.toml",
 ]
+run         = "bun test ./tests/git-mirror/info.test.mts"
 
 ["test:git-mirror:service"]
 description = "Test git-mirror.service's commands, with only the PATH the unit gives them"
 tags        = [
     "test",
     "covers:home/dot_config/systemd/user/git-mirror.service",
-    "covers:src/dotfiles/git_mirror.py",
+    "covers:src/dotfiles/git_mirror",
+    "covers:src/dotfiles/process.py",
+    "covers:src/dotfiles/output.py",
     "covers:pyproject.toml",
-    "covers:tests/git-mirror/reference/git-mirror",
 ]
-run         = [
-    "bun test ./tests/git-mirror/service.test.mts",
-    "GIT_MIRROR=tests/git-mirror/reference/git-mirror bun test ./tests/git-mirror/service.test.mts",
-]
+run         = "bun test ./tests/git-mirror/service.test.mts"

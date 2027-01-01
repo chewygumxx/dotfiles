@@ -29,10 +29,12 @@ description     = "The Python tools of chewygumxx's dotfiles"
 requires-python = ">=3.12"
 license         = "GPL-3.0-only"
 license-files   = [ "LICENSE" ]
-dependencies    = []
+dependencies    = [
+    "click>=8.5,<9",
+]
 
 [project.scripts]
-git-mirror = "dotfiles.git_mirror:main"
+git-mirror = "dotfiles.git_mirror.cli:main"
 
 [build-system]
 requires      = [ "uv_build>=0.14,<0.15" ]

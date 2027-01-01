@@ -318,9 +318,52 @@ verification results.
 - **Sources**: [#20][issue-20]; [design][mirror].
 
 [issue-20]: https://github.com/chewygumxx/dotfiles/issues/20
+
+### Locked Commits Kept, and a CLI Redrawn
+
+- **Context**: Two worktrees' locks named different commits behind one
+  floating tag, `chewygumxx/.github@v1`, and a `pinned` mirror held only
+  the tag's latest commit, so a restore at the older lock went to
+  upstream each time ([#20][issue-20]). The interface the port kept,
+  `--pinned`, `--commit` with hints, `path`, `refresh` and `evict`, and a
+  bare path on standard output, was judged unconventional once the port
+  no longer had to match the Bash script.
+- **Weight**: A kept commit stays until 90 days unasked for and confirmed
+  upstream, a connection each. The new interface breaks every caller of
+  the old: `cgxx-vendir` gets no mirror until it asks by commit with
+  `--json`. Generating the man page commits a derived file.
+- **Choice**: `fetch <url> [<refspec>...] [--depth <n>]`, full with no
+  refspec and partial with them, a mirror only ever becoming full; tags,
+  branches, bare names and full commit IDs as refspecs, without hints;
+  commits kept under `refs/git-mirror/commits/<id>`; `fetch --all`,
+  `clone`, `list`, `info` and `cleanup [--[no-]dry-run] [--[no-]force]`,
+  `--force` skipping both age and upstream; `--json`, with `--porcelain`
+  and `-z` documented as ill-advised; staleness counted from the last
+  fetch or clone; `absorb` dropped; click, generating git-mirror(1).
+  The interface, the formats, `--force`, Termux and the dropping of
+  `absorb` set in instructions to an agent on 2026-12-30 and 2026-12-31;
+  the probe, click over typer and the rest chosen in answer to its
+  questions.
+- **Reason**: Never substitute a newer tip; keep what upstream
+  availability leaves uncertain; one mirror per repository; typed data
+  over shell-style text streams; `absorb` would let a local clone's view
+  of its remote reach a reader that trusts a mirror's refs. Git shows
+  `git <tool> --help` as a man page, never running the tool. typer now
+  needs pydantic, with no Android build of its core.
+- **Status**: Implemented: `64f3c908` and `8002daa3`, replacing #22.
+  `cgxx-vendir` does not yet ask for commits
+  ([shared-config#148][vendir-148]).
+- **Confidence**: High.
+- **Alternatives**: The port's interface, with `--commit` and hints
+  (#22); confirming a commit only when a ref upstream points at it,
+  which keeps commits behind moved tags forever; typer; argparse.
+- **Sources**: [#20][issue-20]; [CLI design][mirror-cli]; [design][mirror].
+
 [alignment]: ./../report/2026-12-10_shared-config-alignment.md
 [nvim]: ./../spec/2026-12-10_nvim-config-reintegration-design.md
 [mirror]: ./../spec/2026-12-26_git-mirror-cache-design.md
 [mirror-plan]: ./../plan/2026-12-26_git-mirror-cache.md
+[mirror-cli]: ./../spec/2026-12-31_git-mirror-cli-design.md
+[vendir-148]: https://github.com/chewygumxx/shared-config/issues/148
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

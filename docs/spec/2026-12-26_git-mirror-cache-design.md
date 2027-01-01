@@ -30,8 +30,10 @@ from Bash to Python, with no change of interface or behaviour, on
 2026-12-30 ([#20](https://github.com/chewygumxx/dotfiles/issues/20)),
 then made, on 2026-12-31, the `git-mirror` command of the repository's
 `dotfiles` package, which uv installs as a tool, its source in
-`src/dotfiles/git_mirror.py`. Where this document and the
-script's annotations differ, the script wins.
+`src/dotfiles/git_mirror/`. Its interface, below, is replaced by the
+[CLI and commit retention design](./2026-12-31_git-mirror-cli-design.md),
+which keeps the commits that locks name. Where this document and the
+source's annotations differ, the source wins.
 
 ## Intent
 

@@ -29,7 +29,10 @@ kpeoplevcard/
 locale/
 lua/
 luarocks/
-man/
+man/*
+!man/man1
+man/man1/*
+!man/man1/git-mirror.1    # generated from git-mirror's help: see src/dotfiles/manpage.py
 mime/
 nvim/
 pki/
