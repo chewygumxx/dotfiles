@@ -13,9 +13,10 @@
 // old time into the mirror's config.
 
 import { describe, expect, it } from "bun:test";
-import { existsSync, renameSync } from "node:fs";
+import { existsSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+    bash,
     commit,
     git,
     mirror,
@@ -106,6 +107,24 @@ describe("git mirror evict, pinned", () => {
         expect(mirror(["evict"]).out).toBe("");
         age("mirror.used");
         expect(mirror(["evict"]).out).toContain("removed github.com/o/r");
+    });
+});
+
+describe("git mirror evict, when Git cannot list a mirror's refs", () => {
+    // Inherited from the Bash reference, which removed the mirror.
+    it.skipIf(bash)("keeps the mirror, reporting it", () => {
+        upstream(id);
+        mirror(["fetch", "--pinned", url, "v1"]);
+        const dir = mirrorDir(id);
+        git(["pack-refs", "--all"], dir);
+        writeFileSync(join(dir, "packed-refs"), "garbage line\n");
+        age("mirror.v1.used");
+        renameSync(upstreamDir(id), `${upstreamDir(id)}.gone`);
+        const result = mirror(["evict"]);
+        expect(result.code).toBe(1);
+        expect(result.err).toContain("unexpected line in");
+        expect(result.err).toContain("kept: Git could not list its tags");
+        expect(existsSync(dir)).toBe(true);
     });
 });
 

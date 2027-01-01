@@ -555,16 +555,22 @@ def has_tag(directory: Path, tag: str) -> bool:
     )
 
 
-def refs_under(directory: Path, prefix: str) -> dict[str, str]:
+def refs_under(directory: Path, prefix: str) -> dict[str, str] | None:
     """The refs a mirror holds under `prefix`, such as `refs/tags/`, by
-    their names after it, each with the object it holds."""
-    listing = output(
+    their names after it, each with the object it holds; or None, with
+    Git's own error on standard error, if Git cannot list them, as when
+    packed-refs is damaged. A failure is never an empty listing: only one
+    that succeeded may let a mirror go for holding nothing."""
+    listing = git(
         "for-each-ref",
         "--format=%(objectname) %(refname)",
         prefix,
         repo=directory,
+        capture=True,
     )
-    return listed(listing or "", prefix, separator=" ")
+    if listing.returncode != 0:
+        return None
+    return listed(listing.stdout, prefix, separator=" ")
 
 
 def listed(listing: str, prefix: str, separator: str = "\t") -> dict[str, str]:
@@ -635,6 +641,9 @@ def refresh_pinned(ident: str) -> bool:
     deleted is left as it is, where eviction will keep it."""
     directory = mirror_of(ident)
     held_tags = refs_under(directory, "refs/tags/")
+    if held_tags is None:
+        warn(f"{ident}: could not refresh: Git could not list its tags")
+        return False
     if not held_tags:
         return True
     # --refs: the tag object of an annotated tag, which is what the mirror's
@@ -993,9 +1002,13 @@ def evict_pinned(ident: str, dry_run: bool) -> bool:
     ok = True
 
     # The tags unused for too long, with the objects the mirror holds.
+    tags = refs_under(directory, "refs/tags/")
+    if tags is None:
+        warn(f"{ident}: kept: Git could not list its tags")
+        return False
     unused = {
         tag: oid
-        for tag, oid in refs_under(directory, "refs/tags/").items()
+        for tag, oid in tags.items()
         if stale(directory, f"mirror.{tag}.used")
     }
 
@@ -1043,7 +1056,11 @@ def evict_pinned(ident: str, dry_run: bool) -> bool:
     # A mirror with no tag left holds nothing worth keeping. One that lost
     # tags drops their objects now, along with the shallow boundaries that
     # only they needed.
-    if not refs_under(directory, "refs/tags/"):
+    remaining = refs_under(directory, "refs/tags/")
+    if remaining is None:
+        warn(f"{ident}: kept: Git could not list its tags")
+        return False
+    if not remaining:
         if not remove(ident):
             return False
         say(f"removed {ident}")

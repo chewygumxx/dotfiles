@@ -49,6 +49,10 @@ const implementation = resolve(
     process.env.GIT_MIRROR ?? "home/dot_local/bin/executable_git-mirror",
 );
 
+// Whether the implementation is the Bash reference, which a test of what
+// the port does beyond it skips.
+export const bash = implementation.endsWith("reference/git-mirror");
+
 export let root = "";
 
 // Where the implementation is installed in the sandbox's home.
