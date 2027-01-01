@@ -11,7 +11,7 @@
 """Fetching into mirrors, refreshing them, and cloning from them."""
 
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
@@ -26,7 +26,7 @@ from dotfiles.git_mirror.store import (
     ensure_root,
     mirrors,
 )
-from dotfiles.process import git, succeeds
+from dotfiles.process import git, output, succeeds
 
 type Status = Literal["held", "fetched", "missing"]
 
@@ -169,15 +169,21 @@ def fetch(
 
 
 def fetch_full(mirror: Mirror, *, cloned: bool = False) -> Report:
-    """Make the mirror full and bring it up to date, under its lock."""
+    """Make the mirror full and bring it up to date, under its lock. A
+    partial mirror is promoted, and marked full only once the fetch has
+    made its history whole."""
     if not mirror.exists():
         mirror.create("full", None)
-    elif mirror.profile() == "partial":
-        mirror.make_full()
-    elif mirror.profile() is None:
-        message = f"{mirror.ident}: not a mirror git-mirror made"
-        raise Failure(message)
-    refresh_full(mirror)
+    match mirror.profile():
+        case "partial":
+            mirror.promote()
+            refresh_full(mirror)
+            mirror.promoted()
+        case "full":
+            refresh_full(mirror)
+        case _:
+            message = f"{mirror.ident}: not a mirror git-mirror made"
+            raise Failure(message)
     mirror.mark(cloned=cloned)
     return Report(mirror)
 
@@ -201,6 +207,13 @@ def refresh_full(mirror: Mirror) -> None:
         raise Failure(message)
 
 
+def commit_of(mirror: Mirror, ref: Ref) -> str | None:
+    """The commit a ref the mirror holds comes down to: a tag's peeled."""
+    if ref.kind == "commit":
+        return ref.name
+    return output("rev-parse", f"{ref.local}^{{commit}}", repo=mirror.path)
+
+
 def fetch_refs(
     mirror: Mirror,
     requests: list[str],
@@ -209,7 +222,10 @@ def fetch_refs(
 ) -> Report:
     """Make the mirror hold each ref asked for, under its lock."""
     if not mirror.exists():
-        mirror.create("partial", depth)
+        # SHA-256 only when the request making it names a SHA-256 commit.
+        forms = {want.format for want in wanted if isinstance(want, Ref)}
+        form = "sha256" if "sha256" in forms else "sha1"
+        mirror.create("partial", depth, form)
     profile = mirror.profile()
     if profile is None:
         message = f"{mirror.ident}: not a mirror git-mirror made"
@@ -224,6 +240,8 @@ def fetch_refs(
             f" --depth {depth}"
         )
         raise Failure(message)
+    # What the request needs of each ref's history.
+    needed = depth if depth is not None else held_depth
 
     names = [want for want in wanted if isinstance(want, str)]
     resolved, unasked = resolve(mirror, names) if names else ({}, None)
@@ -231,45 +249,41 @@ def fetch_refs(
         want if isinstance(want, Ref) else resolved.get(want)
         for want in wanted
     ]
+    form = mirror.object_format()
+    foreign = {ref for ref in refs if ref and ref.format not in (None, form)}
     report = Report(mirror)
     errors: list[str] = []
 
-    # A ref held already makes no connection: a tag or a branch moves only
-    # on a refresh. A full mirror refreshes for a tag or branch it lacks; a
-    # commit, and anything a partial mirror lacks, is fetched by itself, at
-    # the mirror's depth.
-    lacked = sorted({ref for ref in refs if ref and not mirror.holds(ref)})
+    def ready(ref: Ref) -> bool:
+        """Whether the mirror holds `ref`, with the history it needs."""
+        if not mirror.holds(ref):
+            return False
+        commit = commit_of(mirror, ref)
+        return commit is not None and mirror.deep_enough(commit, needed)
+
+    # A ref held already, with the history the request needs, makes no
+    # connection: a tag or a branch moves only on a refresh. A full mirror
+    # refreshes for a tag or branch it lacks; a commit, and anything a
+    # partial mirror lacks, or holds too shallow, is fetched by itself, at
+    # the mirror's depth, a commit into INCOMING until verified.
+    lacked = sorted({ref for ref in refs if ref and ref not in foreign})
+    lacked = [ref for ref in lacked if not ready(ref)]
     missing = lacked
     if profile == "full" and any(ref.kind != "commit" for ref in missing):
         refresh_full(mirror)
-        missing = [ref for ref in missing if not mirror.holds(ref)]
+        missing = [ref for ref in missing if not ready(ref)]
     to_fetch = [
         ref for ref in missing if profile == "partial" or ref.kind == "commit"
     ]
-    if to_fetch:
-        errors += fetch_each(mirror, to_fetch, held_depth)
-
-    for request, ref in zip(requests, refs, strict=True):
-        if ref is None:
-            reason = unasked or "upstream has no such tag or branch"
+    try:
+        if to_fetch:
+            errors += fetch_each(mirror, to_fetch, held_depth)
+        for request, ref in zip(requests, refs, strict=True):
             report.outcomes.append(
-                Outcome(request, None, "missing", None, reason)
+                outcome(mirror, request, ref, ref in lacked, unasked, ready)
             )
-            continue
-        oid = mirror.holds(ref)
-        if oid is None:
-            reason = f"could not fetch {ref.kind} {ref.name} from upstream"
-            report.outcomes.append(
-                Outcome(request, ref, "missing", None, reason)
-            )
-        elif ref.kind == "commit" and not mirror.keep(oid):
-            reason = f"could not keep commit {oid}"
-            report.outcomes.append(
-                Outcome(request, ref, "missing", None, reason)
-            )
-        else:
-            status: Status = "fetched" if ref in lacked else "held"
-            report.outcomes.append(Outcome(request, ref, status, oid))
+    finally:
+        mirror.clear_incoming()
 
     mirror.mark(
         o.ref for o in report.outcomes if o.ref and o.status != "missing"
@@ -278,6 +292,36 @@ def fetch_refs(
         # Git's own reasons, held back while another way could succeed.
         sys.stderr.write("".join(errors))
     return report
+
+
+def outcome(
+    mirror: Mirror,
+    request: str,
+    ref: Ref | None,
+    fetched: bool,
+    unasked: str | None,
+    ready: Callable[[Ref], bool],
+) -> Outcome:
+    """What became of one ref a request named, once fetched if need be. A
+    commit is kept under COMMITS only now, verified as one with all its
+    checkout needs and the history asked for."""
+    if ref is None:
+        reason = unasked or "upstream has no such tag or branch"
+        return Outcome(request, None, "missing", None, reason)
+    form = mirror.object_format()
+    if ref.format not in (None, form):
+        names = {"sha1": "SHA-1", "sha256": "SHA-256"}
+        held, asked = names.get(form, form), names.get(ref.format, ref.format)
+        reason = f"a {held} mirror holds no {asked} commit"
+        return Outcome(request, ref, "missing", None, reason)
+    oid = mirror.holds(ref)
+    if oid is None or not ready(ref):
+        reason = f"could not fetch {ref.kind} {ref.name} from upstream"
+        return Outcome(request, ref, "missing", None, reason)
+    if ref.kind == "commit" and not mirror.keep(oid):
+        reason = f"could not keep commit {oid}"
+        return Outcome(request, ref, "missing", None, reason)
+    return Outcome(request, ref, "fetched" if fetched else "held", oid)
 
 
 def fetch_each(

@@ -67,8 +67,12 @@ NOW = int(time.time())
 
 LAYOUT = "2"
 
-# Where a mirror keeps the commits asked for by their IDs.
+# Where a mirror keeps the commits asked for by their IDs, and where a
+# commit fetched by its ID waits until it is verified as one, with all its
+# checkout needs: an object that is no commit, or one missing some of its
+# tree, never reaches COMMITS.
 COMMITS = "refs/git-mirror/commits/"
+INCOMING = "refs/git-mirror/incoming/"
 
 # A full commit ID, of SHA-1 or of SHA-256.
 FULL_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
@@ -122,10 +126,18 @@ class Ref:
     @property
     def refspec(self) -> str:
         """The refspec that fetches it into a mirror: a tag or a branch
-        forced to where upstream has it, a commit by its ID."""
+        forced to where upstream has it, a commit by its ID into INCOMING,
+        to wait there until verified."""
         if self.kind == "commit":
-            return f"{self.name}:{self.local}"
+            return f"{self.name}:{INCOMING}{self.name}"
         return f"+{self.name}:{self.local}"
+
+    @property
+    def format(self) -> str | None:
+        """The object format a commit's ID is of, or None for a name."""
+        if self.kind != "commit":
+            return None
+        return "sha256" if len(self.name) == 64 else "sha1"
 
 
 def ensure_root() -> None:
@@ -171,6 +183,9 @@ class Mirror:
         """Hold the mirror's lock, `exclusive` to change it or `shared` to
         read from it. Locks live apart from the mirrors, so that removing a
         mirror never removes a lock another process is waiting on."""
+        # The root first, so that the lock's directories are made inside it,
+        # private, whichever command takes a lock first.
+        ensure_root()
         path = ROOT / ".locks" / f"{self.ident}.lock"
         try:
             with process.locked(path, mode, LOCK_TIMEOUT):
@@ -199,38 +214,56 @@ class Mirror:
         except ValueError:
             return None
 
+    def legacy(self) -> bool:
+        """Whether an earlier git-mirror made it, in the layout before this
+        one, which every reader here still reads as this one would have it,
+        so that a dry run need not upgrade it first."""
+        return self.get("mirror.layout") != LAYOUT
+
     def profile(self) -> Profile | None:
-        """Its profile, or None if git-mirror did not make it."""
+        """Its profile, or None if git-mirror did not make it. An earlier
+        git-mirror's `pinned` mirror reads as partial."""
         match self.get("mirror.profile"):
             case "full":
                 return "full"
             case "partial":
                 return "partial"
+            case "pinned" if self.legacy():
+                return "partial"
             case _:
                 return None
 
     def depth(self) -> int | None:
-        """A partial mirror's depth, or None for full history."""
+        """A partial mirror's depth, or None for full history. An earlier
+        git-mirror's `pinned` mirror was of depth 1."""
+        if self.legacy() and self.get("mirror.profile") == "pinned":
+            return 1
         return self.number("mirror.depth")
 
     def last_request(self) -> int:
         """When it was last asked for, or else made."""
         keys = ("mirror.fetched", "mirror.cloned", "mirror.created")
+        if self.legacy():
+            keys = ("mirror.used",)
         times = (self.number(key) for key in keys)
         return max((t for t in times if t is not None), default=0)
 
     def uses(self) -> dict[Ref, int]:
-        """The last request for each ref, as recorded."""
-        listing = output(
-            "config",
-            "--get-regexp",
-            r"^mirror-ref\..*\.used$",
-            repo=self.path,
-        )
+        """The last request for each ref, as recorded; in an earlier
+        git-mirror's layout, each tag's `mirror.<tag>.used`."""
+        if self.legacy():
+            pattern, prefix = r"^mirror\..*\.used$", "mirror."
+        else:
+            pattern, prefix = r"^mirror-ref\..*\.used$", "mirror-ref."
+        listing = output("config", "--get-regexp", pattern, repo=self.path)
         found: dict[Ref, int] = {}
         for line in (listing or "").splitlines():
             key, _, value = line.partition(" ")
-            name = key.removeprefix("mirror-ref.").removesuffix(".used")
+            name = key.removeprefix(prefix).removesuffix(".used")
+            if self.legacy():
+                if name == "used":
+                    continue  # mirror.used, the mirror's own
+                name = f"refs/tags/{name}"
             with contextlib.suppress(ValueError):
                 found[Ref(name)] = int(value)
         return found
@@ -256,15 +289,22 @@ class Mirror:
 
     def refs(self, *prefixes: str) -> dict[str, str]:
         """The refs the mirror holds under `prefixes`, by full name, each
-        with the object it holds."""
-        listing = output(
+        with the object it holds. Raises Failure, with Git's own error on
+        standard error, if Git cannot list them, as when packed-refs is
+        damaged: a failure is never an empty listing, so that only one that
+        succeeded may let a mirror go for holding nothing."""
+        listing = process.git(
             "for-each-ref",
             "--format=%(objectname) %(refname)",
             *prefixes,
             repo=self.path,
+            capture=True,
         )
+        if listing.returncode != 0:
+            message = f"{self.ident}: Git could not list its refs"
+            raise Failure(message)
         found: dict[str, str] = {}
-        for line in (listing or "").splitlines():
+        for line in listing.stdout.splitlines():
             oid, _, name = line.partition(" ")
             found[name] = oid
         return found
@@ -301,9 +341,62 @@ class Mirror:
             repo=self.path,
         )
 
+    def deep_enough(self, oid: str, depth: int | None) -> bool:
+        """Whether the mirror holds the history of commit `oid` to `depth`,
+        `oid` itself its first generation, or all of it with None: whether
+        no shallow boundary, a commit whose parents it lacks, lies closer to
+        `oid` than that. A reader fetching `oid` at that depth from the
+        mirror would otherwise get less than upstream would give it."""
+        boundaries = self.shallow_commits()
+        if not boundaries:
+            return True
+        if depth is None:
+            return not any(
+                succeeds("merge-base", "--is-ancestor", b, oid, repo=self.path)
+                for b in boundaries
+            )
+        frontier = {oid}
+        for _ in range(depth - 1):
+            if frontier & boundaries:
+                return False
+            listing = output(
+                "rev-list", "--no-walk", "--parents", *frontier, repo=self.path
+            )
+            if listing is None:
+                return False
+            frontier = {
+                parent
+                for line in listing.splitlines()
+                for parent in line.split()[1:]
+            }
+            if not frontier:
+                return True
+        return True
+
+    def shallow_commits(self) -> frozenset[str]:
+        """The mirror's shallow boundaries: the commits it holds without
+        their parents."""
+        try:
+            text = (self.path / "shallow").read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return frozenset()
+        lines = (line.strip() for line in text.splitlines())
+        return frozenset(line for line in lines if line)
+
+    def object_format(self) -> str:
+        form = output("rev-parse", "--show-object-format", repo=self.path)
+        return form or "sha1"
+
     def keep(self, oid: str) -> bool:
         """Keep a commit the mirror holds under its own ref."""
         return succeeds("update-ref", COMMITS + oid, oid, repo=self.path)
+
+    def clear_incoming(self) -> None:
+        """Drop every ref a fetch by ID left waiting in INCOMING: a commit
+        verified has been kept under COMMITS by then, and anything else
+        must not stay."""
+        for name, oid in self.refs(INCOMING).items():
+            succeeds("update-ref", "-d", name, oid, repo=self.path)
 
     def drop(self, ref: Ref, oid: str) -> bool:
         """Remove a ref, if it still holds `oid`, and its record."""
@@ -384,7 +477,9 @@ class Mirror:
 
     # -- making and unmaking
 
-    def create(self, profile: Profile, depth: int | None) -> None:
+    def create(
+        self, profile: Profile, depth: int | None, form: str = "sha1"
+    ) -> None:
         """Create the mirror. It is built beside its final path and moved
         into place only once complete, so an interrupted creation never
         leaves a half-made mirror behind.
@@ -392,7 +487,10 @@ class Mirror:
         It is a bare repository made by `git init`, not `git clone
         --mirror`: --mirror would fetch every ref, GitHub's refs/pull/*
         included, and set remote.origin.mirror, so that a push from the
-        mirror would force every one of its refs upstream."""
+        mirror would force every one of its refs upstream. Its object
+        format is `form`, never the user's init.defaultObjectFormat: SHA-1,
+        as every host provided for serves, unless the request that makes
+        it names a SHA-256 commit."""
         tmp = self.path.with_name(f"{self.path.name}.tmp.{os.getpid()}")
         settings = [
             ("remote.origin.url", self.url),
@@ -410,7 +508,8 @@ class Mirror:
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             shutil.rmtree(tmp, ignore_errors=True)
-            made = succeeds("init", "--quiet", "--bare", "--", tmp) and all(
+            init = ("init", "--quiet", "--bare", f"--object-format={form}")
+            made = succeeds(*init, "--", tmp) and all(
                 succeeds("config", "--add", key, value, repo=tmp)
                 for key, value in settings
             )
@@ -423,10 +522,13 @@ class Mirror:
             message = f"{self.ident}: could not create the mirror"
             raise Failure(message)
 
-    def make_full(self) -> None:
-        """Make a partial mirror full: every branch and tag, at full
-        history, which the next fetch brings, deepening it. A mirror only
-        ever becomes full, never partial."""
+    def promote(self) -> None:
+        """Give a partial mirror the refspecs of a full one, which the next
+        fetch follows, deepening it. It stays partial, at its depth, until
+        `promoted` finds the fetch made it whole, so that an interrupted or
+        failed promotion never leaves a shallow mirror marked full; the
+        next request for a full mirror takes it up again. A mirror only ever
+        becomes full, never partial."""
         for key, _ in FULL:
             succeeds("config", "--unset-all", key, repo=self.path)
         made = all(
@@ -435,6 +537,17 @@ class Mirror:
         )
         if not made:
             message = f"{self.ident}: could not make the mirror full"
+            raise Failure(message)
+
+    def promoted(self) -> None:
+        """Mark a promoted mirror full, once its history is whole. Raises
+        Failure, leaving it partial, while it is still shallow, as when
+        upstream no longer has the history of a commit it keeps."""
+        if self.shallow():
+            message = (
+                f"{self.ident}: could not deepen it to full history;"
+                " it stays partial"
+            )
             raise Failure(message)
         self.set("mirror.profile", "full")
         succeeds("config", "--unset", "mirror.depth", repo=self.path)
@@ -489,9 +602,10 @@ class Mirror:
 
 
 def mirrors() -> list[Mirror]:
-    """Every mirror in the cache, git-mirror's or not: a directory named
-    *.git with a config. One being made (*.tmp.<pid>) or removed is not
-    one; neither are the locks and the scratch repositories."""
+    """Every mirror in the cache, git-mirror's or not: a bare repository in
+    a directory named <name>.git. One being made (*.tmp.<pid>) or removed
+    is not one; neither are the locks, the scratch repositories, nor a
+    checkout's own .git, which is no mirror and never removed."""
     found: list[Mirror] = []
     if not ROOT.is_dir():
         return found
@@ -503,8 +617,15 @@ def mirrors() -> list[Mirror]:
                 continue
             if not name.endswith(".git"):
                 descend.append(name)
-            elif (path / "config").is_file():
+            elif name == ".git":
+                continue  # a checkout's: neither a mirror nor to descend
+            elif (path / "config").is_file() and bare(path):
                 ident = path.relative_to(ROOT).as_posix().removesuffix(".git")
                 found.append(Mirror(ident))
         directories[:] = descend
     return found
+
+
+def bare(path: Path) -> bool:
+    """Whether a repository is bare, as every mirror is."""
+    return output("config", "--get", "core.bare", repo=path) == "true"

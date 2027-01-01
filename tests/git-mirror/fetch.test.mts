@@ -319,3 +319,65 @@ describe("git mirror fetch's formats", () => {
         expect(mirror(["fetch", "--json", "-z", url, "v1"]).code).toBe(2);
     });
 });
+
+describe("git mirror fetch's history", () => {
+    it("keeps a mirror partial when it cannot be made whole", () => {
+        upstream(id);
+        mirror(["fetch", "--depth", "1", url, "v2"]);
+        renameSync(upstreamDir(id), `${upstreamDir(id)}.gone`);
+        expect(mirror(["fetch", url]).code).toBe(1);
+        const dir = mirrorDir(id);
+        expect(config(dir, "mirror.profile")).toBe("partial");
+        expect(config(dir, "mirror.depth")).toBe("1");
+        // So a deeper request is refused, not served from depth 1.
+        const result = mirror(["fetch", "--depth", "2", url, "v2"]);
+        expect(result.code).toBe(1);
+        expect(result.err).toContain("a mirror of depth 1 cannot serve");
+    });
+
+    it("fetches the history a held commit lacks for the depth asked", () => {
+        // A <- B <- C <- D, upstream.
+        const work = upstream(id);
+        commit(work, "three");
+        commit(work, "four");
+        git(["push", "--quiet", "origin", "main"], work);
+        const [d = "", c = "", b = ""] = git(
+            ["rev-list", "--max-count=3", "main"],
+            work,
+        ).split("\n");
+        // D at depth 2 brings D and C, C without its parent.
+        expect(report(["fetch", "--depth", "2", url, d]).code).toBe(0);
+        const result = report(["fetch", "--depth", "2", url, c]);
+        expect(result.code).toBe(0);
+        expect(result.json.refs[0]).toMatchObject({
+            ref: c,
+            status: "fetched",
+        });
+        const reader = join(root, "reader");
+        git(["init", "--quiet", reader]);
+        git(
+            ["fetch", "--quiet", "--depth", "2", `file://${mirrorDir(id)}`, c],
+            reader,
+        );
+        expect(git(["rev-list", c], reader).split("\n")).toEqual([c, b]);
+    });
+});
+
+describe("git mirror fetch, past its time limit", () => {
+    it("stops the whole process group, a part deaf to SIGTERM too", () => {
+        upstream(id);
+        const pids = join(root, "pids");
+        const started = Date.now();
+        const result = mirror(["fetch", "--depth", "1", url, "v1"], {
+            GIT_MIRROR_TIMEOUT: "1",
+            GM_SSH_HANG: pids,
+        });
+        expect(result.code).toBe(1);
+        expect(result.err).toContain("gave up after 1.0 seconds");
+        expect(Date.now() - started).toBeLessThan(15_000);
+        for (const pid of readFileSync(pids, "utf8").trim().split("\n"))
+            expect(run(["kill", "-0", pid]).code).not.toBe(0);
+        // Nothing is left holding the mirror's lock.
+        expect(mirror(["fetch", "--depth", "1", url, "v1"]).code).toBe(0);
+    }, 20_000); // One second's limit, then five seconds' grace before SIGKILL.
+});

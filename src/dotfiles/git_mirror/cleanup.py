@@ -74,15 +74,28 @@ def cleanup(
     if not urls:
         targets = mirrors()
     for mirror in targets:
+        # A mirror not there is not locked for, which would make the cache's
+        # directories for it; under the lock it is looked for again, as
+        # another process may have removed it since.
+        if not mirror.exists():
+            continue
         try:
             with mirror.locked("exclusive"):
-                # Another process may have removed it since it was listed.
                 if not mirror.exists():
+                    continue
+                # A repository git-mirror did not make is never touched,
+                # --force or not.
+                if mirror.profile() is None:
+                    if force:
+                        reason = "not a mirror git-mirror made"
+                        actions.append(Action(mirror, None, "kept", reason))
                     continue
                 if force:
                     actions += remove(mirror, dry_run, "forced")
                     continue
-                mirror.upgrade()
+                # A dry run reads an earlier git-mirror's layout as it is.
+                if not dry_run:
+                    mirror.upgrade()
                 match mirror.profile():
                     case "full":
                         actions += clean_full(mirror, dry_run)

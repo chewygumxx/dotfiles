@@ -303,3 +303,73 @@ describe("git mirror fetch <commit>", () => {
         expect(kept(mirrorDir(id))).toEqual([a]);
     });
 });
+
+describe("git mirror fetch <commit>, verified", () => {
+    it("keeps no ref for an object by ID that is no commit", () => {
+        const work = upstream(id);
+        // v1 is annotated: its own ID is the tag object's.
+        const tag = git(["rev-parse", "v1"], work);
+        const result = report(["fetch", "--depth", "1", url, tag]);
+        expect(result.code).toBe(1);
+        expect(result.json.refs).toMatchObject([
+            { ref: tag, status: "missing" },
+        ]);
+        expect(
+            refs(mirrorDir(id)).filter((line) =>
+                line.startsWith("refs/git-mirror/"),
+            ),
+        ).toEqual([]);
+        expect(report(["info", url]).json.refs).toEqual([]);
+    });
+
+    it("makes a SHA-256 mirror for a SHA-256 commit", () => {
+        const bare = upstreamDir(id);
+        const work = join(root, "work256");
+        git(["init", "--quiet", "--bare", "--object-format=sha256", bare]);
+        git(["init", "--quiet", "--object-format=sha256", work]);
+        git(["commit", "--quiet", "--allow-empty", "-m", "one"], work);
+        git(["push", "--quiet", bare, "HEAD:refs/heads/main"], work);
+        const head = git(["rev-parse", "HEAD"], work);
+        expect(head).toHaveLength(64);
+        const result = report(["fetch", "--depth", "1", url, head]);
+        expect(result.code).toBe(0);
+        expect(git(["rev-parse", "--show-object-format"], mirrorDir(id))).toBe(
+            "sha256",
+        );
+    });
+
+    it("makes a SHA-1 mirror whatever Git's default, and refuses a SHA-256 ID in it", () => {
+        const work = upstream(id);
+        const a = commitOf("v1", work);
+        const sha256 = {
+            GIT_CONFIG_COUNT: "1",
+            GIT_CONFIG_KEY_0: "init.defaultObjectFormat",
+            GIT_CONFIG_VALUE_0: "sha256",
+        };
+        expect(report(["fetch", "--depth", "1", url, a], sha256).code).toBe(0);
+        expect(git(["rev-parse", "--show-object-format"], mirrorDir(id))).toBe(
+            "sha1",
+        );
+        const result = report(["fetch", url, "a".repeat(64)]);
+        expect(result.code).toBe(1);
+        expect(result.json.refs[0].reason).toBe(
+            "a SHA-1 mirror holds no SHA-256 commit",
+        );
+    });
+
+    it("keeps a mirror partial while a kept commit's history is gone upstream", () => {
+        const work = upstream(id);
+        git(["switch", "--quiet", "-c", "gone"], work);
+        commit(work, "lost");
+        git(["push", "--quiet", "origin", "gone"], work);
+        const lost = git(["rev-parse", "HEAD"], work);
+        mirror(["fetch", "--depth", "1", url, lost]);
+        git(["push", "--quiet", "origin", "--delete", "gone"], work);
+        git(["gc", "--quiet", "--prune=now"], upstreamDir(id));
+        const result = mirror(["fetch", url]);
+        expect(result.code).toBe(1);
+        expect(result.err).toContain("could not deepen it to full history");
+        expect(config(mirrorDir(id), "mirror.profile")).toBe("partial");
+        expect(kept(mirrorDir(id))).toEqual([lost]);
+    });
+});

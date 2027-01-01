@@ -13,7 +13,15 @@
 // test ages a request by writing an old time into the mirror's config.
 
 import { describe, expect, it } from "bun:test";
-import { existsSync, readdirSync, renameSync } from "node:fs";
+import {
+    chmodSync,
+    existsSync,
+    readdirSync,
+    readFileSync,
+    renameSync,
+    statSync,
+    writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import {
     commit,
@@ -396,5 +404,96 @@ describe("git mirror cleanup --dry-run, --force and <url>", () => {
             reader,
         );
         expect(git(["cat-file", "-t", a], reader)).toBe("commit");
+    });
+});
+
+describe("git mirror cleanup, guarding what it may remove", () => {
+    it.each([
+        ["damaged", () => "garbage line\n"],
+        ["unreadable", () => ""],
+    ])("keeps a mirror whose packed-refs is %s, reporting it", (kind) => {
+        const work = upstream(id);
+        const a = commitOf("v1", work);
+        mirror(["fetch", "--depth", "1", url, a]);
+        const dir = mirrorDir(id);
+        const packed = join(dir, "packed-refs");
+        writeFileSync(packed, kind === "damaged" ? "garbage line\n" : "");
+        if (kind === "unreadable") chmodSync(packed, 0o000);
+        ageRef(a);
+        renameSync(upstreamDir(id), `${upstreamDir(id)}.gone`);
+        const result = report(["cleanup"]);
+        expect(result.code).toBe(1);
+        expect(result.json.errors).toEqual([
+            `${id}: Git could not list its refs`,
+        ]);
+        expect(result.json.actions).toEqual([]);
+        expect(existsSync(dir)).toBe(true);
+        chmodSync(packed, 0o644);
+        expect(readFileSync(packed, "utf8")).toBe(
+            kind === "damaged" ? "garbage line\n" : "",
+        );
+    });
+
+    it("never removes a repository git-mirror did not make, --force or not", () => {
+        const cache = join(root, "cache", "git", "mirror", "github.com", "o");
+        const foreign = join(cache, "foreign.git");
+        const checkout = join(cache, "checkout");
+        git(["init", "--quiet", "--bare", foreign]);
+        git(["init", "--quiet", checkout]);
+        writeFileSync(join(checkout, "work"), "mine\n");
+        const result = report(["cleanup", "--force"]);
+        expect(result.code).toBe(1);
+        expect(result.json.actions).toEqual([
+            {
+                identity: "github.com/o/foreign",
+                ref: null,
+                action: "kept",
+                reason: "not a mirror git-mirror made",
+            },
+        ]);
+        expect(existsSync(foreign)).toBe(true);
+        expect(existsSync(join(checkout, ".git"))).toBe(true);
+        // A checkout's .git is no mirror at all.
+        expect(
+            report(["list"]).json.mirrors.map(
+                (m: { identity: string }) => m.identity,
+            ),
+        ).toEqual(["github.com/o/foreign"]);
+    });
+
+    it("makes nothing in the cache for a mirror not there", () => {
+        const result = run([
+            "sh",
+            "-c",
+            `umask 022 && exec git mirror cleanup --dry-run ${url} && exec git mirror cleanup ${url}`,
+        ]);
+        expect(result.code).toBe(0);
+        expect(existsSync(join(root, "cache"))).toBe(false);
+        upstream(id);
+        run(["sh", "-c", `umask 022 && exec git mirror fetch ${url}`]);
+        const cache = join(root, "cache", "git", "mirror");
+        expect(statSync(cache).mode & 0o777).toBe(0o700);
+    });
+
+    it("reads an earlier git-mirror's mirror in a dry run, changing nothing", () => {
+        upstream(id);
+        mirror(["fetch", "--depth", "1", url, "v1"]);
+        const dir = mirrorDir(id);
+        for (const key of [
+            "mirror.layout",
+            "mirror.depth",
+            "mirror.created",
+            "mirror.fetched",
+        ])
+            git(["config", "--unset", key], dir);
+        git(["config", "--remove-section", "mirror-ref.refs/tags/v1"], dir);
+        git(["config", "mirror.profile", "pinned"], dir);
+        git(["config", "mirror.used", recent], dir);
+        git(["config", "mirror.v1.used", old], dir);
+        const before = readFileSync(join(dir, "config"));
+        expect(mirror(["cleanup", "--dry-run"]).out).toBe(
+            "would remove github.com/o/r refs/tags/v1, once confirmed",
+        );
+        expect(readFileSync(join(dir, "config")).equals(before)).toBe(true);
     });
 });

@@ -32,8 +32,9 @@ from typing import Literal, NoReturn
 type Result = subprocess.CompletedProcess[str]
 type Mode = Literal["shared", "exclusive"]
 
-# Seconds a command that may reach a remote is given.
-REMOTE_TIMEOUT = 300
+# Seconds a command that may reach a remote is given, which a tool may
+# change before it runs one.
+REMOTE_TIMEOUT: float = 300
 
 # The variables that point Git at a repository other than the one `-C`
 # names, which a Git hook or alias that runs a tool may have set. They are
@@ -127,19 +128,36 @@ def run(
     return subprocess.CompletedProcess(args, status, out or "", err or "")
 
 
+def running(process: subprocess.Popen[str], *, group: bool) -> bool:
+    """Whether a command is still running, or with `group` anything in its
+    process group is, the command's exit aside: a descendant that ignores
+    SIGTERM can outlive it, holding an inherited lock."""
+    process.poll()
+    if not group:
+        return process.returncode is None
+    try:
+        os.killpg(process.pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
 def stop(process: subprocess.Popen[str], *, group: bool) -> None:
-    """End a command that is still running, and with `group` its process
-    group: politely, then, after five seconds, not."""
+    """End a command that is still running, and with `group` everything in
+    its process group: politely, then, after five seconds, not."""
     for sig in (signal.SIGTERM, signal.SIGKILL):
-        if process.poll() is not None:
+        if not running(process, group=group):
             return
         with contextlib.suppress(ProcessLookupError):
             if group:
                 os.killpg(process.pid, sig)
             else:
                 process.send_signal(sig)
-        with contextlib.suppress(subprocess.TimeoutExpired):
-            process.wait(timeout=5)
+        deadline = time.monotonic() + 5
+        while running(process, group=group) and time.monotonic() < deadline:
+            time.sleep(0.05)
 
 
 def git(

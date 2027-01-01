@@ -12,6 +12,7 @@
 `git mirror -h` prints and what the man page, git-mirror(1), is generated
 from: see dotfiles.manpage."""
 
+import os
 import sys
 from collections.abc import Callable, Iterable, Mapping
 from typing import NoReturn
@@ -445,7 +446,10 @@ def info(
     if ident is None:
         fail(f"no mirror for {url}", format, {})
     mirror = Mirror(ident)
-    held = mirror.held() if mirror.exists() else {}
+    try:
+        held = mirror.held() if mirror.exists() else {}
+    except Failure as failure:
+        fail(str(failure), format, describe(mirror))
     wanted: list[Ref] = []
     for request in refspecs:
         try:
@@ -572,6 +576,11 @@ def cleanup(
 def main() -> None:
     """The `git-mirror` command."""
     process.exit_on_signals()
+    # GIT_MIRROR_TIMEOUT changes the time limit of every network command,
+    # 300 seconds, as a test needs to.
+    limit = os.environ.get("GIT_MIRROR_TIMEOUT")
+    if limit:
+        process.REMOTE_TIMEOUT = float(limit)
     try:
         cli.main(prog_name=PROG)
     except OSError as error:
