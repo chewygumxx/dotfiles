@@ -21,11 +21,11 @@
         }
     },
     "devDependencies": {
-        "@chewygumxx/agentic-library": "0.3.0",
-        "@chewygumxx/build-config": "0.3.10",
-        "@chewygumxx/common-config": "0.4.1",
-        "@chewygumxx/doc-config": "0.1.0",
-        "@chewygumxx/validate-config": "0.3.10"
+        "@chewygumxx/agentic-library": "0.4.1",
+        "@chewygumxx/build-config": "0.4.3",
+        "@chewygumxx/common-config": "0.5.3",
+        "@chewygumxx/doc-config": "0.2.1",
+        "@chewygumxx/validate-config": "0.4.5"
     },
     "devEngines": {
         "runtime": {
