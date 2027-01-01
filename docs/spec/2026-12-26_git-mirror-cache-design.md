@@ -1,6 +1,6 @@
 ---
 ctime: 2026-12-26
-mtime: 2026-12-30
+mtime: 2026-12-31
 spdx: GPL-3.0-only
 title: Git Mirror Cache Design
 description: >-
@@ -27,8 +27,11 @@ Status: implemented, 2026-12-26, by the
 [implementation plan](./../plan/2026-12-26_git-mirror-cache.md), with
 `cgxx-vendir`'s use of it in `@chewygumxx/vendir-config` 0.3.0. Ported
 from Bash to Python, with no change of interface or behaviour, on
-2026-12-30 ([#20](https://github.com/chewygumxx/dotfiles/issues/20)).
-Where this document and the script's annotations differ, the script wins.
+2026-12-30 ([#20](https://github.com/chewygumxx/dotfiles/issues/20)),
+then made, on 2026-12-31, the `git-mirror` command of the repository's
+`dotfiles` package, which uv installs as a tool, its source in
+`src/dotfiles/git_mirror.py`. Where this document and the
+script's annotations differ, the script wins.
 
 ## Intent
 

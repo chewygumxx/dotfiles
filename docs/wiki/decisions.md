@@ -1,6 +1,6 @@
 ---
 ctime: 2026-11-03
-mtime: 2026-12-30
+mtime: 2026-12-31
 spdx: GPL-3.0-only
 title: Decisions
 description: >-
@@ -277,6 +277,44 @@ verification results.
 - **Confidence**: High.
 - **Alternatives**: Keeping Bash; mypy, which runs in a Python
   environment, and basedpyright, which runs on Node.js.
+- **Sources**: [#20][issue-20]; [design][mirror].
+
+### The Python Tools, One uv Package
+
+- **Context**: `git-mirror` reached some 1,100 lines of Python, more
+  shell scripts are to be rewritten in it, and its new CLI would depend
+  on typer, from PyPI. A single file under `home/dot_local/bin/` can
+  neither share code with another nor lock a dependency.
+- **Weight**: Each host needs uv to install the tools, and the network
+  the first time, for a Python build and the packages. chezmoi deploys
+  no tool as a file, so a tool changes only when its script reinstalls
+  the package. The deployed commands depend on uv's tools directory and
+  its Python builds, which `uv python uninstall` could remove.
+- **Choice**: One package, `dotfiles`, in a root `pyproject.toml` and
+  `uv.lock`, with its source in `src/`; installed by a chezmoi
+  script with `uv tool install` whenever a digest of it changes, so each
+  command in `~/.local/bin` runs from the package's own environment; uv
+  pinned in mise, and Python 3.14 in `.python-version`, as uv's own
+  build of it, asked for only where the package is installed or synced;
+  Termux's own Python there; Ruff and ty kept on explicit configuration
+  in `.config/`. Asked for on 2026-12-30, with its form chosen in answer
+  to an agent's questions.
+- **Reason**: Shared code and locked dependencies; a command needs
+  neither uv, mise nor the source tree, nor any resolution at run time,
+  so systemd and vendir run it as before. A host's own Python, upgraded
+  by its package manager, would break the tools' environment; Termux
+  has no uv build of Python.
+- **Status**: Implemented: `4c5e0f8c` to `a1c85774`, with the source
+  moved to `src/` in `04721712`.
+- **History**: The Python pin was first uv's variables in mise's
+  `[env]`. They reached mise's own uv-installed tools too, and broke
+  yamllint in CI, whose cache restores mise's tools but not uv's Python
+  builds; the pin moved to `.python-version` the same day.
+- **Confidence**: Medium: Termux's install is not yet run there.
+- **Alternatives**: A script each with inline metadata, run by
+  `uv run --script`, which resolves on every run (116 ms against 13 ms
+  measured), needs uv on the command's `PATH`, and shares no code;
+  `[tool.ruff]` and `[tool.ty]` in `pyproject.toml`.
 - **Sources**: [#20][issue-20]; [design][mirror].
 
 [issue-20]: https://github.com/chewygumxx/dotfiles/issues/20

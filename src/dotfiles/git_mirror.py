@@ -1,11 +1,10 @@
-#!/usr/bin/env python3
 # vim:set expandtab shiftwidth=4 filetype=python:
 # SPDX-License-Identifier: GPL-3.0-only
 
 #
 #
 # ~chewygumxx/dotfiles.git
-# ::: :/home/dot_local/bin/executable_git-mirror
+# ::: :/src/dotfiles/git_mirror.py
 #
 #
 
@@ -46,8 +45,9 @@
 # Every network fetch goes over SSH, never prompts, and gives up after a
 # time limit: see `net` below.
 #
-# It needs Python 3.12 or later and nothing beyond its standard library. It
-# runs every command as a list of arguments, never through a shell.
+# It is the `git-mirror` command of this repository's `dotfiles` package,
+# which uv installs into ~/.local/bin as a tool of its own. It runs every
+# command as a list of arguments, never through a shell.
 #
 
 import contextlib
@@ -1107,7 +1107,8 @@ def terminate(signum: int, _frame: FrameType | None) -> NoReturn:
     sys.exit(128 + signum)
 
 
-def main(argv: list[str]) -> int:
+def dispatch(argv: list[str]) -> int:
+    """Run the command `argv` names, returning its exit status."""
     if not argv:
         usage()
     command, args = argv[0], argv[1:]
@@ -1120,11 +1121,12 @@ def main(argv: list[str]) -> int:
     return handler(args)
 
 
-if __name__ == "__main__":
+def main() -> NoReturn:
+    """The `git-mirror` command."""
     signal.signal(signal.SIGTERM, terminate)
     signal.signal(signal.SIGHUP, terminate)
     try:
-        sys.exit(main(sys.argv[1:]))
+        sys.exit(dispatch(sys.argv[1:]))
     except KeyboardInterrupt:
         sys.exit(130)
     except OSError as error:
