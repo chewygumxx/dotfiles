@@ -5,6 +5,7 @@
 
 - [alias Align](types/cgxx.mdtable.Align.md)
 - [alias Json](types/util.biome.Json.md)
+- [class Config](types/cgxx.ruff.Config.md)
 - [class Entry](types/cgxx.vimdoc.Entry.md)
 - [class Frontmatter](types/util.Frontmatter.md)
 - [class FrontmatterOpt](types/util.FrontmatterOpt.md)
@@ -84,6 +85,7 @@
 - [lua.util.minitest](modules/lua.util.minitest.md)
 - [lua.util.modeline](modules/lua.util.modeline.md)
 - [lua.util.nex](modules/lua.util.nex.md)
+- [lua.util.ruff](modules/lua.util.ruff.md)
 - [lua.util.shebang](modules/lua.util.shebang.md)
 - [lua.util.spec](modules/lua.util.spec.md)
 - [lua.util.spell](modules/lua.util.spell.md)

@@ -12,9 +12,10 @@
 --
 -- Every `lint.linters` entry `lua/spec/nvim-lint.lua` adds or changes:
 -- built-in definitions extended (`sqlfluff`, `markdownlint-cli2`,
--- `yamllint`) and the linters nvim-lint does not bundle (`luals_check`,
--- `emmylua_check`, `shuck`). A setup fragment, since extending a built-in
--- needs nvim-lint loaded; the spec's `config` calls it with the module.
+-- `yamllint`, `ruff`) and the linters nvim-lint does not bundle
+-- (`luals_check`, `emmylua_check`, `shuck`). A setup fragment, since
+-- extending a built-in needs nvim-lint loaded; the spec's `config` calls
+-- it with the module.
 --
 
 ---@class (exact) cgxx.lint.RangePos
@@ -128,6 +129,29 @@ local M = function(lint)
     -- stdin, so the repository's own `.yamllint*` applies; see
     -- util.yamllint.
     lint.linters.yamllint = yamllint.linter
+
+    -- Ruff finds no configuration in a `.config/` directory by itself, so
+    -- a repository's `.config/ruff.toml` is passed to it, run from the
+    -- directory holding `.config/`; see util.ruff.
+    ---@type lint.Linter
+    local ruff = vim.deepcopy(lint.linters.ruff)
+
+    -- nvim-lint resolves a linter given as a function on every run, but
+    -- annotates the table as holding only `lint.Linter`
+    ---@diagnostic disable-next-line: assign-type-mismatch
+    lint.linters.ruff = function()
+        local config = require("util.ruff").config(0)
+        if not config then
+            return ruff
+        end
+        return vim.tbl_extend("force", ruff, {
+            cwd  = config.root,
+            args = vim.list_extend(
+                vim.deepcopy(ruff.args or {}),
+                { "--config", config.path }
+            ),
+        })
+    end
 
     -- Not bundled with nvim-lint. One of XXLuaChecker's two options:
     -- lua-language-server's own --check mode, run headless against the

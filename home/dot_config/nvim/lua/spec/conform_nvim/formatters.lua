@@ -73,6 +73,23 @@ M.shuck = {
     end,
 }
 
+-- Ruff finds no configuration in a `.config/` directory by itself, so a
+-- repository's `.config/ruff.toml` is passed to it, run from the directory
+-- holding `.config/`; see util.ruff. Elsewhere, the built-in's own root.
+M.ruff_format = {
+    append_args = function(_, ctx)
+        return require("util.ruff").args(ctx.buf)
+    end,
+    cwd = function(self, ctx)
+        return require("util.ruff").cwd(ctx.buf)
+            or require("conform.util").root_file({
+                "pyproject.toml",
+                "ruff.toml",
+                ".ruff.toml",
+            })(self, ctx)
+    end,
+}
+
 -- Not bundled with conform.nvim
 M.luafmt = {
     command = "luafmt",
