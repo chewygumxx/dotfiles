@@ -32,3 +32,8 @@ updates:
           interval: weekly
       commit-message:
           prefix: ci
+      # CI's two reusable workflows are pinned to one commit of
+      # chewygumxx/.github, and move to the next release together.
+      groups:
+          ci-provider:
+              patterns: ["chewygumxx/.github*"]
