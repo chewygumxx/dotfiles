@@ -1,6 +1,6 @@
 ---
 ctime: 2026-12-31
-mtime: 2026-12-31
+mtime: 2027-01-02
 spdx: GPL-3.0-only
 title: Git Mirror CLI and Commit Retention Design
 description: >-
@@ -71,7 +71,11 @@ With no refspec, the mirror is **full**: every branch and tag of upstream,
 at full history, pruned as upstream prunes them, as `git clone` needs. With
 refspecs, a mirror the request makes is **partial**, holding only the refs
 asked for, at `--depth`. A partial mirror becomes full, deepened, on a
-request with no refspec or a clone; no mirror becomes partial again.
+request with no refspec or a clone; no mirror becomes partial again. It is
+marked full only once the fetch has left it unshallow: an interrupted or
+failed promotion, or one upstream cannot complete because it has lost a
+kept commit's history, leaves it partial at its depth, and the next
+request for a full mirror takes the promotion up again.
 
 Each refspec names one ref, never a destination:
 
@@ -80,7 +84,10 @@ Each refspec names one ref, never a destination:
   branch, as the mirror holds it, or else as upstream lists it;
 - a commit, by its full ID, SHA-1's or SHA-256's.
 
-An abbreviated ID is only a name, and a refspec with a `:`, a `+` or a `^`,
+A mirror's object format is SHA-1, whatever the user's
+`init.defaultObjectFormat`, unless the request that makes it names a
+SHA-256 commit; a commit ID of the other format is reported missing, never
+fetched. An abbreviated ID is only a name, and a refspec with a `:`, a `+` or a `^`,
 or a ref neither a tag nor a branch, is a usage error. Hints are gone:
 every host provided for serves a commit by its ID over protocol v2, and one
 that refuses, as an old server does an ID it does not advertise, only
@@ -91,13 +98,20 @@ mirror keeps its own: one deeper, or full, serves a shallower request, and
 one shallower fails a deeper one. `--depth` without a refspec is a usage
 error, as a full mirror has full history.
 
-Under the mirror's exclusive lock, each ref held already makes no
-connection: a tag or a branch moves only on `fetch --all`, and a commit,
-with all its checkout needs present, never moves. A full mirror refreshes
+Under the mirror's exclusive lock, each ref held already, with the
+history the request needs, makes no connection: a tag or a branch moves
+only on `fetch --all`, and a commit, with all its checkout needs present,
+never moves. The history a request needs is its `--depth`, or else the
+mirror's: a held ref with a shallow boundary closer than that, as a commit
+at the edge of a shallow mirror has, is fetched again at the mirror's
+depth, so that a reader gets what upstream would have given it. A full mirror refreshes
 for a tag or branch it lacks. Everything else missing is fetched by itself,
-in one fetch, at the mirror's depth, a commit by its ID alone, straight
-into the ref that keeps it; should that fetch fail, as one refused ID fails
-it all, each is fetched alone. `--no-prune` keeps a full mirror's
+in one fetch, at the mirror's depth, a commit by its ID alone, into
+`refs/git-mirror/incoming/`, where it waits until verified as a commit
+with all its checkout needs and the history asked for; only then is it
+kept, and the incoming refs are always dropped, so that an object by ID
+that is no commit, such as an annotated tag's, never leaves a ref. Should
+that fetch fail, as one refused ID fails it all, each is fetched alone. `--no-prune` keeps a full mirror's
 `fetch.prune` and `fetch.pruneTags` out of it. A ref still missing fails
 the request, with Git's own errors, held back until then, and is never
 replaced by another.
@@ -150,7 +164,8 @@ and `0cd4f731`, while its tag `v1` follows upstream.
 
 A mirror of an earlier git-mirror is upgraded in place under its lock: a
 `pinned` one becomes partial at depth 1, each `mirror.<tag>.used` its
-`mirror-ref` record. A reader fetches a kept commit by its ID over
+`mirror-ref` record. Every reader reads the earlier layout too, so that a
+dry run upgrades nothing and changes no byte. A reader fetches a kept commit by its ID over
 `file://`; the commit is a ref's tip, so even a protocol v0 reader may ask
 for it, and what it fetched it owns.
 
@@ -167,7 +182,14 @@ on the next run. A partial mirror left with no ref goes too; a full mirror
 unasked for goes once a pruning fetch succeeds and each commit it keeps is
 held by a branch or tag, or else served again. `--dry-run` asks upstream
 nothing, and `--force` removes the mirrors named, or every mirror,
-outright, asking neither age nor upstream, as `rm --force` would.
+outright, asking neither age nor upstream, as `rm --force` would, but
+never a repository git-mirror did not make: a mirror is a bare repository
+in a `<name>.git` directory with a profile, and a checkout's `.git` is
+none. A failed listing of a mirror's refs, as on a damaged `packed-refs`,
+is a failure, with Git's error shown and the mirror kept: only a listing
+that succeeded may let a mirror go for holding nothing. A mirror not there
+is skipped before its lock is taken, and every lock is made inside a
+private cache root.
 
 A request records its use under the exclusive lock cleanup takes, before
 it reports. Cleanup therefore runs first, and the request fetches anew
