@@ -39,6 +39,9 @@ chezmoi                                  = "2.74.1"
 tmux                                     = "3.8a"
 "github:ewhauser/shuck"                  = "0.2.7"
 "github:EmmyLuaLs/emmylua-analyzer-rust" = { version = "0.25.1", matching = "luafmt-" }
+# git-mirror's lint, format and types.
+ruff                                     = "0.17.8"
+ty                                       = "1.5.0"
 
 # Neovim's configuration: the release its tests run on, and its checks.
 # The editor's own toolchain is in the global configuration.

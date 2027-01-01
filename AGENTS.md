@@ -37,18 +37,18 @@ not a script elsewhere, to change what a task does.
   `tests/**/tasks.toml` the map of its tests. A task named as a shipped
   one replaces it.
 
-| Concern                | Task                    | Done by                                       | Configured by                              |
-| ---------------------- | ----------------------- | --------------------------------------------- | ------------------------------------------ |
-| Tools, environment     | `mise install`          | mise                                          | `.config/mise/`                            |
-| Packages, provisioning | `install`, `setup`      | Bun, then each package's `setup:*` step       | `package.json`, `bun.lock`                 |
-| Lint and format        | `lint`, `format`        | hk: hk-config's steps, `lua`, `zsh`, `nvim-*` | `.config/hk.pkl`                           |
-| Tests                  | `test`, `test:*`        | the chezmoi checks, Bun, and mini.test        | `.config/mise/tasks/`, `tests/`            |
-| What CI runs           | `check --all`           | `lint` and `test`                             | `.github/workflows/`                       |
-| Commits                | `commit`, `commit:lint` | commitizen and commitlint                     | `.commitlintrc.mts`                        |
-| Spelling               | `words:add`             | CSpell                                        | `.config/cspell.json`                      |
-| Agent skills           | `skills`                | the skills CLI, then `scripts/link-skills`    | `skills-lock.json`, `skills/`              |
-| Dependency source      | `vendir`                | vendir, into `vendor/`                        | `package.json`'s `vendir`                  |
-| Worktrees              |                         | worktrunk, running `mise install` in each     | `.config/overlay/wt.toml`                  |
+| Concern                | Task                    | Done by                                                 | Configured by                              |
+| ---------------------- | ----------------------- | ------------------------------------------------------- | ------------------------------------------ |
+| Tools, environment     | `mise install`          | mise                                                    | `.config/mise/`                            |
+| Packages, provisioning | `install`, `setup`      | Bun, then each package's `setup:*` step                 | `package.json`, `bun.lock`                 |
+| Lint and format        | `lint`, `format`        | hk: hk-config's steps, `lua`, `zsh`, `nvim-*`, `python` | `.config/hk.pkl`                           |
+| Tests                  | `test`, `test:*`        | the chezmoi checks, Bun, and mini.test                  | `.config/mise/tasks/`, `tests/`            |
+| What CI runs           | `check --all`           | `lint` and `test`                                       | `.github/workflows/`                       |
+| Commits                | `commit`, `commit:lint` | commitizen and commitlint                               | `.commitlintrc.mts`                        |
+| Spelling               | `words:add`             | CSpell                                                  | `.config/cspell.json`                      |
+| Agent skills           | `skills`                | the skills CLI, then `scripts/link-skills`              | `skills-lock.json`, `skills/`              |
+| Dependency source      | `vendir`                | vendir, into `vendor/`                                  | `package.json`'s `vendir`                  |
+| Worktrees              |                         | worktrunk, running `mise install` in each               | `.config/overlay/wt.toml`                  |
 
 Each tool reads a shared configuration from its `@chewygumxx` package,
 which the file named here extends or imports; a setting of this
@@ -186,6 +186,10 @@ with `mise run act`.
 - The `lua` step formats and checks Lua with luafmt and the nearest
   `.luacheckrc`; the `zsh` step runs `zsh -n` and shuck on Zsh source.
   Chezmoi's `symlink_*` files hold paths, and no step reads them.
+- The `python` step lints and formats `git-mirror`, the typed Python
+  script, with Ruff, and `python-types` checks its types with ty. Each
+  is configured in `.config/`, where neither looks by itself, and names
+  its scripts, since chezmoi's names have no extension.
 - Neovim's configuration keeps its own tools: the `nvim` step runs
   luafmt and selene, `nvim-queries` ts_query_ls, and `nvim-types` and
   `nvim-docs`, which the pre-commit hook leaves to CI, LuaLS and the
@@ -193,10 +197,11 @@ with `mise run act`.
   pre-commit hook under hk's own Pkl evaluator, so `.config/hk.pkl`
   restates that hook.
 - ShellCheck and shfmt apply to the repository's tooling, not to
-  `home/`, `root/` or `skills/`; Biome to everything outside `home/` and
-  `root/`. The Markdown steps apply to the root documents, `skills/`,
-  `tests/` and `docs/`' living pages; deployed files and `docs/`' dated
-  records keep their own formats.
+  `home/`, `root/`, `skills/` or the Bash `git-mirror` kept as the
+  Python one's reference in `tests/git-mirror/reference/`; Biome to
+  everything outside `home/` and `root/`. The Markdown steps apply to
+  the root documents, `skills/`, `tests/` and `docs/`' living pages;
+  deployed files and `docs/`' dated records keep their own formats.
 - `tests/AGENTS.md` describes the tests and their map. For one section of
   the environment check, run
   `mise exec -- .github/scripts/check-environment zsh`.
