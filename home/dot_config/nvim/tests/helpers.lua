@@ -222,4 +222,41 @@ M.announced = function(act)
     return said
 end
 
+--- Records every process `vim.system` starts from here on, and returns a
+--- function that restores `vim.system`, waits each process out, then runs
+--- whatever their exit callbacks scheduled. Call it before `after_each`
+--- deletes a repository a test worked in: an asynchronous process still
+--- running there when it goes fails with git's "Unable to read current
+--- working directory", and its report lands in whichever test comes next.
+---@return fun() settle
+M.track_system = function()
+    local system = vim.system
+    ---@type vim.SystemObj[]
+    local started = {}
+
+    ---@diagnostic disable-next-line: duplicate-set-field
+    vim.system = function(cmd, opts, on_exit)
+        local process         = system(cmd, opts, on_exit)
+        started[#started + 1] = process
+        return process
+    end
+
+    return function()
+        vim.system = system
+        for _, process in ipairs(started) do
+            process:wait()
+        end
+        -- Scheduled after every report the exit callbacks queued, so it
+        -- running means they all have
+        local flushed = false
+        vim.schedule(function()
+            flushed = true
+        end)
+        vim.wait(10000, function()
+            return flushed
+        end, 10
+        )
+    end
+end
+
 return M
