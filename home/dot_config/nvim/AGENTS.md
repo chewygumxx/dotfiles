@@ -78,11 +78,12 @@ that reaches no narrower file.
 ## Conventions
 
 - **File headers**: as the dotfiles repository's `AGENTS.md` describes;
-  `XXInsertHeader` generates one. Markdown splits the three: `spdx:` is a
-  frontmatter key, the box an HTML comment beneath the frontmatter and the
-  modeline an HTML comment on the last line, all rendered by
-  `util.header.frontmatter`, the only description of that shape: copy a sibling
-  or call it rather than assembling one by hand.
+  `XXInsertHeader` generates one. Markdown has no frontmatter and no SPDX
+  line, which `REUSE.toml` gives: the box is an HTML comment on the first
+  lines and the modeline an HTML comment on the last, rendered by
+  `util.header.markdown`; copy a sibling or call it rather than assembling
+  one by hand. `util.header.frontmatter` keeps the frontmatter form for
+  `util.nex`'s notes, whose frontmatter it reads.
 - **Indentation**: owned by `.editorconfig`, 4 spaces except 2 for `*.md` and
   `*.scm`, and Lua additionally by `luafmt`'s `max_line_width = 80`.
 - **Lua annotations vs. `luafmt`**: two habits exist because the formatter will

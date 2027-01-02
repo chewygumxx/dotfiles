@@ -182,10 +182,10 @@ through.
 **File headers.** Nearly every tracked file opens with a modeline, an SPDX
 identifier and a boxed comment naming the repository and the file's path within
 it. `XXInsertHeader` writes one, a GitHub Action corrects drift on every push,
-and Markdown files split the three: the SPDX identifier is a `spdx:` key in the
-YAML frontmatter, the box an HTML comment beneath it, and the modeline an HTML
-comment on the last line. Saving one keeps `title:`, `mtime:` and the box in
-step with the document.
+and Markdown files split them: the box is an HTML comment on the first lines
+and the modeline an HTML comment on the last, with no frontmatter and no SPDX
+identifier, which `REUSE.toml` gives. Saving a note with frontmatter keeps its
+`title:`, `mtime:` and box in step with the document.
 
 ## Contributing
 

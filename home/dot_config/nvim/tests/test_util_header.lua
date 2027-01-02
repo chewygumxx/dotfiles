@@ -76,7 +76,7 @@ describe("util.header.insert", function()
         eq(lines_of(bufnr), {
             "#!/usr/bin/env lua",
             "-- vim:set expandtab shiftwidth=4 filetype=lua:",
-            "-- SPDX-License-Identifier: GPL-3.0-only",
+            "-- SPDX-License-Identifier: (0BSD OR CC0-1.0)",
             "",
             "--",
             "--",
@@ -100,26 +100,15 @@ describe("util.header.insert", function()
         end
     end)
 
-    it("wraps a markdown header in frontmatter", function()
+    it("heads a markdown file with the box alone", function()
         local md = dir .. "/note.md"
         vim.fn.writefile({ "body" }, md)
         local bufnr = opened(md, "markdown")
         header.insert(md, bufnr)
 
-        -- Frontmatter and box at the head, modeline at the foot: the file
-        -- opens with a valid YAML document and Vim still reads a modeline
-        -- from its last lines
-        local today = tostring(os.date("%Y-%m-%d"))
+        -- The box at the head and the modeline at the foot, with no
+        -- frontmatter: REUSE.toml gives the licence, the heading the title
         eq(lines_of(bufnr), {
-            "---",
-            "ctime: " .. today,
-            "mtime: " .. today,
-            "spdx: GPL-3.0-only",
-            "title: XXTITLE",
-            "description:",
-            "tags:",
-            "---",
-            "",
             "<!--",
             "   -",
             "   - ~example-owner/example-repo.git",
