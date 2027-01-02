@@ -28,6 +28,17 @@ chezmoi apply
 
 The files under `root/` are applied by hand.
 
+### Notification sounds
+
+Herdr and h2t have sound turned off by default. To enable it, put your
+own `notify.mp3`, `done.mp3` and `request.mp3` in `~/.local/share/audio/`
+and set `enabled = true` under `[ui.sound]` in
+[`ui.toml`](./home/dot_config/herdr/settings/ui.toml).
+
+Earlier versions included `notify.mp3`, generated with
+[elevenlabs.io](https://elevenlabs.io/), and `beep.mp3` from
+[SoundJay](https://www.soundjay.com/).
+
 ## Layout
 
 | Path        | Holds                                                         |
