@@ -23,6 +23,12 @@
 #
 
 (($+commands[codex])) || return 127
+# What the session's commands write to a temporary file stays in a
+# directory of its own, which systemd-tmpfiles ages out.
+if [[ -n "${CGXX_AGENT_TMPDIR:-}" ]]; then
+    local -x TMPDIR="$CGXX_AGENT_TMPDIR/codex-${UID}"
+    command mkdir -p -m 700 -- "$TMPDIR" || return
+fi
 
 if [[ -n "${TMUX-}" && "${HERDR_ENV-}" != 1 && ${@[(Ie)--no-daemon]} -eq 0 ]]; then
     command codex --no-daemon "$@"

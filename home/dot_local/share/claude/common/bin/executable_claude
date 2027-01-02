@@ -51,6 +51,13 @@ __info "-- Wrapper Script for Claude Code"
 
 # Ignored within claude settings.json `env` block. Must set here:
 export CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT=1
+# What the session's commands write to a temporary file stays in a
+# directory of its own, which systemd-tmpfiles ages out.
+if [[ -n "${CGXX_AGENT_TMPDIR:-}" ]]; then
+    export TMPDIR="$CGXX_AGENT_TMPDIR/claude-${UID}"
+    command mkdir -p -m 700 -- "$TMPDIR" ||
+        __fatal "-$?" "Failed to create TMPDIR at '$TMPDIR'"
+fi
 export CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME=1
 
 # ------------

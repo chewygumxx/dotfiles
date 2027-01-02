@@ -306,7 +306,8 @@ function check_systemd() {
     [[ "$(value PATH "$out")" == "$path_prefix"* ]] ||
         fail "bare PATH: expected to start ${(qq)path_prefix}, got ${(qq)$(value PATH "$out")}"
     local line
-    local -a roots=("$fixture_home/" /run/user/)
+    # /tmp is a root of its own: CGXX_AGENT_TMPDIR lives under it.
+    local -a roots=("$fixture_home/" /run/user/ /tmp/)
     for line in ${(f)"$(registry_lines linux "$baseline")"}; do
         roots+=("${line#*=}")
     done
@@ -394,7 +395,7 @@ function check_zsh() {
     expect "linux bare PAGER" "$(value PAGER "$out")" 'less -R'
     expect "linux bare SSH_AUTH_SOCK" "$(value SSH_AUTH_SOCK "$out")" \
         "/run/user/$uid/ssh-agent-protonpass.socket"
-    assert_rooted "linux bare" "$(registry_lines linux "$out")" "$fixture_home/" /run/user/
+    assert_rooted "linux bare" "$(registry_lines linux "$out")" "$fixture_home/" /run/user/ /tmp/
 
     # agrees_with_systemd: both outputs, expanded, give every name the same
     # value, with and without an inherited XDG directory.
