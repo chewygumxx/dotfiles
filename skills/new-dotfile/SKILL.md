@@ -92,7 +92,14 @@ and the boxed `~chewygumxx/dotfiles.git` / `::: :/<repo path>` lines in the
 file's comment syntax (`#`, `--`, `//`, `/* */`, and in Markdown an HTML
 comment on the first lines, with no frontmatter or SPDX line). Formats with no
 comments (plain `.json`) get none. A shebang, if any, stays on line 1. CI's
-`sync-header-metadata` fixes path drift later.
+`sync-header-metadata` fixes path drift later. A chezmoi template's SPDX
+line is fenced by `{{- /* REUSE-IgnoreStart */ -}}` and
+`{{- /* REUSE-IgnoreEnd */ -}}`, as its siblings' are.
+
+A file copied from a tool's defaults or another project, such as a
+dumped default configuration, is that project's: give its licence in the
+header's SPDX line, add an annotation naming the licence and its holders to
+`REUSE.toml`, and its text to `LICENSES/` with `reuse download <id>`.
 
 ## 5. Commit scope
 

@@ -1,5 +1,5 @@
 ; vim:set expandtab shiftwidth=2 filetype=query:
-; SPDX-License-Identifier: (0BSD OR CC0-1.0)
+; SPDX-License-Identifier: GPL-3.0-only
 ;
 ;
 ; ~chewygumxx/dotfiles.git

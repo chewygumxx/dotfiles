@@ -149,6 +149,16 @@ sibling of the same type. CI syncs the headers on pushes to `main` and on
 pull requests from this repository, committing corrections as
 `chore: Sync header metadata`.
 
+A chezmoi template's header is template comments, whose `*/ -}}` REUSE
+would read into the licence: the SPDX line sits between
+`{{- /* REUSE-IgnoreStart */ -}}` and `{{- /* REUSE-IgnoreEnd */ -}}`, and
+`REUSE.toml` gives the licence instead. A file copied or derived from
+another project keeps that project's licence: its header names it, and an
+annotation in `REUSE.toml` names it and the copyright holders, with the
+licence's text in `LICENSES/`. Others' images and sounds, which this
+repository cannot license, are `LicenseRef-NotLicensed`. `mise run lint`'s
+`reuse` step checks every file has both.
+
 ### Indentation
 
 Per `.editorconfig`, 4 spaces by default and 2 for `*.md`, LF line

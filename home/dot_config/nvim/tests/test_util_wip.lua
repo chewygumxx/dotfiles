@@ -47,6 +47,10 @@ describe("util.wip.snapshot", function()
     ---@type fun(msg: string, level?: integer, opts?: table)
     local notify
 
+    --- Waits out the processes a case started; see helpers.track_system
+    ---@type fun()
+    local settle
+
     --- Reads back what ref stores for path, byte for byte. `text = true`
     --- is deliberately omitted: it rewrites "\r\n" to "\n", which would
     --- hide exactly the line-ending behaviour being asserted.
@@ -91,6 +95,7 @@ describe("util.wip.snapshot", function()
     end
 
     before_each(function()
+        settle    = helpers.track_system()
         notify    = quieten()
         dir, file = helpers.repo({
             branch   = branch,
@@ -104,6 +109,7 @@ describe("util.wip.snapshot", function()
     end)
 
     after_each(function()
+        settle()
         vim.notify = notify
         vim.api.nvim_buf_delete(buf, { force = true })
         vim.fn.delete(dir, "rf")
@@ -421,10 +427,15 @@ describe("util.wip.autocmd", function()
     ---@type fun(msg: string, level?: integer, opts?: table)
     local notify
 
+    --- Waits out the processes a case started; see helpers.track_system
+    ---@type fun()
+    local settle
+
     ---@type integer
     local debounce
 
     before_each(function()
+        settle    = helpers.track_system()
         notify    = quieten()
         dir, file = helpers.repo({
             branch   = branch,
@@ -451,6 +462,7 @@ describe("util.wip.autocmd", function()
         -- gives: emptying the group is what stops these autocmds firing
         -- during every later test file
         vim.api.nvim_create_augroup("cgxx.wip", { clear = true })
+        settle()
         wip.debounce = debounce
         vim.notify   = notify
         vim.api.nvim_buf_delete(buf, { force = true })

@@ -1,0 +1,8 @@
+The files marked LicenseRef-NotLicensed are the works of others: images,
+sound effects and animations kept here for the owner's personal setup.
+
+This repository grants no licence to them. Neither the BSD Zero Clause
+License nor CC0 1.0, under which the rest of the repository is offered,
+applies to them. Each remains under whatever terms its copyright holder
+sets; ask that holder for any permission to copy, modify or redistribute
+it.
