@@ -8,7 +8,7 @@
 //
 //
 
-// vendor/ restored through the installed @chewygumxx/vendir-config, with
+// vendor/ restored through the installed @chewygumxx/vendor-source, with
 // chezmoi isolated from personal dotfiles. A counting loopback server
 // stands in for GitHub, serving `git archive` tarballs of a fixture
 // repository; each disposable worktree's lock names the committed lock's
@@ -37,8 +37,8 @@ import { join } from "node:path";
 
 const repository = join(import.meta.dir, "..");
 const lockPath = ".config/vendor.lock.toml";
-const installed = join(repository, "node_modules/@chewygumxx/vendir-config");
-const cli = join(installed, "bin/cgxx-vendir.js");
+const installed = join(repository, "node_modules/@chewygumxx/vendor-source");
+const cli = join(installed, "bin/cgxx-vendor.js");
 const sources = ["chezmoi", "emmylua-analyzer-rust", "hk"];
 
 type Entry = { path: string; ref: string; commit: string; url: string };
@@ -177,7 +177,7 @@ const baseline = (sha: string) => {
 const environment = (extra: Record<string, string> = {}) => ({
     PATH: process.env.PATH ?? "/usr/bin:/bin",
     HOME: join(root, "home"),
-    CGXX_VENDIR_CACHE: join(root, "cache"),
+    CGXX_VENDOR_CACHE: join(root, "cache"),
     MISE_GLOBAL_CONFIG_FILE: join(root, "home/global-mise.toml"),
     HTTPS_PROXY: "http://127.0.0.1:9",
     HTTP_PROXY: "http://127.0.0.1:9",
@@ -255,7 +255,7 @@ afterEach(() => {
     rmSync(root, { recursive: true, force: true });
 });
 
-describe("the installed vendir-config", () => {
+describe("the installed vendor-source", () => {
     it("checks the committed lock, whatever the global mise configuration", async () => {
         // mise's own state, its trust of this checkout included, stays.
         const { status, stderr } = await run(
@@ -302,15 +302,15 @@ describe("the installed vendir-config", () => {
         expect(sha).not.toBe(tip);
     });
 
-    it("restores in setup, which CGXX_VENDIR_SYNC=0 skips", async () => {
+    it("restores in setup, which CGXX_VENDOR_SYNC=0 skips", async () => {
         const tasks = Bun.TOML.parse(
             readFileSync(join(installed, "tasks.toml"), "utf8"),
         ) as { task_templates: Record<string, { run: string }> };
-        const setup = tasks.task_templates["cgxx:setup:vendir"]?.run ?? "";
+        const setup = tasks.task_templates["cgxx:setup:vendor"]?.run ?? "";
         const sha = commit({ a: "a\n" });
         const dir = worktree("w1", entries(sha));
         expect(
-            (await run(["sh", "-c", setup], dir, { CGXX_VENDIR_SYNC: "0" }))
+            (await run(["sh", "-c", setup], dir, { CGXX_VENDOR_SYNC: "0" }))
                 .status,
         ).toBe(0);
         expect(existsSync(join(dir, "vendor"))).toBe(false);
@@ -341,7 +341,7 @@ describe("the installed vendir-config", () => {
         expect((await restore(one)).status).toBe(1);
         expect(inventory(join(one, "vendor/hk"))).toEqual(baseline(bad));
         expect(readdirSync(join(one, "vendor")).sort()).toEqual([
-            ".cgxx-vendir.json",
+            ".cgxx-vendor.json",
             ...sources,
         ]);
         expect(inventory(join(two, "vendor"))).toEqual(other);
