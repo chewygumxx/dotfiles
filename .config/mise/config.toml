@@ -51,7 +51,7 @@ ty   = "1.5.0"
 # The editor's own toolchain is in the global configuration.
 "github:neovim/neovim"           = "0.12.5"
 "aqua:LuaLS/lua-language-server" = "3.19.1"
-"aqua:Kampfkarren/selene"        = "0.31.0"
+"aqua:Kampfkarren/selene"        = { version = "0.31.0", os = [ "linux/x64", "macos" ] }
 "github:ribru17/ts_query_ls"     = "3.16.0"
 emmylua_doc_cli                  = { version = "0.25.1", matching = "emmylua_doc_cli" }
 

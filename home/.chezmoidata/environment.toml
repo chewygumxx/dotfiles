@@ -115,6 +115,15 @@ value = "firefox"
 name  = "TERMCMD"
 value = "wezterm"
 
+[[environment.variables]]
+name    = "CGXX_AGENT_TMPDIR"
+os      = { linux = "/tmp/agents", android = "${PREFIX}/tmp/agents" }
+comment = """
+Where the agents' wrappers, Claude Code's and Codex's, point TMPDIR, one
+directory each, so what their commands leave behind stays out of /tmp
+itself. systemd-tmpfiles, by user-tmpfiles.d/agents.conf, empties it of
+anything three days old."""
+
 # ------------------------
 # Per-Tool XDG Relocation
 # ------------------------
