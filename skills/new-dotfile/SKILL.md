@@ -87,7 +87,7 @@ a Termux-only one in the chewytop block. Scripts are listed as
 
 The `header-metadata` plugin writes the house header into each new file on
 Write, copied from the nearest headed sibling. Confirm the result: modeline
-with the right `filetype=`, `SPDX-License-Identifier: GPL-3.0-only`, and the
+with the right `filetype=`, `SPDX-License-Identifier` of `(0BSD OR CC0-1.0)`, and the
 boxed `~chewygumxx/dotfiles.git` / `::: :/<repo path>` lines in the file's
 comment syntax (`#`, `--`, `//`, `/* */`, HTML comment after YAML frontmatter
 in Markdown). Formats with no comments (plain `.json`) get none. A shebang, if

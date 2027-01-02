@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 # vim:set expandtab shiftwidth=4 tabstop=4 textwidth=72 filetype=zsh:
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
 
 #
 #

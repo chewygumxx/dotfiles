@@ -10,7 +10,7 @@ description: >-
   setting, add-on or extension gets onto the machine.
 ctime: 2026-11-04
 mtime: 2026-11-05
-spdx: GPL-3.0-only
+spdx: (0BSD OR CC0-1.0)
 tags:
   - agents
   - skill

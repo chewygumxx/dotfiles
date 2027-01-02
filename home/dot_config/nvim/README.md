@@ -215,6 +215,7 @@ anything structural.
 
 ## Licence
 
-GPL-3.0-only, as the rest of the repository. See its `LICENSE`.
+`(0BSD OR CC0-1.0)`, as the rest of the repository: see its `REUSE.toml`
+and `LICENSES/`.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

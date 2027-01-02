@@ -1,6 +1,6 @@
 #!/bin/false
 -- vim:set expandtab shiftwidth=4 filetype=lua foldlevel=3 foldmethod=expr:
--- SPDX-License-Identifier: GPL-3.0-only
+-- SPDX-License-Identifier: (0BSD OR CC0-1.0)
 
 --
 --

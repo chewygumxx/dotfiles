@@ -1,5 +1,5 @@
 # vim:set textwidth=78 tabstop=8 filetype=help:
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
 
 #
 #

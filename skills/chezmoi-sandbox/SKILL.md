@@ -8,7 +8,7 @@ description: >-
   the chezmoi apply guard blocks a command.
 ctime: 2026-10-09
 mtime: 2026-11-10
-spdx: GPL-3.0-only
+spdx: (0BSD OR CC0-1.0)
 tags:
   - claude
   - skill
