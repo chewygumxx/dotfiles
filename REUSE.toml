@@ -35,12 +35,269 @@ SPDX-FileCopyrightText  = [
 ]
 SPDX-License-Identifier = "WTFPL"
 
-# mpv's own overview of its source, copied from its DOCS/.
+# mpv's own files, copied from its etc/ and DOCS/: mpv as a whole is
+# GPLv2+, and its Copyright file leaves these to that.
 [[annotations]]
-path                    = "home/dot_config/mpv/tech-overview.txt"
+path                    = [
+    "home/dot_config/mpv/encoding-profiles.conf",
+    "home/dot_config/mpv/mplayer-input.conf",
+    "home/dot_config/mpv/restore-old-bindings.conf",
+    "home/dot_config/mpv/restore-osc-bindings.conf",
+    "home/dot_config/mpv/tech-overview.txt",
+]
 precedence              = "override"
 SPDX-FileCopyrightText  = "mpv developers"
 SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# mpv's etc/input.conf and etc/mpv.conf, edited here.
+[[annotations]]
+path                    = [
+    "home/dot_config/mpv/input.conf",
+    "home/dot_config/mpv/mpv.conf",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "mpv developers",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Zellij's default configuration, as `zellij setup --dump-config` wrote it,
+# edited here.
+[[annotations]]
+path                    = "home/dot_config/zellij/config.kdl"
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "2020 Zellij contributors",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "MIT"
+
+# yazi's presets, keymap-default.toml, yazi-default.toml and
+# theme-dark.toml, edited here.
+[[annotations]]
+path                    = [
+    "home/dot_config/yazi/keymap.toml",
+    "home/dot_config/yazi/theme.toml",
+    "home/dot_config/yazi/yazi.toml",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "2023 sxyazi",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "MIT"
+
+# fast-syntax-highlighting's default theme, edited here.
+[[annotations]]
+path                    = "home/dot_config/fsh/my-theme.ini"
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "2010-2016 zsh-syntax-highlighting contributors",
+    "fast-syntax-highlighting contributors",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# btop's configuration, which btop writes with its own comments.
+[[annotations]]
+path                    = "home/dot_config/btop/btop.conf"
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "2021 Aristocratos <jakob@qvantnet.com>",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "Apache-2.0"
+
+# The files nushell installs on its first run, with its comments.
+[[annotations]]
+path                    = [
+    "home/dot_config/nushell/config.nu",
+    "home/dot_config/nushell/env.nu",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = "2019-2025 The Nushell Project Developers"
+SPDX-License-Identifier = "MIT"
+
+# glow's default configuration, as `glow config` writes it.
+[[annotations]]
+path                    = "home/dot_config/glow/glow.yml"
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "2019-2027 Charmbracelet, Inc",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "MIT"
+
+# Termux:Styling's colour schemes, copied whole; Base16's and Tokyo
+# Night's palettes are their authors'.
+[[annotations]]
+path                    = [
+    "home/dot_config/termux/colors/base16_chalk_dark.colors.properties",
+    "home/dot_config/termux/colors/base16_isotope_dark.colors.properties",
+    "home/dot_config/termux/colors/tokyonight_dark.colors.properties",
+    "home/dot_config/termux/colors/zenburn.colors.properties",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "Termux developers",
+    "Chris Kempson",
+    "Jan T. Sott",
+    "Folke Lemaitre",
+]
+SPDX-License-Identifier = "GPL-3.0-only"
+
+# termux-tools' sample termux.properties, whose comments this keeps.
+[[annotations]]
+path                    = "home/dot_config/termux/termux.properties"
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "Termux developers",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "GPL-3.0-only"
+
+# Neorg's bundled queries, edited here.
+[[annotations]]
+path                    = [
+    "home/dot_config/nvim/queries/norg/folds.scm",
+    "home/dot_config/nvim/queries/norg/highlights.scm",
+    "home/dot_config/nvim/queries/norg_meta/highlights.scm",
+    "home/dot_config/nvim/queries/norg_meta/indents.scm",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "Neorg contributors",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "GPL-3.0-only"
+
+# nvim-treesitter's Markdown highlight queries, edited here.
+[[annotations]]
+path                    = [
+    "home/dot_config/nvim/queries/markdown/highlights.scm",
+    "home/dot_config/nvim/queries/markdown_inline/highlights.scm",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "nvim-treesitter contributors",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "Apache-2.0"
+
+# The injections of mise's Neovim cookbook page, extended here.
+[[annotations]]
+path                    = [
+    "home/dot_config/nvim/queries/bash/injections.scm",
+    "home/dot_config/nvim/queries/javascript/injections.scm",
+    "home/dot_config/nvim/queries/python/injections.scm",
+    "home/dot_config/nvim/queries/toml/injections.scm",
+    "home/dot_config/nvim/queries/zsh/injections.scm",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "2025-2027 Jeff Dickey",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "MIT"
+
+# gallery-dl's own output: its --help and --extractor-info.
+[[annotations]]
+path                    = [
+    "home/net/gallery-dl/filename.scr.txt",
+    "home/net/gallery-dl/options.scr.txt",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = "2017-2026 Mike Fährmann"
+SPDX-License-Identifier = "GPL-2.0-only"
+
+# ly's default configuration, language file and startup script, edited
+# here.
+[[annotations]]
+path                    = [
+    "root/etc/ly/config.ini",
+    "root/etc/ly/executable_startup.sh",
+    "root/etc/ly/lang/en.ini",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "The Fairy Glade",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "WTFPL"
+
+# systemd's logind.conf, edited here.
+[[annotations]]
+path                    = "root/etc/systemd/logind.conf"
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "systemd contributors",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+# Arch's pacman configuration, from pacman's own, edited here.
+[[annotations]]
+path                    = [
+    "root/etc/makepkg.conf",
+    "root/etc/makepkg.conf.d/rust.conf",
+    "root/etc/pacman.conf",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "Pacman Development Team <pacman-dev@lists.archlinux.org>",
+    "Arch Linux Contributors",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# sudo's default sudoers, edited here.
+[[annotations]]
+path                    = "root/etc/private_sudoers"
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "1994-1996, 1998-2026 Todd C. Miller <Todd.Miller@sudo.ws>",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "ISC"
+
+# Arch's grub package's /etc/default/grub, edited here.
+[[annotations]]
+path                    = "root/etc/default/grub"
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "Arch Linux Contributors",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "0BSD"
+
+# Arch's locale.gen: its header Arch's, the locales glibc's list.
+[[annotations]]
+path                    = "root/etc/locale.gen"
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "Arch Linux Contributors",
+    "Free Software Foundation, Inc.",
+    "Contributors to dotfiles",
+]
+SPDX-License-Identifier = "0BSD AND LGPL-2.1-or-later"
+
+# Others' works, which this repository does not license: wallpapers and
+# avatars, SoundJay's beep and sounds of unrecorded origin, and ly's
+# black hole animation, converted from a video.
+[[annotations]]
+path                    = [
+    "home/ref/audio/beep/*.mp3",
+    "home/ref/image/profile/*.gif",
+    "home/ref/image/profile/*.jpg",
+    "home/ref/image/profile/*.png",
+    "home/ref/image/profile/*.svg",
+    "home/ref/image/top/wallpaper/cyberpunk/*.jpeg",
+    "root/etc/ly/executable_blackhole-smooth-240x67.dur",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = "Their respective copyright holders"
+SPDX-License-Identifier = "LicenseRef-NotLicensed"
 
 # These quote SPDX tags in their contents, as data or prose, which are not
 # their own licence.
