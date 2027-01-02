@@ -12,11 +12,11 @@
 .env*
 *.local.*
 
-# Raw wordlist used to (re)generate spell/en.utf-8.spl via :mkspell;
-# third-party-derived and large, not worth tracking. Only the compiled
-# .spl is tracked, and the personal `zg` list, `spell/en.utf-8.add`, which
-# 'spellfile' points at. Its compiled `.add.spl` is rebuilt on demand by
-# `util.spell`, so it is not.
+# The compiled spell files. en.utf-8.spl is compiled on apply, by
+# run_onchange_after_nvim-spell, from the word list chezmoi fetches as an
+# external; the personal `zg` list, `spell/en.utf-8.add`, which 'spellfile'
+# points at, is tracked, and its `.add.spl` is rebuilt on demand by
+# `util.spell`.
 /words.txt
 /words_alpha.txt
-/spell/*.add.spl
+/spell/*.spl

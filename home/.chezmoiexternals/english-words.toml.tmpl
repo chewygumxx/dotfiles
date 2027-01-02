@@ -1,0 +1,21 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/.chezmoiexternals/english-words.toml.tmpl
+#
+#
+
+# The seed of Neovim's English spell file: dwyl/english-words' letters-only
+# list, in the public domain by the Unlicense, pinned by commit and checksum.
+# run_onchange_after_nvim-spell compiles it into ~/.config/nvim/spell/ with
+# `:mkspell`, so the compiled, binary en.utf-8.spl is never tracked. Bump the
+# commit and the checksum together.
+{{- if lookPath "nvim" }}
+[".local/share/nvim/spell-seed/words_alpha.txt"]
+    type = "file"
+    refreshPeriod = {{ .externals.refreshPeriod | quote }}
+    url = "https://raw.githubusercontent.com/dwyl/english-words/20f5cc9b3f0ccc8ce45d814c532b7c2031bba31c/words_alpha.txt"
+    checksum.sha256 = "3ed0c94610d8bcf7c11bbb49c56aa49c7234d32b66824df91f554169e572da48"
+{{- end }}

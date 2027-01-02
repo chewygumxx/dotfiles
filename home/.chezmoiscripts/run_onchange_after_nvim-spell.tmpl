@@ -1,0 +1,45 @@
+{{- /*
+    The seed's checksum, from the external that fetches it, so that chezmoi
+    compiles the spell file again whenever the pinned seed changes, and only
+    then: the personal word list, spell/en.utf-8.add, which `zg` writes many
+    times a day, compiles by itself into its own .add.spl.
+*/ -}}
+{{- $external := include (joinPath .chezmoi.sourceDir ".chezmoiexternals/english-words.toml.tmpl") -}}
+{{- $seed := $external | regexFind "[0-9a-f]{64}" -}}
+#!/bin/sh
+# vim:set expandtab shiftwidth=4 filetype=sh:
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/home/.chezmoiscripts/run_onchange_after_nvim-spell.tmpl
+#
+#
+
+#
+# Compiles Neovim's English spell file, ~/.config/nvim/spell/en.utf-8.spl,
+# from the word list home/.chezmoiexternals/english-words.toml.tmpl fetches.
+# `:mkspell!` takes under a second on it. Run again whenever the seed's
+# checksum changes:
+#
+#   {{ $seed }}
+#
+
+set -eu
+
+command -v nvim >/dev/null 2>&1 || exit 0
+seed="{{ .chezmoi.homeDir }}/.local/share/nvim/spell-seed/words_alpha.txt"
+spell="{{ .chezmoi.homeDir }}/.config/nvim/spell"
+[ -f "$seed" ] || {
+    printf 'nvim-spell: %s is missing; chezmoi fetches it as an external\n' "$seed" >&2
+    exit 1
+}
+mkdir -p -- "$spell"
+nvim --headless --clean \
+    -c "silent mkspell! $spell/en.utf-8.spl $seed" \
+    -c 'qa!' </dev/null
+[ -s "$spell/en.utf-8.spl" ] || {
+    printf 'nvim-spell: mkspell wrote no %s/en.utf-8.spl\n' "$spell" >&2
+    exit 1
+}
