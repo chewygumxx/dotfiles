@@ -19,6 +19,7 @@ fail() {
 script_dir="$(dirname -- "${BASH_SOURCE[0]}")"
 repo_root="$(cd -- "$script_dir/../.." && pwd)"
 chezmoi_bin="$(command -v chezmoi)"
+readlink_bin="$(command -v readlink)"
 sandbox="$(mktemp -d "${TMPDIR:-/tmp}/check-chezmoi.XXXXXX")"
 trap 'rm -rf -- "$sandbox"' EXIT
 touch "$sandbox/chezmoi.toml"
@@ -93,6 +94,7 @@ desktop_data='{"chezmoi":{"os":"linux","hostname":"chewytop"}}'
 termux_data='{"chezmoi":{"os":"android","hostname":"chewytele","destDir":"/data/data/com.termux/files/home"}}'
 
 make_fixture "$desktop" zsh nvim systemctl chromium firefox
+ln -s -- "$readlink_bin" "$desktop/bin/readlink"
 run_chezmoi "$desktop" --override-data "$desktop_data" managed >"$desktop/managed"
 expect_managed "$desktop" \
     .zshenv \
@@ -114,6 +116,10 @@ expect_managed "$desktop" \
     .config/systemd/user/hyprland-post.target.wants/ssh-agent-protonpass.service \
     .local/share/mozilla/firefox/chewyfox/user.js
 expect_ignored "$desktop" \
+    .local/share/audio/beep.mp3 \
+    .local/share/audio/done.mp3 \
+    .local/share/audio/notify.mp3 \
+    .local/share/audio/request.mp3 \
     .config/termux/termux.properties \
     .config/nvim/AGENTS.md \
     .config/nvim/scripts \
@@ -145,6 +151,20 @@ make_fixture "$without_zsh"
 run_chezmoi "$without_zsh" --override-data "$desktop_data" managed >"$without_zsh/managed"
 expect_ignored "$without_zsh" .zshenv .config/zsh/.zshenv .config/nvim/init.lua
 printf '%s\n' 'chezmoi managed paths passed'
+
+# An old link may have used a fallback. Leave personal files and even
+# broken links to other locations alone.
+audio="$desktop/dest/.local/share/audio"
+mkdir -p -- "$audio"
+ln -s -- "$sandbox/home/ref/audio/beep/beep.mp3" "$audio/beep.mp3"
+ln -s -- "$sandbox/home/ref/audio/beep/notify.mp3" "$audio/done.mp3"
+ln -s -- "$desktop/dest/private.mp3" "$audio/request.mp3"
+printf '%s\n' 'local sound' >"$audio/notify.mp3"
+run_chezmoi "$desktop" --override-data "$desktop_data" apply --include=remove
+[[ ! -L $audio/beep.mp3 && ! -L $audio/done.mp3 ]] || fail 'kept an obsolete audio link'
+[[ -L $audio/request.mp3 ]] || fail 'removed a personal audio link'
+grep -Fxq 'local sound' "$audio/notify.mp3" || fail 'changed a personal sound'
+printf '%s\n' 'chezmoi notification sound upgrade passed'
 
 zsh_config="$desktop/dest/.config/zsh"
 zsh_env="$zsh_config/env"

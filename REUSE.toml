@@ -282,12 +282,10 @@ SPDX-FileCopyrightText  = [
 ]
 SPDX-License-Identifier = "0BSD AND LGPL-2.1-or-later"
 
-# Others' works, which this repository does not license: wallpapers and
-# avatars, SoundJay's beep and sounds of unrecorded origin, and ly's
-# black hole animation, converted from a video.
+# Others' works, which this repository does not license: wallpapers,
+# avatars and ly's black hole animation, converted from a video.
 [[annotations]]
 path                    = [
-    "home/ref/audio/beep/*.mp3",
     "home/ref/image/profile/*.gif",
     "home/ref/image/profile/*.jpg",
     "home/ref/image/profile/*.png",

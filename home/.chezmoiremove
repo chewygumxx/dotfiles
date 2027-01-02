@@ -62,6 +62,22 @@
 .local/share/claude/skills
 .local/share/claude/themes/chewy-claude.json
 
+# Retire only broken links to the old notification sounds. Each link
+# could point at a fallback sound with a different name.
+{{- $oldAudio := joinPath .chezmoi.sourceDir "ref/audio/beep" }}
+{{- $sounds := list "beep.mp3" "done.mp3" "notify.mp3" "request.mp3" }}
+{{- range $name := $sounds }}
+    {{- $link := joinPath $.chezmoi.destDir ".local/share/audio" $name }}
+    {{- with lstat $link }}
+        {{- if and (eq .type "symlink") (lookPath "readlink") }}
+            {{- $target := output "readlink" $link | trimSuffix "\n" }}
+            {{- if and (eq (dir $target) $oldAudio) (has (base $target) $sounds) (not (lstat $target)) }}
+.local/share/audio/{{ $name }}
+            {{- end }}
+        {{- end }}
+    {{- end }}
+{{- end }}
+
 # ------------------
 # Chewytop Removed
 # ------------------

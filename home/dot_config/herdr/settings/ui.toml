@@ -220,12 +220,11 @@ herdr = { position = "top-right" }
 clipboard = { position = "top-right", enabled = true }
 
 [ui.sound]
-enabled = true
+enabled = false
 
-# MP3 Filepath
-# ~/.local/share/audio/*.mp3 are symlinks deployed by this same apply
-# (see dot_local/share/audio/). Override the basenames per host via
-# data `herdr.notifymp3.{std,done,request}`.
+# Supply local files in ~/.local/share/audio/ before enabling sound.
+# Herdr and h2t share these names and the per-host overrides in
+# herdr.notifymp3.{std,done,request}.
 path         = "notify.mp3"
 done_path    = "done.mp3"
 request_path = "request.mp3"
