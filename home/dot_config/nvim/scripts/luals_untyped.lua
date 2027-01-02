@@ -89,6 +89,13 @@ local function hint_text(label)
     return table.concat(parts)
 end
 
+--- Attempts at one file's hints before a timeout is a failure, and the
+--- wait for each. A loaded machine can keep LuaLS, still diagnosing the
+--- workspace, from answering one request in time; a file it never
+--- answers for still fails the check.
+local attempts     = 3
+local attempt_wait = 20000
+
 ---@param client vim.lsp.Client
 ---@param buf    integer
 ---@param name   string         Path, for failure messages
@@ -98,14 +105,21 @@ local function request_hints(client, buf, name)
     local last_col  = #(vim.api.nvim_buf_get_lines(buf, last_line, last_line + 1, false)[1]
         or "")
 
-    local response, err = client:request_sync("textDocument/inlayHint", {
-        textDocument = vim.lsp.util.make_text_document_params(buf),
-        range = {
-            start = { line = 0, character = 0 },
-            ["end"] = { line = last_line, character = last_col },
-        },
-    }, 10000, buf
-    )
+    ---@type { err: lsp.ResponseError?, result: any }?, string?
+    local response, err
+    for _ = 1, attempts do
+        response, err = client:request_sync("textDocument/inlayHint", {
+            textDocument = vim.lsp.util.make_text_document_params(buf),
+            range = {
+                start = { line = 0, character = 0 },
+                ["end"] = { line = last_line, character = last_col },
+            },
+        }, attempt_wait, buf
+        )
+        if response or err ~= "timeout" then
+            break
+        end
+    end
 
     -- A timeout or a transport failure is not "this file is fully
     -- annotated"; `assert` both says so and narrows the optional away
