@@ -30,6 +30,12 @@ version = "0.31.0"
 backend = "aqua:Kampfkarren/selene"
 specifiers = ["0.31.0"]
 
+[tools."aqua:Kampfkarren/selene"."platforms.linux-x64"]
+checksum = "sha256:dac452422747999ec4919bbb8bb52992b66aae533b60022bf005669de8616671"
+checksum_source = "mise-versions"
+url = "https://github.com/Kampfkarren/selene/releases/download/0.31.0/selene-0.31.0-linux.zip"
+url_api = "https://api.github.com/repos/Kampfkarren/selene/releases/assets/425779991"
+
 [tools."aqua:Kampfkarren/selene"."platforms.macos-arm64"]
 checksum = "sha256:67f644e57e14ccb74a0c272bc44af0dc7909d8bdff58e4e59bb3524717da5741"
 checksum_source = "mise-versions"
