@@ -36,7 +36,7 @@ jobs:
         permissions:
             contents: write
             pull-requests: read
-        uses: chewygumxx/.github/.github/workflows/standard.yaml@9f4409148a6f95122823416936b614f9ddd6dd6d # v1.3.1
+        uses: chewygumxx/.github/.github/workflows/standard.yaml@85a98664b40dd5322a21785f0a2cc12fadbf04be # probe: chewygumxx/.github#29
         with:
             header-sync: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
             # hk runs the shared linters with the dotfiles file selectors.
@@ -51,7 +51,7 @@ jobs:
         if: ${{ !cancelled() }}
         permissions:
             contents: read
-        uses: chewygumxx/.github/.github/workflows/lint.yaml@9f4409148a6f95122823416936b614f9ddd6dd6d # v1.3.1
+        uses: chewygumxx/.github/.github/workflows/lint.yaml@85a98664b40dd5322a21785f0a2cc12fadbf04be # probe: chewygumxx/.github#29
         with:
             ref: ${{ needs.standard.outputs.sha }}
             # The registry test checks deletions over the full history.
