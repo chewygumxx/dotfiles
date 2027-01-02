@@ -1,19 +1,3 @@
----
-ctime: 2026-11-03
-mtime: 2026-11-05
-spdx: GPL-3.0-only
-title: Bun Global Package Relocation
-description: >-
-  Moving Bun's global packages out of the cache root into the data root, with
-  their links in ~/.local/bin, and the controls that turned out to work.
-tags:
-  - dotfiles
-  - filesystem
-  - xdg
-  - bun
-  - report
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

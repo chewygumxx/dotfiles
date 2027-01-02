@@ -1,19 +1,3 @@
----
-ctime: 2027-01-02
-mtime: 2027-01-02
-spdx: GPL-3.0-only
-title: Vendor Archives
-description: >-
-  Moving vendor/ from vendir's checkouts to GitHub archives that chezmoi
-  restores, isolated from personal dotfiles, and the consumer test that
-  checks the installed package.
-tags:
-  - dotfiles
-  - vendor
-  - chezmoi
-  - report
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

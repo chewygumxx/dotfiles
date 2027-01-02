@@ -1,19 +1,3 @@
----
-ctime: 2026-12-31
-mtime: 2027-01-02
-spdx: GPL-3.0-only
-title: Git Mirror CLI and Commit Retention Design
-description: >-
-  git-mirror's command line as click defines it: fetch by refspec, full or
-  partial mirrors, commits kept through every refresh, cleanup confirmed
-  upstream, list, info, and JSON output; and its man page.
-tags:
-  - dotfiles
-  - git
-  - cache
-  - specification
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

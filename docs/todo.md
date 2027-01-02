@@ -1,15 +1,3 @@
----
-ctime: 2026-11-06
-mtime: 2026-12-26
-spdx: GPL-3.0-only
-title: Todo
-description: >-
-  Repository scratchpad task list
-tags:
-  - docs
-  - todo
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

@@ -1,16 +1,3 @@
----
-ctime: 2026-11-05
-mtime: 2026-12-10
-spdx: GPL-3.0-only
-title: Documentation
-description: >-
-  The records behind this repository's larger changes, and the living
-  pages that index and explain them.
-tags:
-  - docs
-  - readme
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

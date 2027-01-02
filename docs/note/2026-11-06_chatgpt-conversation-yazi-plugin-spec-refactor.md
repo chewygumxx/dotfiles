@@ -1,12 +1,3 @@
----
-ctime: 2026-11-06
-mtime: 2026-11-06
-spdx: GPL-3.0-only
-title: "Conversation with ChatGPT: Yazi Plugin Spec Refactor"
-description:
-tags:
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

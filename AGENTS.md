@@ -1,11 +1,3 @@
----
-title: Repository Agentic Instructions
-description: >-
-  What an agent needs before working in this chezmoi dotfiles repository:
-  which tool owns which concern, the rules of the source tree, and the
-  conventions the checks enforce.
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

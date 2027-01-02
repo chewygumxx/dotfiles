@@ -1,12 +1,3 @@
----
-spdx: GPL-3.0-only
-title: Spec fragments implementation plan
-description: >-
-  Task-by-task plan for splitting the conform.nvim, nvim-lint,
-  nvim-treesitter and snacks.nvim specs into fragment modules, written for a
-  separate implementing session.
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

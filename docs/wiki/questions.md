@@ -1,16 +1,3 @@
----
-ctime: 2026-11-03
-mtime: 2026-12-10
-spdx: GPL-3.0-only
-title: Questions
-description: >-
-  Short answers to the questions a reader of this repository asks, each
-  linking the page that explains the subject in full.
-tags:
-  - docs
-  - questions
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

@@ -1,18 +1,3 @@
----
-ctime: 2026-11-03
-mtime: 2026-11-18
-spdx: GPL-3.0-only
-title: Home Directory Inventory
-description: >-
-  Read-only inventory of home entries outside the home directory specification,
-  with proposed placements and the decisions they need.
-tags:
-  - dotfiles
-  - filesystem
-  - xdg
-  - report
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

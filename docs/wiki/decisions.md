@@ -1,14 +1,3 @@
----
-ctime: 2026-11-03
-mtime: 2026-12-31
-spdx: GPL-3.0-only
-title: Decisions
-description: >-
-tags:
-  - docs
-  - decisions
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

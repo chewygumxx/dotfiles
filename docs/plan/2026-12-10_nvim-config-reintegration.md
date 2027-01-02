@@ -1,18 +1,3 @@
----
-ctime: 2026-12-10
-mtime: 2026-12-10
-spdx: GPL-3.0-only
-title: nvim-config Reintegration Implementation Plan
-description: >-
-  Task by task: the history merge, the chezmoi layout, the write-back of
-  run-time state, pruning, the checks and tests, the toolchain and the docs.
-tags:
-  - dotfiles
-  - chezmoi
-  - nvim
-  - implementation
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

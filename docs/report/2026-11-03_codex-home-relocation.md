@@ -1,19 +1,3 @@
----
-ctime: 2026-11-03
-mtime: 2026-11-18
-spdx: GPL-3.0-only
-title: Codex Home Relocation
-description: >-
-  Moving Codex's mixed application root from ~/.codex to ~/.local/var/codex,
-  with the paths rewritten inside it and the checks run afterwards.
-tags:
-  - dotfiles
-  - filesystem
-  - xdg
-  - codex
-  - report
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

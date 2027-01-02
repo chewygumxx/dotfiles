@@ -1,8 +1,3 @@
----
-spdx: GPL-3.0-only
-title: "`doc/` is generated"
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

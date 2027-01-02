@@ -1,18 +1,3 @@
----
-ctime: 2026-11-18
-mtime: 2026-11-18
-spdx: GPL-3.0-only
-title: Environment Variable Registry Implementation Plan
-description: >-
-  Task-by-task implementation of the environment variable registry: data file,
-  resolver, systemd, zsh and ssh renderers, and the check that keeps them equal.
-tags:
-  - dotfiles
-  - chezmoi
-  - environment
-  - implementation
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

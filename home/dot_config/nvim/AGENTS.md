@@ -1,11 +1,3 @@
----
-spdx: GPL-3.0-only
-title: AGENTS.md
-description: >-
-  The long-form reference for this configuration: why each decision is the way
-  it is, and what a given change is likely to break.
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

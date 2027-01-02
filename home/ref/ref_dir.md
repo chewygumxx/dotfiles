@@ -1,16 +1,3 @@
----
-ctime: 2026-09-09
-mtime: 2026-10-05
-spdx: GPL-3.0-only
-title: Reference Directory
-description: >-
-  What ~/ref holds: standardised assets referenced from configuration, and where
-  each is referenced from.
-tags:
-  - ref
-  - dotfiles
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

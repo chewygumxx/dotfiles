@@ -1,17 +1,3 @@
----
-ctime: 2026-09-26
-mtime: 2026-12-10
-spdx: GPL-3.0-only
-title: Neovim configuration
-description: >-
-  The Neovim configuration chezmoi deploys to ~/.config/nvim, plugin-managed
-  by lazy.nvim, checked by a mini.test suite and a LuaLS typecheck.
-tags:
-  - nvim
-  - lua
-  - config
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git
