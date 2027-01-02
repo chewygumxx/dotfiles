@@ -25,6 +25,7 @@ SPDX-License-Identifier = "(0BSD OR CC0-1.0)"
 
 # ly's session setup script, from its upstream, which SDDM and KDM had
 # before it: WTFPL, as its own header says.
+# Source: https://codeberg.org/fairyglade/ly, res/setup.sh.
 [[annotations]]
 path                    = "root/etc/ly/executable_setup.sh"
 precedence              = "override"
@@ -37,6 +38,8 @@ SPDX-License-Identifier = "WTFPL"
 
 # mpv's own files, copied from its etc/ and DOCS/: mpv as a whole is
 # GPLv2+, and its Copyright file leaves these to that.
+# Source: https://github.com/mpv-player/mpv, etc/ and DOCS/, at a version
+# not recorded.
 [[annotations]]
 path                    = [
     "home/dot_config/mpv/encoding-profiles.conf",
@@ -50,6 +53,7 @@ SPDX-FileCopyrightText  = "mpv developers"
 SPDX-License-Identifier = "GPL-2.0-or-later"
 
 # mpv's etc/input.conf and etc/mpv.conf, edited here.
+# Source: https://github.com/mpv-player/mpv, etc/, at a version not recorded.
 [[annotations]]
 path                    = [
     "home/dot_config/mpv/input.conf",
@@ -64,6 +68,8 @@ SPDX-License-Identifier = "GPL-2.0-or-later"
 
 # Zellij's default configuration, as `zellij setup --dump-config` wrote it,
 # edited here.
+# Source: https://github.com/zellij-org/zellij,
+# zellij-utils/assets/config/default.kdl, at a version not recorded.
 [[annotations]]
 path                    = "home/dot_config/zellij/config.kdl"
 precedence              = "override"
@@ -75,6 +81,8 @@ SPDX-License-Identifier = "MIT"
 
 # yazi's presets, keymap-default.toml, yazi-default.toml and
 # theme-dark.toml, edited here.
+# Source: https://github.com/sxyazi/yazi, yazi-config/preset/, at a version
+# not recorded.
 [[annotations]]
 path                    = [
     "home/dot_config/yazi/keymap.toml",
@@ -89,6 +97,8 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "MIT"
 
 # fast-syntax-highlighting's default theme, edited here.
+# Source: https://github.com/zdharma-continuum/fast-syntax-highlighting,
+# themes/default.ini.
 [[annotations]]
 path                    = "home/dot_config/fsh/my-theme.ini"
 precedence              = "override"
@@ -100,6 +110,7 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "BSD-3-Clause"
 
 # btop's configuration, which btop writes with its own comments.
+# Source: https://github.com/aristocratos/btop, as v1.4.7 wrote it.
 [[annotations]]
 path                    = "home/dot_config/btop/btop.conf"
 precedence              = "override"
@@ -110,6 +121,7 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "Apache-2.0"
 
 # The files nushell installs on its first run, with its comments.
+# Source: https://github.com/nushell/nushell, as 0.113.1 installed them.
 [[annotations]]
 path                    = [
     "home/dot_config/nushell/config.nu",
@@ -120,6 +132,7 @@ SPDX-FileCopyrightText  = "2019-2025 The Nushell Project Developers"
 SPDX-License-Identifier = "MIT"
 
 # glow's default configuration, as `glow config` writes it.
+# Source: https://github.com/charmbracelet/glow, as `glow config` wrote it.
 [[annotations]]
 path                    = "home/dot_config/glow/glow.yml"
 precedence              = "override"
@@ -131,6 +144,8 @@ SPDX-License-Identifier = "MIT"
 
 # Termux:Styling's colour schemes, copied whole; Base16's and Tokyo
 # Night's palettes are their authors'.
+# Source: https://github.com/termux/termux-styling,
+# app/src/main/assets/colors/.
 [[annotations]]
 path                    = [
     "home/dot_config/termux/colors/base16_chalk_dark.colors.properties",
@@ -148,6 +163,7 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "GPL-3.0-only"
 
 # termux-tools' sample termux.properties, whose comments this keeps.
+# Source: https://github.com/termux/termux-tools, termux.properties.
 [[annotations]]
 path                    = "home/dot_config/termux/termux.properties"
 precedence              = "override"
@@ -158,6 +174,8 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "GPL-3.0-only"
 
 # Neorg's bundled queries, edited here.
+# Source: https://github.com/nvim-neorg/neorg, queries/, at a version not
+# recorded.
 [[annotations]]
 path                    = [
     "home/dot_config/nvim/queries/norg/folds.scm",
@@ -173,6 +191,8 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "GPL-3.0-only"
 
 # nvim-treesitter's Markdown highlight queries, edited here.
+# Source: https://github.com/nvim-treesitter/nvim-treesitter,
+# runtime/queries/markdown{,_inline}/highlights.scm.
 [[annotations]]
 path                    = [
     "home/dot_config/nvim/queries/markdown/highlights.scm",
@@ -186,6 +206,7 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "Apache-2.0"
 
 # The injections of mise's Neovim cookbook page, extended here.
+# Source: https://github.com/jdx/mise/blob/2f56be02c453978347e4098b8583db0bce3876da/docs/mise-cookbook/neovim.md.
 [[annotations]]
 path                    = [
     "home/dot_config/nvim/queries/bash/injections.scm",
@@ -202,6 +223,7 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "MIT"
 
 # gallery-dl's own output: its --help and --extractor-info.
+# Source: https://github.com/mikf/gallery-dl, its output.
 [[annotations]]
 path                    = [
     "home/net/gallery-dl/filename.scr.txt",
@@ -213,6 +235,7 @@ SPDX-License-Identifier = "GPL-2.0-only"
 
 # ly's default configuration, language file and startup script, edited
 # here.
+# Source: https://codeberg.org/fairyglade/ly, res/ of v1.4.
 [[annotations]]
 path                    = [
     "root/etc/ly/config.ini",
@@ -227,6 +250,7 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "WTFPL"
 
 # systemd's logind.conf, edited here.
+# Source: https://github.com/systemd/systemd, src/login/logind.conf.in.
 [[annotations]]
 path                    = "root/etc/systemd/logind.conf"
 precedence              = "override"
@@ -237,6 +261,7 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "LGPL-2.1-or-later"
 
 # Arch's pacman configuration, from pacman's own, edited here.
+# Source: https://gitlab.archlinux.org/archlinux/packaging/packages/pacman.
 [[annotations]]
 path                    = [
     "root/etc/makepkg.conf",
@@ -252,6 +277,7 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "GPL-2.0-or-later"
 
 # sudo's default sudoers, edited here.
+# Source: https://github.com/sudo-project/sudo, plugins/sudoers/sudoers.in.
 [[annotations]]
 path                    = "root/etc/private_sudoers"
 precedence              = "override"
@@ -262,6 +288,8 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "ISC"
 
 # Arch's grub package's /etc/default/grub, edited here.
+# Source: https://gitlab.archlinux.org/archlinux/packaging/packages/grub,
+# grub.default.
 [[annotations]]
 path                    = "root/etc/default/grub"
 precedence              = "override"
@@ -272,6 +300,8 @@ SPDX-FileCopyrightText  = [
 SPDX-License-Identifier = "0BSD"
 
 # Arch's locale.gen: its header Arch's, the locales glibc's list.
+# Source: https://gitlab.archlinux.org/archlinux/packaging/packages/glibc,
+# locale.gen.txt.
 [[annotations]]
 path                    = "root/etc/locale.gen"
 precedence              = "override"
@@ -282,8 +312,16 @@ SPDX-FileCopyrightText  = [
 ]
 SPDX-License-Identifier = "0BSD AND LGPL-2.1-or-later"
 
-# Others' works, which this repository does not license: wallpapers,
-# avatars and ly's black hole animation, converted from a video.
+# ly's black hole animation, from ly-community, under its 0BSD licence.
+# Source: https://codeberg.org/fairyglade/ly-community/src/commit/fd85d8584545433520f34fb25584b17280f4c0b9/animations/dur/blackhole-smooth-240x67.dur
+[[annotations]]
+path                    = "root/etc/ly/executable_blackhole-smooth-240x67.dur"
+precedence              = "override"
+SPDX-FileCopyrightText  = "2026 fairyglade"
+SPDX-License-Identifier = "0BSD"
+
+# Others' works, which this repository does not license: wallpapers and
+# avatars.
 [[annotations]]
 path                    = [
     "home/ref/image/profile/*.gif",
@@ -291,7 +329,6 @@ path                    = [
     "home/ref/image/profile/*.png",
     "home/ref/image/profile/*.svg",
     "home/ref/image/top/wallpaper/cyberpunk/*.jpeg",
-    "root/etc/ly/executable_blackhole-smooth-240x67.dur",
 ]
 precedence              = "override"
 SPDX-FileCopyrightText  = "Their respective copyright holders"

@@ -1,5 +1,5 @@
-The files marked LicenseRef-NotLicensed are images and animations by
-others kept here for the owner's personal setup.
+The files marked LicenseRef-NotLicensed are images by others kept here
+for the owner's personal setup.
 
 This repository grants no licence to them. Neither the BSD Zero Clause
 License nor CC0 1.0, under which the rest of the repository is offered,
