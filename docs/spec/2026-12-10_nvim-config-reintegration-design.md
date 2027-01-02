@@ -1,19 +1,3 @@
----
-ctime: 2026-12-10
-mtime: 2026-12-10
-spdx: GPL-3.0-only
-title: nvim-config Reintegration Design
-description: >-
-  Bringing chewygumxx/nvim-config, with its history, back into this repository
-  as chezmoi source state under home/dot_config/nvim, in place of the external
-  that cloned it into ~/.config/nvim.
-tags:
-  - dotfiles
-  - chezmoi
-  - nvim
-  - specification
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

@@ -1,19 +1,3 @@
----
-ctime: 2026-12-26
-mtime: 2026-12-31
-spdx: GPL-3.0-only
-title: Git Mirror Cache Design
-description: >-
-  A cache of bare Git repositories under XDG_CACHE_HOME that supplies objects
-  to clones and vendored sources, keyed by a repository's identity rather than
-  its URL, and depended on by nothing.
-tags:
-  - dotfiles
-  - git
-  - cache
-  - specification
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

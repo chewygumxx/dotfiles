@@ -1,11 +1,3 @@
----
-title: Repository Agentic Instructions
-description: >-
-  What an agent needs before working in this chezmoi dotfiles repository:
-  which tool owns which concern, the rules of the source tree, and the
-  conventions the checks enforce.
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git
@@ -150,8 +142,9 @@ Nearly every tracked file starts with an editor modeline, an
 `SPDX-License-Identifier` line, and a boxed comment giving the repository
 slug and the file's repository-relative path, such as
 `::: :/home/dot_config/wezterm/wezterm.lua`, in the comment syntax of the
-file's language. Markdown opens with YAML frontmatter, then an HTML
-comment with the path, and ends with the modeline. Copy the header of a
+file's language. Markdown opens with an HTML comment with the path and
+ends with the modeline, with no YAML frontmatter, save a skill's, which
+its clients read; `REUSE.toml` gives its licence. Copy the header of a
 sibling of the same type. CI syncs the headers on pushes to `main` and on
 pull requests from this repository, committing corrections as
 `chore: Sync header metadata`.

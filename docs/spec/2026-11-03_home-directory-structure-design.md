@@ -1,18 +1,3 @@
----
-ctime: 2026-11-03
-mtime: 2026-11-18
-spdx: GPL-3.0-only
-title: Home Directory Structure Specification
-description: >-
-  Purpose-specific home directory organisation, XDG placement rules, and the
-  local convention for containing inseparable application data.
-tags:
-  - dotfiles
-  - filesystem
-  - xdg
-  - specification
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

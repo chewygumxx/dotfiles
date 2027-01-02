@@ -8,7 +8,7 @@ description: >-
   (dot_, private_, run_onchange_, .tmpl), .chezmoiignore, externals,
   scripts, secrets and encryption, the chezmoi config file, or setting
   up a machine from a dotfiles repo with chezmoi init.
-license: GPL-3.0-only
+license: (0BSD OR CC0-1.0)
 ---
 
 <!--

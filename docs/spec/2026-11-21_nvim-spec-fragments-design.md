@@ -1,12 +1,3 @@
----
-spdx: GPL-3.0-only
-title: Spec fragments
-description: >-
-  Design for splitting elaborate lazy.nvim plugin specs into per-key fragment
-  modules beside the spec, applied to conform.nvim, nvim-lint, nvim-treesitter
-  and snacks.nvim.
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

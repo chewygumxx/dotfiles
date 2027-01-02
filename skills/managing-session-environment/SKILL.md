@@ -14,7 +14,7 @@ description: >-
   a project's .env, or a setting confined to one program's own config.
 ctime: 2026-11-18
 mtime: 2026-11-18
-spdx: GPL-3.0-only
+spdx: (0BSD OR CC0-1.0)
 title: "Managing the session environment"
 tags:
   - skill

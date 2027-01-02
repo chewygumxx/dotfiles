@@ -1,0 +1,70 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
+
+#
+#
+# ~chewygumxx/dotfiles.git
+# ::: :/REUSE.toml
+#
+#
+
+#
+# https://reuse.software/spec-3.3/
+#
+# The copyright and licence of every file, whether or not its header says
+# so. A file's own header still counts, unless an annotation below
+# overrides it. Each licence's text is in LICENSES/.
+#
+
+version = 1
+
+[[annotations]]
+path                    = "**"
+SPDX-FileCopyrightText  = "Contributors to dotfiles"
+SPDX-License-Identifier = "(0BSD OR CC0-1.0)"
+
+# ly's session setup script, from its upstream, which SDDM and KDM had
+# before it: WTFPL, as its own header says.
+[[annotations]]
+path                    = "root/etc/ly/executable_setup.sh"
+precedence              = "override"
+SPDX-FileCopyrightText  = [
+    "2001-2005 Oswald Buddenhagen <ossi@kde.org>",
+    "2015-2016 Pier Luigi Fiorini <pierluigi.fiorini@gmail.com>",
+    "2024 The Fairy Glade",
+]
+SPDX-License-Identifier = "WTFPL"
+
+# mpv's own overview of its source, copied from its DOCS/.
+[[annotations]]
+path                    = "home/dot_config/mpv/tech-overview.txt"
+precedence              = "override"
+SPDX-FileCopyrightText  = "mpv developers"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# These quote SPDX tags in their contents, as data or prose, which are not
+# their own licence.
+[[annotations]]
+path                    = [
+    "docs/note/2026-11-06_chatgpt-conversation-yazi-plugin-spec-refactor.md",
+    "docs/plan/2026-10-08_web-extensions.md",
+    "docs/plan/2026-11-21_nvim-spec-fragments.md",
+    "home/.chezmoitemplates/environment/resolve",
+    "home/.chezmoitemplates/environment/systemd",
+    "home/.chezmoitemplates/environment/zsh",
+    "home/dot_config/h2t/config.toml.tmpl",
+    "home/dot_config/herdr/config.toml.tmpl",
+    "home/dot_config/nvim/lua/util/header.lua",
+    "home/dot_config/nvim/tests/test_util_header.lua",
+    "home/dot_config/nvim/tests/test_util_vimdoc.lua",
+    "home/dot_config/worktrunk/config.toml.tmpl",
+    "home/dot_local/share/audio/.chezmoitemplates/audio-link.tmpl",
+    "home/dot_local/share/audio/symlink_beep.mp3.tmpl",
+    "home/dot_local/share/audio/symlink_done.mp3.tmpl",
+    "home/dot_local/share/audio/symlink_notify.mp3.tmpl",
+    "home/dot_local/share/audio/symlink_request.mp3.tmpl",
+    "home/dot_local/share/claude/common/private_settings.json.tmpl",
+]
+precedence              = "override"
+SPDX-FileCopyrightText  = "Contributors to dotfiles"
+SPDX-License-Identifier = "(0BSD OR CC0-1.0)"

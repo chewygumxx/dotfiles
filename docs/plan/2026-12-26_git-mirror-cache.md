@@ -1,18 +1,3 @@
----
-ctime: 2026-12-26
-mtime: 2026-12-26
-spdx: GPL-3.0-only
-title: Git Mirror Cache Implementation Plan
-description: >-
-  Task-by-task implementation of the git mirror cache: the git-mirror Bash
-  script, its tests, its daily timer, and cgxx-vendir serving vendor/ from it.
-tags:
-  - dotfiles
-  - git
-  - cache
-  - implementation
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

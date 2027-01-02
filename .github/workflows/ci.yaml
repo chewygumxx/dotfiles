@@ -1,5 +1,5 @@
 # vim:set expandtab shiftwidth=4 filetype=yaml foldlevel=3:
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
 
 #
 #
@@ -38,7 +38,7 @@ jobs:
         permissions:
             contents: write
             pull-requests: read
-        uses: chewygumxx/.github/.github/workflows/standard.yaml@5904fd76d26a6241cf399e166b849cb909764882 # v1.3.2
+        uses: chewygumxx/.github/.github/workflows/standard.yaml@0a3f3f6e74dedbfeada344faa31a3fe31ce03086 # v1.4.0
         with:
             header-sync: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
             # hk runs the shared linters with the dotfiles file selectors.
@@ -53,7 +53,7 @@ jobs:
         if: ${{ !cancelled() }}
         permissions:
             contents: read
-        uses: chewygumxx/.github/.github/workflows/lint.yaml@5904fd76d26a6241cf399e166b849cb909764882 # v1.3.2
+        uses: chewygumxx/.github/.github/workflows/lint.yaml@0a3f3f6e74dedbfeada344faa31a3fe31ce03086 # v1.4.0
         with:
             ref: ${{ needs.standard.outputs.sha }}
             # The registry test checks deletions over the full history.

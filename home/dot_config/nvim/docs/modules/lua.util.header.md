@@ -113,6 +113,45 @@ the one description of the format, so a change here reaches both.
 
 
 
+### M.markdown
+---
+```lua
+function M.markdown(opt: util.FrontmatterOpt {
+    title = string,
+    slug = string?,
+    fork_slug = string?,
+    path = string?,
+    spdx = string?,
+    filetype = string?,
+    shiftwidth = integer?,
+    foldlevel = integer?,
+    description = string?,
+    tags = string[]?,
+    ctime = string?,
+    mtime = string?,
+}) -> header util.Frontmatter {
+    head = string[],
+    tail = string[],
+}
+```
+
+
+
+
+
+Renders a Markdown document's header: the boxed repository notation
+at its head and the modeline at its foot, with no frontmatter, which
+would only repeat the heading and date the file by hand; REUSE.toml
+gives its licence. `M.frontmatter` keeps the frontmatter form for
+`util.nex`'s notes, whose frontmatter it reads.
+
+
+
+
+
+
+
+
 ### M.plain_box
 ---
 ```lua
@@ -261,7 +300,7 @@ function M.insert(
 
 Inserts a templated header into buf: the plain-comment form (modeline,
 SPDX line, repository box) at its head, or for a "markdown" buffer the
-frontmatter and box at its head and the modeline at its foot.
+box at its head and the modeline at its foot.
 
 
 

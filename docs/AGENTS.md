@@ -1,16 +1,3 @@
----
-ctime: 2026-11-05
-mtime: 2026-12-10
-spdx: GPL-3.0-only
-title: Documentation Agentic Instructions
-description: >-
-  Agentic instructions supplementary to `docs/README.md` detailing repository
-  documentation convention and practice.
-tags:
-  - docs
-  - agents
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

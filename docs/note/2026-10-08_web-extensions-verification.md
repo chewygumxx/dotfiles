@@ -1,22 +1,3 @@
----
-ctime: 2026-10-08
-mtime: 2026-11-05
-spdx: GPL-3.0-only
-title: "Report: Web Extensions Verification"
-description: >-
-  Evidence for the web extensions design: the constraints tested before
-  implementation and the checks run against the finished branch.
-tags:
-  - firefox
-  - chromium
-  - web-browser
-  - web-extensions
-  - chezmoi
-  - dotfiles
-  - docs
-  - report
----
-
 <!-- Referenced Repository Assets START -->
 
 [design-spec]: ./../spec/2026-10-08_web-extensions-design.md

@@ -1,16 +1,3 @@
----
-ctime: 2026-11-05
-mtime: 2026-12-26
-spdx: GPL-3.0-only
-title: Record Index
-description: >-
-  Every record under `docs/`, by subject, oldest first.
-tags:
-  - docs
-  - records
-  - index
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

@@ -1,6 +1,6 @@
 #!/bin/false
 -- vim:set expandtab shiftwidth=4 filetype=lua:
--- SPDX-License-Identifier: GPL-3.0-only
+-- SPDX-License-Identifier: (0BSD OR CC0-1.0)
 
 --
 --
@@ -185,6 +185,29 @@ M.frontmatter = function(opt)
     })
 
     return { head = trim_lines(head), tail = { modeline } }
+end
+
+--- Renders a Markdown document's header: the boxed repository notation
+--- at its head and the modeline at its foot, with no frontmatter, which
+--- would only repeat the heading and date the file by hand; REUSE.toml
+--- gives its licence. `M.frontmatter` keeps the frontmatter form for
+--- `util.nex`'s notes, whose frontmatter it reads.
+---@param opt util.FrontmatterOpt
+---@return util.Frontmatter header
+M.markdown = function(opt)
+    local modeline = util_modeline.base({
+        et            = true,
+        sw            = opt.shiftwidth or 2,
+        ft            = opt.filetype or "markdown",
+        append        = opt.foldlevel
+            and " foldlevel=" .. tostring(opt.foldlevel)
+            or nil,
+        commentstring = "<!-- %s -->",
+    })
+    return {
+        head = M.box(opt.slug, opt.fork_slug, opt.path),
+        tail = { modeline },
+    }
 end
 
 --- The plain-comment box naming a file's repository and path, padded by
@@ -376,7 +399,7 @@ end
 
 --- Inserts a templated header into buf: the plain-comment form (modeline,
 --- SPDX line, repository box) at its head, or for a "markdown" buffer the
---- frontmatter and box at its head and the modeline at its foot.
+--- box at its head and the modeline at its foot.
 ---@param file? string               Slug/path source (default: current buf)
 ---@param buf?  integer              Buffer to insert into (default: buf 0)
 ---@param opt?  util.HeaderInsertOpt
@@ -397,7 +420,7 @@ M.insert = function(file, buf, opt)
     -- which case the upstream's; a lookup that fails says so rather than
     -- falling back to ours. `NOASSERTION` is SPDX's own word for "not
     -- determined", so the header stays valid and the gap stays visible.
-    local spdx = "GPL-3.0-only"
+    local spdx = "(0BSD OR CC0-1.0)"
     if location.upstream then
         local upstream_spdx = util_git.license(location.upstream)
         if not upstream_spdx then
@@ -412,9 +435,9 @@ M.insert = function(file, buf, opt)
 
     --
     -- Markdown is a different document, not a differently commented one:
-    -- the SPDX identifier becomes a frontmatter key, the box an HTML
-    -- comment beneath it and the modeline moves to the foot, so
-    -- `M.frontmatter` renders the whole thing rather than this function
+    -- the box is an HTML comment at its head and the modeline moves to the
+    -- foot, with no SPDX line, which REUSE.toml stands in for, so
+    -- `M.markdown` renders the whole thing rather than this function
     -- interleaving it with the plain-comment case.
     --
     -- Compound filetypes are deliberately excluded by the equality check:
@@ -422,11 +445,10 @@ M.insert = function(file, buf, opt)
     -- `markdown.agentprompt` one carries no repository frontmatter at all.
     --
     if vim.bo[buf].filetype == "markdown" then
-        local header = M.frontmatter({
+        local header = M.markdown({
             slug      = location.slug,
             fork_slug = location.fork_slug,
             path      = location.path,
-            spdx      = spdx,
             foldlevel = markdown_foldlevel,
             title     = title_placeholder,
         })

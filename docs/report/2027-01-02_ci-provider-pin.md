@@ -1,19 +1,3 @@
----
-ctime: 2027-01-02
-mtime: 2027-01-02
-spdx: GPL-3.0-only
-title: CI Provider Pin
-description: >-
-  Pinning CI's two reusable workflows to one reviewed commit of
-  chewygumxx/.github, what that fixes, and the moving references the
-  provider still carries.
-tags:
-  - dotfiles
-  - ci
-  - github-actions
-  - report
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

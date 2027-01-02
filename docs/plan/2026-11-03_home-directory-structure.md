@@ -1,18 +1,3 @@
----
-ctime: 2026-11-03
-mtime: 2026-11-18
-spdx: GPL-3.0-only
-title: Home Directory Structure Implementation Plan
-description: >-
-  Incremental implementation, verification, and rollback guidance for the home
-  directory specification and mixed application data convention.
-tags:
-  - dotfiles
-  - filesystem
-  - xdg
-  - implementation
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

@@ -1,13 +1,7 @@
 ---
-ctime: 2026-09-27
-mtime: 2026-12-10
-spdx: GPL-3.0-only
 title: Headless entry points
 paths:
   - "scripts/**/*"
-tags:
-  - llm
-  - claude
 ---
 
 <!--

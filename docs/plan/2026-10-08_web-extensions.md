@@ -1,19 +1,3 @@
----
-ctime: 2026-10-08
-mtime: 2026-11-05
-spdx: GPL-3.0-only
-title: Chezmoi Managed Web Extensions Implementation Plan
-description: >-
-  Task-by-task implementation plan for the chezmoi managed web extensions
-  design.
-tags:
-  - firefox
-  - chromium
-  - chezmoi
-  - web-extensions
-  - plan
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

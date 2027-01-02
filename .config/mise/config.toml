@@ -1,5 +1,5 @@
 # vim:set expandtab shiftwidth=4 filetype=toml:
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
 #:schema https://mise.jdx.dev/schema/mise.json
 
 #
@@ -72,3 +72,11 @@ includes = [
     "tests/tasks.toml",
     "tests/*/tasks.toml",
 ]
+
+[settings]
+# The platforms the lock covers: the developer's and CI's.
+lockfile_platforms = [ "linux-x64", "linux-arm64", "macos-arm64" ]
+
+[tool_config]
+# Installs take each tool's version, URL and checksum from mise.lock.
+locked = true

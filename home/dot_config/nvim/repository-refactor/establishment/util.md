@@ -1,13 +1,7 @@
 ---
-ctime: 2026-09-27
-mtime: 2026-12-10
-spdx: GPL-3.0-only
 title: Shared helper modules
 paths:
   - "lua/util/**/*"
-tags:
-  - llm
-  - claude
 ---
 
 <!--

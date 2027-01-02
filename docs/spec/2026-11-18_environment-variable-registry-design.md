@@ -1,19 +1,3 @@
----
-ctime: 2026-11-18
-mtime: 2026-11-18
-spdx: GPL-3.0-only
-title: Environment Variable Registry Design
-description: >-
-  One chezmoi data file as the single definition of every environment variable
-  that more than one consumer needs, rendered into systemd environment.d, zsh
-  and the ssh client config, with per-OS values.
-tags:
-  - dotfiles
-  - chezmoi
-  - environment
-  - specification
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

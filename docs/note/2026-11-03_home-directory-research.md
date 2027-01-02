@@ -1,18 +1,3 @@
----
-ctime: 2026-11-03
-mtime: 2026-11-18
-spdx: GPL-3.0-only
-title: Home Directory Structure Research and Rationale
-description: >-
-  Research into XDG segregation, mixed application storage, relocation
-  mechanisms, and the rationale for the ~/.local/var convention.
-tags:
-  - dotfiles
-  - filesystem
-  - xdg
-  - research
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

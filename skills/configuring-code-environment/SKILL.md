@@ -4,7 +4,7 @@ description: >-
   Configures environment variables for the Claude Code CLI (`claude`).
   Use when setting variables or debugging overrides for authentication,
   providers, models, limits, proxies, or telemetry.
-license: GPL-3.0-only
+license: (0BSD OR CC0-1.0)
 ---
 
 <!--

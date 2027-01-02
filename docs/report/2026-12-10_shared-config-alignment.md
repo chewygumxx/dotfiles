@@ -1,18 +1,3 @@
----
-ctime: 2026-12-10
-mtime: 2026-12-10
-spdx: GPL-3.0-only
-title: Shared Config Alignment
-description: >-
-  Bringing the repository's tooling onto the shared-config collections and
-  standard template, what was kept apart from it and why, and what is left.
-tags:
-  - dotfiles
-  - tooling
-  - mise
-  - report
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

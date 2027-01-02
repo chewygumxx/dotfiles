@@ -1,5 +1,5 @@
 # vim:set expandtab shiftwidth=4 filetype=toml:
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
 #:schema tombi://www.schemastore.org/tombi.json
 
 #
@@ -14,4 +14,4 @@
 extends = [ "./node_modules/@chewygumxx/tombi-config/tombi.toml" ]
 
 [files]
-exclude = [ "**/yazi/package.toml", "**/symlink_*", "uv.lock" ]
+exclude = [ ".config/mise/locks/**", ".mise/locks/**", "**/yazi/package.toml", "**/symlink_*", "uv.lock" ]

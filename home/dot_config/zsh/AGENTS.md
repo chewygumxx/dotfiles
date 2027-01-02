@@ -1,10 +1,3 @@
----
-title: Zsh Configuration
-description: >-
-  Rules for the Zsh configuration that deploys to ~/.config/zsh, the
-  ZDOTDIR.
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

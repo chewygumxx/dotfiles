@@ -1,9 +1,3 @@
----
-title: Tests
-description: >-
-  How the tests under tests/ are laid out and mapped to mise tasks.
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

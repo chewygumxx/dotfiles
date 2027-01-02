@@ -1,11 +1,3 @@
----
-title: Budgets
-description: >-
-  Estimating a job against the plans' budgets, splitting one that fits
-  nowhere, the Claude accounts and with-claude.sh, and at-limit.sh, with
-  an example run.
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

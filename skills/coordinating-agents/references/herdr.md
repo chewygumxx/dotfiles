@@ -1,11 +1,3 @@
----
-title: Herdr
-description: >-
-  Agents and panes in herdr, waiting on and reading them, sending a
-  message with send-prompt.sh under the pane lock, and what its label
-  does not prove.
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

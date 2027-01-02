@@ -1,9 +1,3 @@
----
-title: Dotfiles of chewygumxx
-description: >-
-  Repository documentation root.
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git

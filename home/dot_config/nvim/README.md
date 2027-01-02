@@ -1,17 +1,3 @@
----
-ctime: 2026-09-26
-mtime: 2026-12-10
-spdx: GPL-3.0-only
-title: Neovim configuration
-description: >-
-  The Neovim configuration chezmoi deploys to ~/.config/nvim, plugin-managed
-  by lazy.nvim, checked by a mini.test suite and a LuaLS typecheck.
-tags:
-  - nvim
-  - lua
-  - config
----
-
 <!--
    -
    - ~chewygumxx/dotfiles.git
@@ -196,10 +182,10 @@ through.
 **File headers.** Nearly every tracked file opens with a modeline, an SPDX
 identifier and a boxed comment naming the repository and the file's path within
 it. `XXInsertHeader` writes one, a GitHub Action corrects drift on every push,
-and Markdown files split the three: the SPDX identifier is a `spdx:` key in the
-YAML frontmatter, the box an HTML comment beneath it, and the modeline an HTML
-comment on the last line. Saving one keeps `title:`, `mtime:` and the box in
-step with the document.
+and Markdown files split them: the box is an HTML comment on the first lines
+and the modeline an HTML comment on the last, with no frontmatter and no SPDX
+identifier, which `REUSE.toml` gives. Saving a note with frontmatter keeps its
+`title:`, `mtime:` and box in step with the document.
 
 ## Contributing
 
@@ -215,6 +201,7 @@ anything structural.
 
 ## Licence
 
-GPL-3.0-only, as the rest of the repository. See its `LICENSE`.
+`(0BSD OR CC0-1.0)`, as the rest of the repository: see its `REUSE.toml`
+and `LICENSES/`.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->
