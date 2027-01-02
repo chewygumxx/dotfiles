@@ -8,7 +8,7 @@ description: >-
   external.
 ctime: 2026-10-09
 mtime: 2026-12-10
-spdx: GPL-3.0-only
+spdx: (0BSD OR CC0-1.0)
 title: "New dotfile"
 tags:
   - claude
@@ -87,11 +87,12 @@ a Termux-only one in the chewytop block. Scripts are listed as
 
 The `header-metadata` plugin writes the house header into each new file on
 Write, copied from the nearest headed sibling. Confirm the result: modeline
-with the right `filetype=`, `SPDX-License-Identifier` of `(0BSD OR CC0-1.0)`, and the
-boxed `~chewygumxx/dotfiles.git` / `::: :/<repo path>` lines in the file's
-comment syntax (`#`, `--`, `//`, `/* */`, HTML comment after YAML frontmatter
-in Markdown). Formats with no comments (plain `.json`) get none. A shebang, if
-any, stays on line 1. CI's `sync-header-metadata` fixes path drift later.
+with the right `filetype=`, `SPDX-License-Identifier` of `(0BSD OR CC0-1.0)`,
+and the boxed `~chewygumxx/dotfiles.git` / `::: :/<repo path>` lines in the
+file's comment syntax (`#`, `--`, `//`, `/* */`, and in Markdown an HTML
+comment on the first lines, with no frontmatter or SPDX line). Formats with no
+comments (plain `.json`) get none. A shebang, if any, stays on line 1. CI's
+`sync-header-metadata` fixes path drift later.
 
 ## 5. Commit scope
 

@@ -49,9 +49,8 @@ Markdown steps check them: lines of at most 80 characters, inline code
 included, so a long command goes in a fenced block, and Markdown links,
 never `[[...]]` wiki links.
 
-Every page opens with YAML frontmatter (`ctime`, `mtime`, `spdx`,
-`title`, `description`, `tags`) and the HTML comment naming its path:
-copy both from a sibling, and bump `mtime` when you edit. The `headers`
-step checks the path.
+Every page opens with the HTML comment naming its path, and no
+frontmatter: copy the comment from a sibling. A record's date is in its
+name. The `headers` step checks the path.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->
