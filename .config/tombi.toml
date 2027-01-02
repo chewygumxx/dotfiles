@@ -14,4 +14,4 @@
 extends = [ "./node_modules/@chewygumxx/tombi-config/tombi.toml" ]
 
 [files]
-exclude = [ "**/yazi/package.toml", "**/symlink_*", "uv.lock" ]
+exclude = [ ".config/mise/locks/**", ".mise/locks/**", "**/yazi/package.toml", "**/symlink_*", "uv.lock" ]

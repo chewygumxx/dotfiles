@@ -72,3 +72,11 @@ includes = [
     "tests/tasks.toml",
     "tests/*/tasks.toml",
 ]
+
+[settings]
+# The platforms the lock covers: the developer's and CI's.
+lockfile_platforms = [ "linux-x64", "linux-arm64", "macos-arm64" ]
+
+[tool_config]
+# Installs take each tool's version, URL and checksum from mise.lock.
+locked = true
