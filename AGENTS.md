@@ -48,7 +48,7 @@ not a script elsewhere, to change what a task does.
 | Commits                | `commit`, `commit:lint` | commitizen and commitlint                               | `.commitlintrc.mts`                        |
 | Spelling               | `words:add`             | CSpell                                                  | `.config/cspell.json`                      |
 | Agent skills           | `skills`                | the skills CLI, then `scripts/link-skills`              | `skills-lock.json`, `skills/`              |
-| Dependency source      | `vendir`                | chezmoi, from archives, into `vendor/`                  | `package.json`'s `vendir`                  |
+| Dependency source      | `vendor`                | chezmoi, from archives, into `vendor/`                  | `package.json`'s `vendorSources`           |
 | Worktrees              |                         | worktrunk, running `mise install` in each               | `.config/overlay/wt.toml`                  |
 
 Each tool reads a shared configuration from its `@chewygumxx` package,
@@ -59,8 +59,8 @@ repository's own goes in that file. Some files are written, never edited:
   from the shared file and its overlay in `.config/overlay/`: edit the
   overlay, then run `mise run format`.
 - `.config/vendor.lock.toml`, the commits and archives of the sources
-  the `vendir` lists of `package.json` and the packages declare, by
-  `mise run vendir`, which downloads what it locks.
+  the `vendorSources` lists of `package.json` and the packages declare,
+  by `mise run vendor`, which downloads what it locks.
 - `skills-lock.json`, by `mise run skills`.
 - `uv.lock`, by `uv lock`, which `uv add` and `uv remove` run.
 - `home/dot_local/share/man/man1/*.1`, the Python tools' man pages, from

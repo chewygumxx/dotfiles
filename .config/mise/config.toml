@@ -19,7 +19,7 @@
 # `mise tasks` lists the tasks.
 #
 
-# cgxx-vendir vendors mise's source at the highest min_version of this
+# cgxx-vendor vendors mise's source at the highest min_version of this
 # repository's own mise configuration, which .config/vendor.lock.toml
 # records.
 min_version = "2026.11.11"
