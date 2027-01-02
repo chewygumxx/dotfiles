@@ -27,7 +27,7 @@ description     = "The Python tools of chewygumxx's dotfiles"
 # The oldest Python a host runs them on: Termux's, as its uv uses it.
 # .python-version names the one the other hosts use.
 requires-python = ">=3.12"
-license         = "GPL-3.0-only"
+license         = "(0BSD OR CC0-1.0)"
 license-files   = [ "LICENSE" ]
 dependencies    = [
     "click>=8.5,<9",
