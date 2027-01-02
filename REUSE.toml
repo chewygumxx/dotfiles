@@ -49,21 +49,9 @@ path                    = [
     "docs/note/2026-11-06_chatgpt-conversation-yazi-plugin-spec-refactor.md",
     "docs/plan/2026-10-08_web-extensions.md",
     "docs/plan/2026-11-21_nvim-spec-fragments.md",
-    "home/.chezmoitemplates/environment/resolve",
-    "home/.chezmoitemplates/environment/systemd",
-    "home/.chezmoitemplates/environment/zsh",
-    "home/dot_config/h2t/config.toml.tmpl",
-    "home/dot_config/herdr/config.toml.tmpl",
     "home/dot_config/nvim/lua/util/header.lua",
     "home/dot_config/nvim/tests/test_util_header.lua",
     "home/dot_config/nvim/tests/test_util_vimdoc.lua",
-    "home/dot_config/worktrunk/config.toml.tmpl",
-    "home/dot_local/share/audio/.chezmoitemplates/audio-link.tmpl",
-    "home/dot_local/share/audio/symlink_beep.mp3.tmpl",
-    "home/dot_local/share/audio/symlink_done.mp3.tmpl",
-    "home/dot_local/share/audio/symlink_notify.mp3.tmpl",
-    "home/dot_local/share/audio/symlink_request.mp3.tmpl",
-    "home/dot_local/share/claude/common/private_settings.json.tmpl",
 ]
 precedence              = "override"
 SPDX-FileCopyrightText  = "Contributors to dotfiles"
