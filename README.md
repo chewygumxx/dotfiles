@@ -35,9 +35,10 @@ own `notify.mp3`, `done.mp3` and `request.mp3` in `~/.local/share/audio/`
 and set `enabled = true` under `[ui.sound]` in
 [`ui.toml`](./home/dot_config/herdr/settings/ui.toml).
 
-Earlier versions included `notify.mp3`, generated with
-[elevenlabs.io](https://elevenlabs.io/), and `beep.mp3` from
-[SoundJay](https://www.soundjay.com/).
+Earlier versions included `notify.mp3`, `done.mp3`, `request.mp3` and
+`muffled.mp3`, generated with [ElevenLabs](https://elevenlabs.io/)'
+sound effects, and `beep.mp3` from [SoundJay](https://www.soundjay.com/).
+Neither's terms allow them to be published as files, so they are gone.
 
 ## Layout
 
