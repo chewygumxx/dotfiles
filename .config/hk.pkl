@@ -34,7 +34,7 @@ local cgxx = (shared) {
 // resolves none of hk-config's hidden properties, so the hook is restated
 // here with hk-config's list written out.
 local preCommitSkip = List(
-    "compose", "headers", "knip", "packages", "sort_package_json", "tsc", "vendir",
+    "compose", "headers", "knip", "packages", "sort_package_json", "tsc", "vendor",
     "nvim-docs", "nvim-types",
 )
 local preCommitLint = #"HK_SKIP_STEPS="${HK_SKIP_STEPS:+$HK_SKIP_STEPS,}"#

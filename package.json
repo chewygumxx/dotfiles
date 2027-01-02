@@ -22,10 +22,10 @@
     },
     "devDependencies": {
         "@chewygumxx/agentic-library": "0.4.1",
-        "@chewygumxx/build-config": "0.4.3",
-        "@chewygumxx/common-config": "0.5.3",
+        "@chewygumxx/build-config": "0.5.0",
+        "@chewygumxx/common-config": "0.5.4",
         "@chewygumxx/doc-config": "0.2.1",
-        "@chewygumxx/validate-config": "0.4.5"
+        "@chewygumxx/validate-config": "0.4.6"
     },
     "devEngines": {
         "runtime": {
@@ -33,7 +33,7 @@
             "version": "^1.4"
         }
     },
-    "vendir": [
+    "vendorSources": [
         {
             "path": "chezmoi",
             "git": "https://github.com/twpayne/chezmoi",
