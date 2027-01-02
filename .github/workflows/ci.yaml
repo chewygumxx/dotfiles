@@ -38,22 +38,24 @@ jobs:
         permissions:
             contents: write
             pull-requests: read
-        uses: chewygumxx/.github/.github/workflows/standard.yaml@6837eedfc2b40932a6e7f3cb3ce35669b9c9daef # v1.5.0
+        uses: chewygumxx/.github/.github/workflows/standard.yaml@3b0512b06d82d733893d08d0625227ff74a9bee6 # v1.6.1
         with:
             header-sync: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
             # hk runs the shared linters with the dotfiles file selectors.
             lint-format: false
             metadata-sync: ${{ vars.METADATA_APP_CLIENT_ID != '' }}
             metadata-client-id: ${{ vars.METADATA_APP_CLIENT_ID }}
+            relock-client-id: ${{ vars.RELOCK_APP_CLIENT_ID }}
         secrets:
             metadata-private-key: ${{ secrets.METADATA_APP_PRIVATE_KEY }}
+            relock-private-key: ${{ secrets.RELOCK_APP_PRIVATE_KEY }}
 
     check:
         needs: standard
         if: ${{ !cancelled() }}
         permissions:
             contents: read
-        uses: chewygumxx/.github/.github/workflows/lint.yaml@6837eedfc2b40932a6e7f3cb3ce35669b9c9daef # v1.5.0
+        uses: chewygumxx/.github/.github/workflows/lint.yaml@3b0512b06d82d733893d08d0625227ff74a9bee6 # v1.6.1
         with:
             ref: ${{ needs.standard.outputs.sha }}
             # The registry test checks deletions over the full history.
